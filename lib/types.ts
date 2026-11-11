@@ -248,6 +248,11 @@ export type MtaInstall = {
   domain: string
   domainId?: string
   heloHost: string
+  /** The OS the user picked, e.g. "almalinux-9", and its label. */
+  os: string
+  osLabel: string
+  /** A new DKIM key was asked for (otherwise the saved one was reused). */
+  newDkimKey: boolean
   webmail: boolean
   webmailLogin?: string
   status: InstallStatus
@@ -273,11 +278,15 @@ export type MtaCandidate = {
   name: string
   ip: string
   os?: string
+  /** The OS choice that matches what the server reported at Connect, if any. */
+  detectedOs?: string
   domain?: string
   heloHost?: string
   ready: boolean
   reason?: string
   mtaInstalledAt?: string
+  /** MasterDB already made a DKIM key for this server (a re-install reuses it unless a new one is asked for). */
+  dkimKeySaved: boolean
   lastInstallId?: string
   lastInstallStatus?: InstallStatus
 }
@@ -408,3 +417,6 @@ export type PacingProvider = {
 export type PacingPause = { serverName: string; serverIp: string; provider: string; label: string; failures: number; until: string; reason?: string }
 
 export type PacingView = { providers: PacingProvider[]; paused: PacingPause[] }
+
+/** GET /api/v1/mta/os-choices: the systems the install supports (AlmaLinux 9 is the default). */
+export type OsChoice = { key: string; label: string; isDefault: boolean }

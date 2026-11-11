@@ -12,7 +12,8 @@ const STEPS = [
 
 function job(over: object) {
   return {
-    publicId: "j1", serverId: "s1", serverName: "mx1", domain: "example.com", heloHost: "mail.example.com", webmail: false,
+    publicId: "j1", serverId: "s1", serverName: "mx1", domain: "example.com", heloHost: "mail.example.com",
+    os: "almalinux-9", osLabel: "AlmaLinux 9", newDkimKey: false, webmail: false,
     status: "RUNNING", stepsDone: 2, stepsTotal: 4, currentStep: "hostname", steps: STEPS, log: "", logLength: 0, logFrom: 0,
     dkimSelector: "mail", createdAt: "2026-11-07T09:00:00Z", ...over,
   }
@@ -33,6 +34,7 @@ describe("InstallJob", () => {
     expect(screen.getByLabelText("Configure Postfix: pending")).toBeTruthy()
     expect(screen.getByLabelText("Install output").textContent).toContain("Supported.")
     expect(screen.getByText("Running")).toBeTruthy()
+    expect(document.body.textContent).toContain("AlmaLinux 9 · example.com · host name mail.example.com")
     expect(urls[0]).toBe("/api/v1/mta/installs/j1?logFrom=0")
   })
 

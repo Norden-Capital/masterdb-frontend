@@ -12,18 +12,18 @@ import { Banner, FieldError, PasswordField } from "@/components/md/ui"
 import { api, ApiError, describe } from "@/lib/api"
 import { when } from "@/lib/format"
 import { installStatus } from "@/lib/mta"
-import type { MtaCandidate, MtaInstall } from "@/lib/types"
+import type { MtaCandidate, MtaInstall, OsChoice } from "@/lib/types"
 import { InstallJob } from "../install-job"
 
 const WHAT = [
-  "Check the OS (Ubuntu 22.04 / 24.04, AlmaLinux 8 / 9 / 10)",
+  "Check the server runs the OS you picked (stops and changes nothing if not)",
   "Install Postfix, Dovecot (IMAP) and OpenDKIM",
   "Set the host name to the server's HELO host",
   "Configure Postfix for the linked domain",
-  "Make the DKIM key on the server (selector mail), once",
+  "Put MasterDB's DKIM key on the server (selector mail)",
   "Configure OpenDKIM signing",
   "Start the services",
-  "Read back the DKIM public key, and put it in the domain's DNS settings",
+  "Check the DKIM key on the server, and put its public key in the domain's DNS settings",
 ]
 
 /** Server management job 4: install the MTA on a server as a background job. */
@@ -108,12 +108,24 @@ export function InstallView() {
 function StartForm({ server, onStarted }: { server: MtaCandidate; onStarted: (job: MtaInstall) => void }) {
   const { can } = useSession()
   const [webmail, setWebmail] = useState(false)
+  const [choices, setChoices] = useState<OsChoice[] | null>(null)
+  const [os, setOs] = useState("almalinux-9")
+  const [newKey, setNewKey] = useState(false)
   const [login, setLogin] = useState("")
   const [password, setPassword] = useState("")
   const [fields, setFields] = useState<ApiError | null>(null)
   const [error, setError] = useState<unknown>(null)
   const [busy, setBusy] = useState(false)
   const rerun = !!server.mtaInstalledAt
+
+  useEffect(() => {
+    api<OsChoice[]>("/api/v1/mta/os-choices").then((list) => {
+      setChoices(list)
+      setOs(list.find((c) => c.isDefault)?.key ?? "almalinux-9")
+    }, () => setChoices([]))
+  }, [])
+  const chosen = choices?.find((c) => c.key === os)
+  const detected = choices?.find((c) => c.key === server.detectedOs)
 
   async function start(e: React.FormEvent) {
     e.preventDefault()
@@ -123,7 +135,10 @@ function StartForm({ server, onStarted }: { server: MtaCandidate; onStarted: (jo
     setError(null)
     try {
       const job = await api<MtaInstall>("/api/v1/mta/installs", {
-        body: { serverId: server.publicId, webmail, webmailLogin: webmail ? login : null, webmailPassword: webmail ? password : null },
+        body: {
+          serverId: server.publicId, os, newDkimKey: newKey, webmail,
+          webmailLogin: webmail ? login : null, webmailPassword: webmail ? password : null,
+        },
       })
       setPassword("")
       onStarted(job)
@@ -146,6 +161,29 @@ function StartForm({ server, onStarted }: { server: MtaCandidate; onStarted: (jo
             <p className="muted" style={{ marginTop: 0 }}>For <span className="mono">{server.domain}</span>, host name <span className="mono">{server.heloHost}</span>.
               Each step is safe to run again. The install runs on MasterDB: you can close this page.</p>
             <ol className="small" style={{ margin: "0 0 16px", paddingLeft: 20 }}>{WHAT.map((w) => <li key={w}>{w}</li>)}</ol>
+            <div className="field" style={{ maxWidth: 360 }}>
+              <label className="label" htmlFor="mta-os">Operating system of the server</label>
+              <select id="mta-os" className={`input ${fields?.field("os") ? "invalid" : ""}`} value={os} onChange={(e) => setOs(e.target.value)}>
+                {(choices ?? [{ key: "almalinux-9", label: "AlmaLinux 9", isDefault: true }]).map((c) => (
+                  <option key={c.key} value={c.key}>{c.label}{c.isDefault ? " (default)" : ""}</option>
+                ))}
+              </select>
+              {fields?.field("os") ? <FieldError text={fields.field("os")!} /> : (
+                <span className="help">
+                  {server.os ? <>The server reported <b>{server.os}</b> when it connected. </> : null}
+                  {detected && chosen && detected.key !== chosen.key
+                    ? <span className="text-danger">That isn&apos;t {chosen.label}: the install would stop with &quot;OS mismatch&quot;. </span>
+                    : null}
+                  MasterDB doesn&apos;t install the OS itself: pick the one the VPS already runs.
+                </span>
+              )}
+            </div>
+            {server.dkimKeySaved && (
+              <label style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 12 }}>
+                <input type="checkbox" checked={newKey} onChange={(e) => setNewKey(e.target.checked)} />
+                Make a new DKIM key (otherwise the saved one is used again; a new key needs new DNS records)
+              </label>
+            )}
             <label style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 12 }}>
               <input type="checkbox" checked={webmail} onChange={(e) => setWebmail(e.target.checked)} />
               Also install Roundcube webmail with one mailbox (as the old app did)

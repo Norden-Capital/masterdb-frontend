@@ -68,7 +68,7 @@ export function InstallJob({ id, onFinished }: { id: string; onFinished?: (job: 
           </ol>
         </div>
         <p className="muted small" style={{ marginTop: 12 }}>
-          {job.domain} · host name {job.heloHost}{job.webmail ? ` · webmail with mailbox ${job.webmailLogin}` : ""} · started by {job.startedBy ?? "—"} {when(job.startedAt ?? job.createdAt)}
+          {job.osLabel} · {job.domain} · host name {job.heloHost}{job.webmail ? ` · webmail with mailbox ${job.webmailLogin}` : ""} · started by {job.startedBy ?? "—"} {when(job.startedAt ?? job.createdAt)}
           {job.finishedAt ? ` · finished ${when(job.finishedAt)}` : ""}
         </p>
         {job.error && (
@@ -102,7 +102,7 @@ function StepLine({ step }: { step: InstallStep }) {
 }
 
 /**
- * The DKIM key was made on the server and only its public key read back; it is
+ * The DKIM key was made by MasterDB (its private half stays encrypted in MasterDB and on the server); it is
  * now in the domain's DNS settings. Writing DNS is the DNS module's own flow:
  * preview (before / after), confirm, snapshot, write. Never automatic.
  */
@@ -121,7 +121,7 @@ function DnsHandoff({ job }: { job: MtaInstall }) {
   return (
     <div className="card-pad" style={{ borderTop: "1px solid var(--border)" }}>
       <h3 style={{ marginTop: 0 }}>DNS records for {job.domain}</h3>
-      <p className="muted">The DKIM key was made on the server; only its public key came back, and it is now this
+      <p className="muted">MasterDB made the DKIM key and put it on the server; its public key is now this
         domain&apos;s DKIM setting. The domain&apos;s mail IP comes from the linked server. Nothing has been written to DNS yet.</p>
       <div className="field">
         <span className="label">DKIM record: <span className="mono">{job.dkimSelector}._domainkey.{job.domain}</span> TXT</span>

@@ -54,7 +54,7 @@ npm run build
   | Servers: Add VPS server (MasterDB's SSH public key + copy-paste command, then the form) | `/servers/add` |
   | Servers: Server list (search, SSH / health / expiry filters, 14-day expiry warning, bulk re-check, delete) | `/servers/list` |
   | Servers: one server (details, edit, Connect → check fingerprint once → Trust, optionally with the root password used once to add MasterDB's key; changed key = blocked, Owner accepts; health per check with Re-check; linked domain and HELO / MAIL FROM) | `/servers/list/[id]` |
-  | MTA: Install MTA (choose a ready server, optional webmail, live steps / progress ring / scrubbed output, then the DNS preview → write card) | `/mta/install?server=&job=` |
+  | MTA: Install MTA (choose a ready server, pick its OS (default AlmaLinux 9; a mismatch stops before any change), optionally a new DKIM key, optional webmail, live steps / progress ring / scrubbed output, then the DNS preview → write card) | `/mta/install?server=&job=` |
   | MTA: MTA list (service states, versions, queue size, when read; refresh, remove from list) | `/mta/list` |
   | Lists: Add list (name, ESP, country, remove duplicates, vertical, split by; a .txt/.csv from the PC or a Google Drive link; then the real upload progress, the email column, the import progress and the report) | `/lists/add` |
   | Lists: List emails (search, ESP / country / vertical / source / status filters, latest validation, delete with typed confirm) | `/lists/emails` |

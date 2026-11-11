@@ -3,18 +3,23 @@
 import { CloudDownload, LoaderCircle, RefreshCw } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
 
+import { SelectField } from "@/components/md/select-field"
 import { Banner, Modal } from "@/components/md/ui"
 import { api, describe } from "@/lib/api"
 import { expiryInfo, importable } from "@/lib/dns"
+import { defaultAccount, type NamecheapAccountItem } from "@/lib/namecheap"
 import type { AccountDomain, ImportResult } from "@/lib/types"
 
 /**
- * "Fetch from Namecheap" (DNS job 2): lists every domain on the account, the
- * user ticks some, only those are imported. Domains already in MasterDB are
- * marked and can't be ticked. Mounted only while open, so each opening
- * fetches the list again.
+ * "Fetch from Namecheap" (DNS job 2): the user picks a Namecheap account
+ * (preselected when there is only one), sees every domain on it, ticks some,
+ * and only those are imported, linked to that account. Domains already in
+ * MasterDB are marked and can't be ticked. Mounted only while open, so each
+ * opening fetches the lists again.
  */
 export function ImportModal(props: { onClose: () => void; onImported: (r: ImportResult) => void }) {
+  const [accounts, setAccounts] = useState<NamecheapAccountItem[] | null>(null)
+  const [accountId, setAccountId] = useState("")
   const [list, setList] = useState<AccountDomain[] | null>(null)
   const [error, setError] = useState<unknown>(null)
   const [picked, setPicked] = useState<Set<string>>(new Set())
@@ -25,12 +30,29 @@ export function ImportModal(props: { onClose: () => void; onImported: (r: Import
 
   useEffect(() => {
     let live = true
-    api<AccountDomain[]>("/api/v1/dns/namecheap/domains").then(
+    api<NamecheapAccountItem[]>("/api/v1/dns/namecheap/accounts").then(
+      (a) => { if (live) { setAccounts(a); setAccountId((current) => current || defaultAccount(a)) } },
+      (e) => { if (live) setError(e) },
+    )
+    return () => { live = false }
+  }, [])
+
+  useEffect(() => {
+    if (!accountId) return
+    let live = true
+    api<AccountDomain[]>(`/api/v1/dns/namecheap/domains?accountId=${encodeURIComponent(accountId)}`).then(
       (l) => { if (live) { setError(null); setList(l) } },
       (e) => { if (live) setError(e) },
     )
     return () => { live = false }
-  }, [attempt])
+  }, [attempt, accountId])
+
+  function pickAccount(id: string) {
+    setAccountId(id)
+    setList(null)
+    setPicked(new Set())
+    setError(null)
+  }
 
   const shown = (list ?? []).filter((d) => d.name.includes(filter.trim().toLowerCase()))
   const open = importable(shown)
@@ -54,7 +76,7 @@ export function ImportModal(props: { onClose: () => void; onImported: (r: Import
     setBusy(true)
     setError(null)
     try {
-      const result = await api<ImportResult>("/api/v1/dns/domains/import", { body: { names: [...picked] } })
+      const result = await api<ImportResult>("/api/v1/dns/domains/import", { body: { accountId, names: [...picked] } })
       props.onImported(result)
       props.onClose()
     } catch (e) {
@@ -68,7 +90,7 @@ export function ImportModal(props: { onClose: () => void; onImported: (r: Import
   return (
     <Modal open onClose={props.onClose} size="wide" icon={<CloudDownload />} tone="blue" locked={busy}
       title="Fetch from Namecheap"
-      text="Tick the domains MasterDB may use. Only those are added."
+      text="Choose the account, then tick the domains MasterDB may use. Only those are added."
       onSubmit={submit}
       footer={<>
         <span className="muted small" style={{ marginRight: "auto" }}>{picked.size} selected</span>
@@ -77,13 +99,25 @@ export function ImportModal(props: { onClose: () => void; onImported: (r: Import
           {busy && <LoaderCircle className="spin" />}Import {picked.size || ""} domain{picked.size === 1 ? "" : "s"}
         </button>
       </>}>
+      {accounts && accounts.length === 0 && (
+        <Banner tone="amber" title="No Namecheap account yet"><p>Add one on the Namecheap accounts page first.</p></Banner>
+      )}
+      {accounts && accounts.length > 0 && (
+        <div className="field">
+          <label className="label" htmlFor="import-account">Namecheap account</label>
+          <SelectField id="import-account" value={accountId} onChange={(e) => pickAccount(e.target.value)} disabled={busy}>
+            {!accountId && <option value="">Choose an account</option>}
+            {accounts.map((a) => <option key={a.publicId} value={a.publicId}>{a.label} · {a.apiUser}{a.environment === "sandbox" ? " (sandbox)" : ""}</option>)}
+          </SelectField>
+        </div>
+      )}
       {error ? (
         <Banner tone="red" title="Namecheap didn't answer as expected">
           <p>{describe(error)}</p>
           <button type="button" className="btn" style={{ marginTop: 8 }} onClick={retry}><RefreshCw />Try again</button>
         </Banner>
       ) : null}
-      {!list && !error && <p className="muted"><LoaderCircle className="spin" size={14} /> Asking Namecheap for the domain list…</p>}
+      {accountId && !list && !error && <p className="muted"><LoaderCircle className="spin" size={14} /> Asking Namecheap for the domain list…</p>}
       {list && list.length === 0 && <p className="muted">Namecheap lists no domains on this account.</p>}
       {list && list.length > 0 && (
         <>

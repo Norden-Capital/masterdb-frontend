@@ -36,7 +36,7 @@ const MODULES: Module[] = [
     { label: "List status", href: "/validation/status", perm: "VALIDATION:VIEW" },
   ] },
   { key: "dns", label: "DNS", icon: DnsIcon,
-    tabs: [{ label: "Domains", href: "/dns/domains", perm: "DNS:VIEW" }, { label: "Namecheap account", href: "/dns/namecheap", perm: "DNS:VIEW" }],
+    tabs: [{ label: "Domains", href: "/dns/domains", perm: "DNS:VIEW" }, { label: "Namecheap accounts", href: "/dns/namecheap", perm: "DNS:VIEW" }],
     extra: [{ label: "Add domain", href: "/dns/add-domain", perm: "DNS:CREATE" }] },
   { key: "servers", label: "Servers", icon: ServersIcon,
     tabs: [

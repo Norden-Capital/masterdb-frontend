@@ -30,8 +30,9 @@ export const ACTIONS: Record<string, Meta> = {
   SESSION_REVOKED: { label: "Ended a session", icon: LogOut },
   SESSIONS_REVOKED: { label: "Ended sessions", icon: LogOut },
   ACTIVITY_EXPORTED: { label: "Exported the activity log", icon: Download },
-  NAMECHEAP_ACCOUNT_SAVED: { label: "Saved the Namecheap account", icon: Globe },
-  NAMECHEAP_ACCOUNT_REMOVED: { label: "Removed the Namecheap account", icon: Globe },
+  NAMECHEAP_ACCOUNT_SAVED: { label: "Saved a Namecheap account", icon: Globe },
+  NAMECHEAP_ACCOUNT_REMOVED: { label: "Removed a Namecheap account", icon: Globe },
+  DOMAIN_ACCOUNT_CHANGED: { label: "Changed a domain's Namecheap account", icon: Globe },
   NAMECHEAP_CONNECTION_TESTED: { label: "Tested the Namecheap connection", icon: PlugZap },
   DOMAIN_ADDED: { label: "Added a domain", icon: Globe },
   DOMAINS_IMPORTED: { label: "Imported domains from Namecheap", icon: CloudDownload },
@@ -96,7 +97,9 @@ function dnsDetail(action: string, d: Record<string, unknown>): string | null {
     case "DOMAIN_DELETED":
       return d.source === "NAMECHEAP" ? "Was from Namecheap" : "Was added by hand"
     case "DOMAINS_IMPORTED":
-      return `${Number(d.addedCount ?? 0)} added, ${Number(d.updatedCount ?? 0)} refreshed`
+      return `${Number(d.addedCount ?? 0)} added, ${Number(d.updatedCount ?? 0)} refreshed${d.account ? ` · ${String(d.account)}` : ""}`
+    case "DOMAIN_ACCOUNT_CHANGED":
+      return d.to ? `${d.from ? `${String(d.from)} → ` : "Linked to "}${String(d.to)}` : `Unlinked from ${String(d.from || "its account")}`
     case "DNS_SETTINGS_CHANGED":
       return `IP ${String(d.mailIp || "not set")} · DKIM ${d.dkimKey ? "key set" : "no key"} · DMARC ${String(d.dmarcPolicy ?? "")}`
     case "DNS_RECORDS_WRITTEN":

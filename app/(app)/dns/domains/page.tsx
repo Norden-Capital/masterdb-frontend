@@ -11,14 +11,21 @@ import { EmptyState, Forbidden } from "@/components/md/states"
 import { useToast } from "@/components/md/toast"
 import { useAddSheet } from "@/components/md/use-add-sheet"
 import { useTableQuery } from "@/components/md/use-table-query"
-import { api, describe } from "@/lib/api"
+import { api, ApiError, describe } from "@/lib/api"
 import { expiryInfo } from "@/lib/dns"
 import { when } from "@/lib/format"
 import { count } from "@/lib/table"
-import type { DomainItem } from "@/lib/types"
+import { type NamecheapAccountItem, type WithAccount } from "@/lib/namecheap"
+import type { DomainItem as BaseDomainItem } from "@/lib/types"
+import { Banner } from "@/components/md/ui"
 import { SelectField } from "@/components/md/select-field"
 import { HealthPill } from "./health-pill"
 import { AddDomainSheet } from "../add-domain-sheet"
+
+type DomainItem = BaseDomainItem & WithAccount
+
+/** A delete the backend refused because servers use the domain (409 DOMAIN_IN_USE). */
+type Refused = { name: string; message: string }
 
 /** DNS job 2: every domain, by hand or from Namecheap, with search, filters, sort and delete. */
 export default function DomainListPage() {
@@ -27,26 +34,42 @@ export default function DomainListPage() {
   const toast = useToast()
   const t = useTableQuery<DomainItem>({
     path: "/api/v1/dns/domains", enabled: can("DNS:VIEW"), sort: { field: "name", dir: "asc" },
-    filters: { source: "", health: "", expiry: "" },
+    filters: { source: "", health: "", expiry: "", account: "" },
   })
   const [confirm, setConfirm] = useState<DomainItem[] | null>(null)
+  const [refused, setRefused] = useState<Refused[]>([])
+  const [accounts, setAccounts] = useState<NamecheapAccountItem[]>([])
   const today = useMemo(() => new Date(), [])
 
   useEffect(() => { document.title = "Domains · MasterDB" }, [])
+  useEffect(() => {
+    if (can("DNS:VIEW")) api<NamecheapAccountItem[]>("/api/v1/dns/namecheap/accounts").then(setAccounts, () => {})
+  }, [can])
 
   if (!can("DNS:VIEW")) return <Forbidden module="DNS management" />
 
+  /**
+   * One call per domain, as before: domains a server uses are skipped and
+   * listed in a banner with their servers; the free ones are deleted.
+   */
   async function remove(list: DomainItem[]) {
     let ok = 0
+    const blocked: Refused[] = []
     for (const d of list) {
       try {
         await api(`/api/v1/dns/domains/${d.publicId}`, { method: "DELETE" })
         ok++
       } catch (e) {
-        toast(`${d.name}: ${describe(e)}`, "bad")
+        if (e instanceof ApiError && e.code === "DOMAIN_IN_USE") {
+          blocked.push({ name: d.name, message: e.detail })
+        } else {
+          toast(`${d.name}: ${describe(e)}`, "bad")
+        }
       }
     }
+    setRefused(blocked)
     if (ok) toast(`${ok} domain${ok === 1 ? "" : "s"} deleted`)
+    if (blocked.length) toast(`${blocked.length} not deleted: in use by a server`, "bad")
     t.reload()
   }
 
@@ -89,6 +112,10 @@ export default function DomainListPage() {
       key: "renew", header: "Auto-renew",
       render: (d) => d.source === "NAMECHEAP" ? (d.autoRenew ? "On" : "Off") : <span className="muted">—</span>,
     },
+    {
+      key: "account", header: "Namecheap account",
+      render: (d) => d.namecheapAccount ? d.namecheapAccount.label : <span className="muted">Not linked</span>,
+    },
     { key: "created", header: "Added", sortField: "createdAt", render: (d) => when(d.createdAt) },
   ]
 
@@ -102,6 +129,15 @@ export default function DomainListPage() {
           {can("DNS:CREATE") && <button className="btn primary" onClick={() => setAdding(true)}><Plus />Add domain</button>}
         </div>
       </div>
+      {refused.length > 0 && (
+        <Banner tone="red" title={`${refused.length} domain${refused.length === 1 ? " was" : "s were"} not deleted: a server uses ${refused.length === 1 ? "it" : "them"}`}
+          style={{ marginBottom: 12 }}>
+          <ul style={{ margin: "4px 0 0", paddingLeft: 18 }}>
+            {refused.map((r) => <li key={r.name}><b className="mono">{r.name}</b>: {r.message}</li>)}
+          </ul>
+          <button className="btn" style={{ marginTop: 6 }} onClick={() => setRefused([])}>Dismiss</button>
+        </Banner>
+      )}
       <DataTable
         filters={<>
         <SelectField className={`filter ${f.source ? "on" : ""}`} aria-label="Source" value={f.source ?? ""}
@@ -126,6 +162,13 @@ export default function DomainListPage() {
           <option value="DAYS_90">Expiry: Within 90 days</option>
           <option value="UNKNOWN">Expiry: Unknown</option>
         </SelectField>
+        {accounts.length > 1 && (
+          <SelectField className={`filter ${f.account ? "on" : ""}`} aria-label="Namecheap account" value={f.account ?? ""}
+            onChange={(e) => t.setFilter("account", e.target.value)}>
+            <option value="">Account: All</option>
+            {accounts.map((a) => <option key={a.publicId} value={a.publicId}>Account: {a.label}</option>)}
+          </SelectField>
+        )}
         </>}
         table={t}
         label="Domains"
@@ -161,3 +204,4 @@ export default function DomainListPage() {
     </div>
   )
 }
+

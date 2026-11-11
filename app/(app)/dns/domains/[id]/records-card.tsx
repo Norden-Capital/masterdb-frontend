@@ -10,6 +10,7 @@ import { Banner } from "@/components/md/ui"
 import { api, describe } from "@/lib/api"
 import { changeCounts, recordLine } from "@/lib/dns"
 import { when } from "@/lib/format"
+import type { WithAccount } from "@/lib/namecheap"
 import type { DnsSnapshot, DomainItem, RecordPlan, WriteResult } from "@/lib/types"
 
 /**
@@ -68,7 +69,8 @@ export function RecordsCard({ domain, settingsVersion }: { domain: DomainItem; s
 
   const counts = plan ? changeCounts(plan.changes) : null
   const canWrite = can("DNS:EDIT")
-  const namecheap = domain.source === "NAMECHEAP"
+  // Records go through the domain's own Namecheap account; without one they can't be written.
+  const namecheap = !!(domain as DomainItem & WithAccount).namecheapAccount
   return (
     <div className="card">
       <div className="card-head"><h2>Records at Namecheap</h2>
@@ -81,7 +83,7 @@ export function RecordsCard({ domain, settingsVersion }: { domain: DomainItem; s
         )}
       </div>
       <div className="card-pad">
-        {!namecheap && <p className="muted">This domain was added by hand. Records can only be written for domains on the Namecheap account (fetch it from Namecheap to switch).</p>}
+        {!namecheap && <p className="muted">This domain isn&apos;t linked to a Namecheap account, so its records can&apos;t be written here. Link it to the account it is on (above), or fetch it from Namecheap.</p>}
         {namecheap && !canWrite && <p className="muted">You can see snapshots; writing records needs DNS edit permission.</p>}
         {error ? <Banner tone="red" title="Couldn't prepare the change">{describe(error)}</Banner> : null}
         {result && (

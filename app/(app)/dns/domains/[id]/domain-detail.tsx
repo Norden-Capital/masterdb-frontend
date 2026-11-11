@@ -12,13 +12,17 @@ import { useToast } from "@/components/md/toast"
 import { api } from "@/lib/api"
 import { expiryInfo } from "@/lib/dns"
 import { when } from "@/lib/format"
-import type { DomainItem } from "@/lib/types"
+import type { DomainItem as BaseDomainItem } from "@/lib/types"
+import type { WithAccount } from "@/lib/namecheap"
+import { AccountCard } from "./account-card"
 import { HealthPill } from "../health-pill"
 import { DnsSettingsCard } from "./dns-settings-card"
 import { HealthCard } from "./health-card"
 import { RecordsCard } from "./records-card"
 
-/** One domain: Namecheap metadata, and (jobs 3–4) its records and DNS health. */
+type DomainItem = BaseDomainItem & WithAccount
+
+/** One domain: Namecheap metadata and account, and (jobs 3–4) its records and DNS health. */
 export function DomainDetailView() {
   const { id } = useParams<{ id: string }>()
   const { can } = useSession()
@@ -78,6 +82,7 @@ export function DomainDetailView() {
           </dl>
         </div>
       </div>
+      <AccountCard domain={domain} onChanged={(d) => setDomain(d)} />
       <HealthCard domain={domain} onChecked={load} />
       <div className="grid-2" style={{ alignItems: "start", marginTop: 16 }}>
         <DnsSettingsCard domain={domain} onSaved={() => setSettingsVersion((v) => v + 1)} />
@@ -85,7 +90,7 @@ export function DomainDetailView() {
       </div>
       <ConfirmDialog open={removing} onClose={() => setRemoving(false)} danger icon={<Trash2 />}
         title={`Delete ${domain.name}?`}
-        text="It's removed from MasterDB with its health results and record snapshots. Nothing changes at Namecheap or in public DNS."
+        text="It's removed from MasterDB with its health results and record snapshots. Nothing changes at Namecheap or in public DNS. A domain a server uses (linked, or its MTA) can't be deleted until the server lets it go."
         confirmLabel="Delete domain" onConfirm={remove} />
     </div>
   )

@@ -1,18 +1,25 @@
 "use client"
 
-import { ListChecks, Play, SearchX } from "lucide-react"
+import { ListChecks, Play, SearchX, Trash2 } from "lucide-react"
 import Link from "next/link"
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 
 import { type Column, DataTable } from "@/components/md/data-table"
+import { ConfirmDialog } from "@/components/md/dialogs"
 import { useSession } from "@/components/md/session"
 import { EmptyState, Forbidden } from "@/components/md/states"
+import { useToast } from "@/components/md/toast"
+import { Banner } from "@/components/md/ui"
 import { useTableQuery } from "@/components/md/use-table-query"
+import { api } from "@/lib/api"
 import { when } from "@/lib/format"
 import { count } from "@/lib/table"
 import type { ValidationJob } from "@/lib/types"
 import { CATEGORIES, categoryMeta, jobCounts, jobStatus } from "@/lib/validation"
 import { SelectField } from "@/components/md/select-field"
+
+/** What POST /api/v1/validation/jobs/delete answers. */
+type DeleteResult = { deleted: number; skipped: { publicId: string; name: string; reason: string }[]; notFound: string[] }
 
 /** Results: one row per validation job, newest first, with its counts. Opening one shows it live, with its exports. */
 export default function ValidationResultsPage() {
@@ -20,6 +27,9 @@ export default function ValidationResultsPage() {
   const t = useTableQuery<ValidationJob>({
     path: "/api/v1/validation/jobs", enabled: can("VALIDATION:VIEW"), size: 25, filters: { status: "" },
   })
+  const toast = useToast()
+  const [deleting, setDeleting] = useState<ValidationJob[] | null>(null)
+  const [skipped, setSkipped] = useState<DeleteResult["skipped"]>([])
   useEffect(() => { document.title = "Validation results · MasterDB" }, [])
   if (!can("VALIDATION:VIEW")) return <Forbidden module="Validation" />
 
@@ -48,6 +58,14 @@ export default function ValidationResultsPage() {
     },
   ]
 
+  async function removeSelected(jobs: ValidationJob[]) {
+    const r = await api<DeleteResult>("/api/v1/validation/jobs/delete", { method: "POST", body: { ids: jobs.map((j) => j.publicId) } })
+    setSkipped(r.skipped)
+    toast(`${count(r.deleted)} job${r.deleted === 1 ? "" : "s"} deleted${r.skipped.length ? `, ${count(r.skipped.length)} skipped` : ""}`)
+    t.setSelected(new Set())
+    t.reload()
+  }
+
   return (
     <div className="page">
       <div className="page-head">
@@ -56,7 +74,21 @@ export default function ValidationResultsPage() {
           {can("VALIDATION:RUN") && <Link className="btn primary" href="/validation/bulk"><Play />New bulk validation</Link>}
         </div>
       </div>
+      {skipped.length > 0 && (
+        <Banner tone="amber" title={`${count(skipped.length)} job${skipped.length === 1 ? " was" : "s were"} not deleted`} style={{ marginBottom: 16 }}>
+          <ul style={{ margin: 0, paddingLeft: 18 }}>
+            {skipped.map((k) => <li key={k.publicId}><Link href={`/validation/results/${k.publicId}`}>{k.name}</Link>: {k.reason}</li>)}
+          </ul>
+          <button className="link-btn small" onClick={() => setSkipped([])}>Hide</button>
+        </Banner>
+      )}
       <DataTable
+        search={{ placeholder: "Search by job, list or id", label: "Search jobs" }}
+        selectable={can("VALIDATION:DELETE") ? () => true : undefined}
+        rowLabel={(j) => j.name}
+        bulkActions={(chosen) => can("VALIDATION:DELETE") && (
+          <button className="btn text-danger" onClick={() => setDeleting(chosen)}><Trash2 />Delete selected ({count(chosen.length)})</button>
+        )}
         filters={<>
         <SelectField className={`filter ${status ? "on" : ""}`} aria-label="Status" value={status} onChange={(e) => t.setFilter("status", e.target.value)}>
           <option value="">Status: All</option>
@@ -71,11 +103,16 @@ export default function ValidationResultsPage() {
         columns={columns}
         rowKey={(j) => j.publicId}
         errorTitle="Couldn't load the jobs"
-        empty={(d) => d.totalItems > 0 ? null : status
-          ? <EmptyState icon={<SearchX />} title="No job with this status" />
+        empty={(d) => d.totalItems > 0 ? null : (status || t.query)
+          ? <EmptyState icon={<SearchX />} title="No job matches" text="Try another search or status." />
           : <EmptyState icon={<ListChecks />} title="No validation job yet" text="Start one from Bulk validation."
             action={can("VALIDATION:RUN") && <Link className="btn primary" href="/validation/bulk"><Play />New bulk validation</Link>} />}
       />
+      <ConfirmDialog open={!!deleting} onClose={() => setDeleting(null)} danger icon={<Trash2 />}
+        title={`Delete ${count(deleting?.length ?? 0)} job${deleting?.length === 1 ? "" : "s"}?`}
+        text="Each job is deleted with its results and exports. This can't be undone. Running or preparing jobs are skipped, never deleted."
+        confirmLabel={`Delete ${count(deleting?.length ?? 0)} job${deleting?.length === 1 ? "" : "s"}`}
+        onConfirm={() => deleting ? removeSelected(deleting) : undefined} />
     </div>
   )
 }

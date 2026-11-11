@@ -4,7 +4,7 @@ import { Pencil } from "lucide-react"
 import Link from "next/link"
 import { useState } from "react"
 
-import { ModalForm } from "@/components/md/dialogs"
+import { SheetForm } from "@/components/md/dialogs"
 import { useSession } from "@/components/md/session"
 import { useToast } from "@/components/md/toast"
 import { FieldError } from "@/components/md/ui"
@@ -66,7 +66,7 @@ export function IdentityCard({ server, onChange }: { server: ServerItem; onChang
           </>
         )}
       </div>
-      <ModalForm open={editing} onClose={() => setEditing(false)} onSubmit={save} title="Probe identity" icon={<Pencil />}
+      <SheetForm open={editing} onClose={() => setEditing(false)} onSubmit={save} title="Probe identity"
         submitLabel="Save" text={d ? `Both must be on ${d.name} (or a host under it).` : undefined}>
         <div className="field">
           <label className="label" htmlFor="id-helo">HELO host</label>
@@ -80,7 +80,7 @@ export function IdentityCard({ server, onChange }: { server: ServerItem; onChang
             onChange={(e) => setFrom(e.target.value)} autoComplete="off" spellCheck={false} placeholder={d ? `postmaster@${d.name}` : ""} />
           {fields?.field("mailFrom") && <FieldError text={fields.field("mailFrom")!} />}
         </div>
-      </ModalForm>
+      </SheetForm>
     </div>
   )
 }

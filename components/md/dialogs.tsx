@@ -3,7 +3,7 @@
 import { LoaderCircle } from "lucide-react"
 import { useId, useState } from "react"
 
-import { Banner, Modal } from "@/components/md/ui"
+import { Banner, Modal, Sheet } from "@/components/md/ui"
 import { describe } from "@/lib/api"
 
 type Tone = "red" | "blue" | "green" | "amber" | "orange"
@@ -142,5 +142,62 @@ export function ModalForm(props: {
       {error ? <Banner tone="red" title="That didn't work">{describe(error)}</Banner> : null}
       {props.children}
     </Modal>
+  )
+}
+
+/**
+ * The same as ModalForm, as a side sheet from the right: for edits (owner's
+ * rule: edits open in a sheet). Enter submits; on failure the reason shows
+ * and the sheet stays open.
+ */
+export function SheetForm(props: {
+  open: boolean
+  onClose: () => void
+  onSubmit: () => Promise<boolean | void>
+  title: string
+  text?: React.ReactNode
+  submitLabel: string
+  canSubmit?: boolean
+  children: React.ReactNode
+}) {
+  const formId = useId()
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<unknown>(null)
+
+  const close = () => {
+    if (busy) return
+    setError(null)
+    props.onClose()
+  }
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault()
+    if (busy || props.canSubmit === false) return
+    setBusy(true)
+    setError(null)
+    try {
+      const keep = (await props.onSubmit()) === false
+      if (!keep) props.onClose()
+    } catch (err) {
+      setError(err)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <Sheet open={props.open} onClose={close} title={props.title}
+      footer={<>
+        <button type="button" className="btn" onClick={close} disabled={busy}>Cancel</button>
+        <button type="submit" form={formId} className="btn primary" disabled={busy || props.canSubmit === false}>
+          {busy && <LoaderCircle className="spin" aria-hidden="true" />}{props.submitLabel}
+        </button>
+      </>}>
+      <form id={formId} onSubmit={submit} noValidate>
+        {props.text && <p className="muted" style={{ margin: "0 0 18px" }}>{props.text}</p>}
+        {error ? <Banner tone="red" title="That didn't work">{describe(error)}</Banner> : null}
+        {props.children}
+      </form>
+    </Sheet>
   )
 }

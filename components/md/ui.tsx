@@ -244,7 +244,7 @@ export function PasswordField(props: {
   return (
     <div className="field">
       <label className="label" htmlFor={props.id}>{props.label}</label>
-      <div className={props.icon === false ? "" : "input-wrap"} style={{ position: "relative" }}>
+      <div className={`pw-wrap ${props.icon === false ? "" : "input-wrap"}`}>
         {props.icon !== false && <Lock />}
         <input
           id={props.id}
@@ -256,7 +256,7 @@ export function PasswordField(props: {
           onChange={(e) => props.onChange(e.target.value)}
           aria-invalid={!!props.error}
         />
-        <button type="button" className="suffix" style={props.icon === false ? { position: "absolute", right: 6, top: 5 } : undefined}
+        <button type="button" className="suffix"
           onClick={() => setShown(!shown)} aria-label={shown ? "Hide password" : "Show password"}>
           {shown ? <EyeOff /> : <Eye />}
         </button>

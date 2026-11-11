@@ -6,7 +6,7 @@ import { useParams, useRouter } from "next/navigation"
 import { useCallback, useEffect, useState } from "react"
 
 import { type Column, DataTable } from "@/components/md/data-table"
-import { ConfirmDialog, ModalForm } from "@/components/md/dialogs"
+import { ConfirmDialog, SheetForm } from "@/components/md/dialogs"
 import { useSession } from "@/components/md/session"
 import { EmptyState, ErrorState, Forbidden, LoadingState } from "@/components/md/states"
 import { useToast } from "@/components/md/toast"
@@ -17,6 +17,7 @@ import { when } from "@/lib/format"
 import { delimiterLabel, type ListDetail, type ListItem, type ListMember, type ListPart, listStatus } from "@/lib/lists"
 import { count } from "@/lib/table"
 import { SelectField } from "@/components/md/select-field"
+import { CountryName } from "@/components/md/flag"
 import { ImportFlow, ImportReport } from "../../import-flow"
 import { PartActions, ValidateListButton } from "../../validate-actions"
 import { RunningBadge, ValidationSummary } from "../../validation-summary"
@@ -98,8 +99,7 @@ export function ListDetailView() {
           <div className="card-pad">
             <dl className="kv" style={{ display: "grid", gridTemplateColumns: "max-content 1fr", gap: "6px 16px", margin: 0 }}>
               <dt className="muted">ESP</dt><dd style={{ margin: 0 }}>{list.esp || "—"}</dd>
-              <dt className="muted">Country</dt><dd style={{ margin: 0 }}>{list.country || "—"}</dd>
-              <dt className="muted">Vertical</dt><dd style={{ margin: 0 }}>{list.vertical || "—"}</dd>
+              <dt className="muted">Country</dt><dd style={{ margin: 0 }}><CountryName value={list.country} /></dd>
               <dt className="muted">Remove duplicates</dt><dd style={{ margin: 0 }}>{list.removeDuplicates ? "Yes" : "No"}</dd>
               <dt className="muted">Split by</dt><dd style={{ margin: 0 }}>{list.splitSize > 0 ? count(list.splitSize) : "No split"}</dd>
               <dt className="muted">Source</dt>
@@ -211,9 +211,8 @@ function EditList({ list, onClose, onSaved }: { list: ListItem; onClose: () => v
     </div>
   )
   return (
-    <ModalForm open onClose={onClose} title="Edit list" icon={<Pencil />} submitLabel="Save" canSubmit={!!v.name.trim()}
-      text="Remove duplicates and split size were used at import and can't change."
-      onSubmit={async () => {
+    <SheetForm open onClose={onClose} title="Edit list" submitLabel="Save" canSubmit={!!v.name.trim()}
+            onSubmit={async () => {
         try {
           onSaved(await api<ListItem>(`/api/v1/lists/${list.publicId}`, { method: "PUT", body: v }))
         } catch (e) {
@@ -227,7 +226,6 @@ function EditList({ list, onClose, onSaved }: { list: ListItem; onClose: () => v
       {field("name", "List name")}
       {field("esp", "ESP")}
       {field("country", "Country")}
-      {field("vertical", "Vertical")}
-    </ModalForm>
+    </SheetForm>
   )
 }

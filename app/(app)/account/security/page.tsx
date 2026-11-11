@@ -1,15 +1,16 @@
 "use client"
 
-import { Check, Copy, Download, KeyRound, LoaderCircle, LogOut, RefreshCw, Smartphone } from "lucide-react"
+import { Check, ChevronLeft, ChevronRight, Copy, Download, KeyRound, LoaderCircle, LogOut, RefreshCw, Smartphone } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useCallback, useEffect, useState } from "react"
 
-import { useSession } from "@/components/md/session"
+import { SelectField } from "@/components/md/select-field"
 import { useToast } from "@/components/md/toast"
 import { Banner, Modal, OtpInput, PasswordField, downloadText } from "@/components/md/ui"
 import { api, ApiError, describe } from "@/lib/api"
 import { date, device, when } from "@/lib/format"
+import { count } from "@/lib/table"
 import { MIN_PASSWORD, tooLong } from "@/lib/password"
 import type { SessionView } from "@/lib/types"
 import { DeviceIcon } from "../../users/[id]/user-detail"
@@ -18,11 +19,12 @@ type TwoFactor = { enabled: boolean; enabledAt?: string; recoveryCodesRemaining:
 
 /** Mock 11: password, two-factor + recovery codes, active sessions. */
 export default function SecurityPage() {
-  const { me } = useSession()
   const router = useRouter()
   const toast = useToast()
   const [twoFactor, setTwoFactor] = useState<TwoFactor | null>(null)
   const [sessions, setSessions] = useState<SessionView[] | null>(null)
+  const [page, setPage] = useState(0)
+  const [size, setSize] = useState(10)
   const [loadError, setLoadError] = useState<unknown>(null)
   const [reload, setReload] = useState(0)
 
@@ -122,6 +124,12 @@ export default function SecurityPage() {
 
   const pwCode = pwError instanceof ApiError ? pwError.code : null
   const others = (sessions ?? []).filter((s) => !s.current).length
+  // Sessions come in one answer; they are paged here.
+  const total = sessions?.length ?? 0
+  const pages = Math.max(1, Math.ceil(total / size))
+  const safePage = Math.min(page, pages - 1)
+  const from = safePage * size
+  const shown = (sessions ?? []).slice(from, from + size)
   const closeCodes = () => { setCodesOpen(false); setCodes(null); setCode(""); setCodeError(null) }
 
   return (
@@ -131,21 +139,22 @@ export default function SecurityPage() {
         <Link className="active" href="/account/security">Security</Link>
       </div>
       <div className="page">
-        <div className="page-head"><h1>Security</h1><span className="meta">{me.fullName} · {me.email}</span></div>
+        <div className="page-head"><h1>Security</h1></div>
         {loadError ? <Banner tone="red" title="Couldn't load your security settings">{describe(loadError)} <button className="link-btn" onClick={refresh}>Try again</button></Banner> : null}
-        <div className="grid-2" style={{ alignItems: "start" }}>
-          <form className="card" onSubmit={changePassword} noValidate>
+        <div className="split-2-3">
+          <div className="card">
+          <form onSubmit={changePassword} noValidate>
             <div className="card-head"><h2>Password</h2></div>
             <div className="card-pad">
               {pwError && pwCode !== "CURRENT_PASSWORD_INCORRECT" && !(pwError instanceof ApiError && pwError.field("newPassword"))
                 ? <Banner tone="red" title="Couldn't change the password">{describe(pwError)}</Banner> : null}
-              <PasswordField id="cur" label="Current password" value={current} onChange={setCurrent} icon={false}
+              <PasswordField id="cur" label="Current password" value={current} onChange={setCurrent} icon={false} placeholder="Enter your current password"
                 autoComplete="current-password"
                 error={pwCode === "CURRENT_PASSWORD_INCORRECT" ? "Current password is incorrect" : tried && !current ? "Enter your current password" : undefined} />
-              <PasswordField id="new" label="New password" value={next} onChange={setNext} meter
+              <PasswordField id="new" label="New password" value={next} onChange={setNext} meter icon={false} placeholder={`At least ${MIN_PASSWORD} characters`}
                 error={(pwError instanceof ApiError ? pwError.field("newPassword") : undefined)
                   ?? (tried && short ? `Too short. Use at least ${MIN_PASSWORD} characters.` : tooLong(next) ? "Too long (72 bytes at most)." : undefined)} />
-              <PasswordField id="rep" label="Repeat new password" value={repeat} onChange={setRepeat} icon={false}
+              <PasswordField id="rep" label="Repeat new password" value={repeat} onChange={setRepeat} icon={false} placeholder="Type the new password again"
                 error={tried && mismatch ? "Passwords don't match" : undefined} />
               <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
                 <button className="btn primary" disabled={pwBusy}>{pwBusy ? <><LoaderCircle className="spin" />Saving…</> : "Update password"}</button>
@@ -153,51 +162,69 @@ export default function SecurityPage() {
               </div>
             </div>
           </form>
-          <div className="card">
+          <div className="card-section">
             <div className="card-head"><h2>Two-factor authentication</h2>
-              <span className="right">{twoFactor?.enabled && <span className="pill green"><Check />On</span>}</span></div>
+              <span className="right" style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+                {twoFactor?.enabled && <span className="pill orange"><Check />On</span>}
+                <button className="btn icon-only sm" onClick={() => setCodesOpen(true)} disabled={!twoFactor?.enabled}
+                  title="New recovery codes" aria-label="New recovery codes"><RefreshCw /></button>
+              </span></div>
             <div className="card-pad">
               <div style={{ display: "flex", gap: 14, alignItems: "center", marginBottom: 18 }}>
-                <span className="icon-badge blue"><Smartphone /></span>
+                <span className="icon-badge orange"><Smartphone /></span>
                 <div><b style={{ fontWeight: 500 }}>Authenticator app</b>
                   <p className="muted small">{twoFactor?.enabledAt ? `Added ${date(twoFactor.enabledAt)} · ` : ""}required for every user</p></div>
               </div>
               <div style={{ display: "flex", gap: 14, alignItems: "center", marginBottom: 22 }}>
-                <span className="icon-badge amber"><KeyRound /></span>
+                <span className="icon-badge orange"><KeyRound /></span>
                 <div><b style={{ fontWeight: 500 }}>Recovery codes</b>
                   <p className="muted small"><span className="num">{twoFactor ? `${twoFactor.recoveryCodesRemaining} of 10` : "…"}</span> left</p></div>
               </div>
-              <button className="btn" onClick={() => setCodesOpen(true)} disabled={!twoFactor?.enabled}><RefreshCw />New recovery codes</button>
               <p className="help" style={{ marginTop: 12 }}>New codes replace the old ones. New phone? Ask an Owner to reset your two-factor, then set it up again at your next login.</p>
             </div>
           </div>
-        </div>
+          </div>
 
-        <div className="card" style={{ marginTop: 24 }}>
+        <div className="card">
           <div className="card-head"><h2>Active sessions</h2><span className="count">{sessions?.length ?? "…"}</span>
             <div className="right">
               {others > 0 && <button className="btn text-danger" onClick={() => setConfirmOthers(true)}><LogOut />Log out everywhere else</button>}
-              <button className="btn" onClick={everywhere}><LogOut />Log out everywhere</button>
+              <button className="btn danger" onClick={everywhere}><LogOut />Log out everywhere</button>
             </div>
           </div>
           <div className="tbl-scroll">
             <table className="t">
               <thead><tr><th>Device</th><th>IP address</th><th>Last active</th><th style={{ width: 120 }}><span className="sr-only">Actions</span></th></tr></thead>
               <tbody>
-                {(sessions ?? []).map((s) => (
+                {shown.map((s) => (
                   <tr key={s.publicId}>
                     <td><div className="who">
-                      <span className="icon-badge blue" style={{ width: 34, height: 34, ...(s.current ? {} : { background: "var(--muted)", color: "var(--muted-fg)" }) }}><DeviceIcon ua={s.userAgent} /></span>
+                      <span className="icon-badge orange" style={{ width: 34, height: 34, ...(s.current ? {} : { background: "var(--muted)", color: "var(--muted-fg)" }) }}><DeviceIcon ua={s.userAgent} /></span>
                       <span className="cell2"><b>{device(s.userAgent).label}</b><span>Logged in {when(s.createdAt)}</span></span>
                     </div></td>
                     <td className="mono">{s.ip ?? "—"}</td>
-                    <td>{s.current ? <span className="pill green"><Check />This device</span> : when(s.lastSeenAt)}</td>
+                    <td>{s.current ? <span className="pill orange"><Check />This device</span> : when(s.lastSeenAt)}</td>
                     <td>{!s.current && <button className="btn sm" onClick={() => endSession(s)}>Log out</button>}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
+          {total > 0 && (
+            <nav className="pager" aria-label="Pages">
+              <span className="rows-per-page">Rows per page
+                <SelectField className="filter" value={size} aria-label="Rows per page" onChange={(e) => { setSize(Number(e.target.value)); setPage(0) }}>
+                  {[5, 10, 25].map((n) => <option key={n} value={n}>{n}</option>)}
+                </SelectField>
+              </span>
+              <span>{count(from + 1)}–{count(Math.min(from + size, total))} of {count(total)}</span>
+              <button className="round" style={{ width: 32, height: 32 }} aria-label="Previous page" disabled={safePage === 0}
+                onClick={() => setPage(safePage - 1)}><ChevronLeft /></button>
+              <button className="round" style={{ width: 32, height: 32 }} aria-label="Next page" disabled={safePage + 1 >= pages}
+                onClick={() => setPage(safePage + 1)}><ChevronRight /></button>
+            </nav>
+          )}
+        </div>
         </div>
       </div>
 

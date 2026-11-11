@@ -60,7 +60,8 @@ export function SelectField(props: {
         aria-label={props["aria-label"]} aria-invalid={invalid || undefined} aria-describedby={props["aria-describedby"]}>
         <SelectValue />
       </SelectTrigger>
-      <SelectContent className="md-select-menu">
+      {/* Long lists (countries) drop down under the field; short ones line the chosen item up with it. */}
+      <SelectContent className="md-select-menu" alignItemWithTrigger={options.length <= 20}>
         {options.map((o) => (
           <SelectItem key={o.value} value={inner(o.value)} disabled={o.disabled}>{o.label}</SelectItem>
         ))}

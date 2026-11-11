@@ -3,7 +3,7 @@
 import { Gauge, Pencil } from "lucide-react"
 import { useCallback, useEffect, useState } from "react"
 
-import { ModalForm } from "@/components/md/dialogs"
+import { SheetForm } from "@/components/md/dialogs"
 import { useSession } from "@/components/md/session"
 import { ErrorState } from "@/components/md/states"
 import { useToast } from "@/components/md/toast"
@@ -100,9 +100,9 @@ export function PacingCard() {
           </div>
         </>
       )}
-      <ModalForm open={!!editing} onClose={() => setEditing(null)} onSubmit={save} title={`Pacing of ${editing?.label ?? ""}`}
-        text="Used from the next check on. Shorter waits finish faster but risk blocks." submitLabel="Save" canSubmit={valid} icon={<Gauge />}>
-        <div className="grid-2" style={{ gap: 12 }}>
+      <SheetForm open={!!editing} onClose={() => setEditing(null)} onSubmit={save} title={`Pacing of ${editing?.label ?? ""}`}
+        text="Used from the next check on. Shorter waits finish faster but risk blocks." submitLabel="Save" canSubmit={valid}>
+        <div className="grid-2">
           {([["gap", "Wait per server (seconds)"], ["global", "Wait, all servers (seconds)"], ["rate", "Pause after “slow down” (minutes)"],
             ["block", "Pause after “blocked” (minutes)"], ["max", "Longest pause (minutes)"]] as const).map(([k, label]) => (
             <div className="field" key={k}>
@@ -111,7 +111,7 @@ export function PacingCard() {
             </div>
           ))}
         </div>
-      </ModalForm>
+      </SheetForm>
     </div>
   )
 }

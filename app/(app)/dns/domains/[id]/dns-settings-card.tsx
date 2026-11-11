@@ -4,7 +4,7 @@ import { Pencil } from "lucide-react"
 import Link from "next/link"
 import { useCallback, useEffect, useState } from "react"
 
-import { ModalForm } from "@/components/md/dialogs"
+import { SheetForm } from "@/components/md/dialogs"
 import { useSession } from "@/components/md/session"
 import { ErrorState } from "@/components/md/states"
 import { useToast } from "@/components/md/toast"
@@ -107,7 +107,7 @@ function SettingsForm(props: { path: string; settings: DnsSettings; onClose: () 
   )
 
   return (
-    <ModalForm open onClose={props.onClose} onSubmit={submit} title="Managed records" size="wide" icon={<Pencil />}
+    <SheetForm open onClose={props.onClose} onSubmit={submit} title="Managed records"
       text="Saving changes nothing at Namecheap. Preview and write the records afterwards." submitLabel="Save">
       {s.mailServer ? (
         <div className="field">
@@ -135,6 +135,6 @@ function SettingsForm(props: { path: string; settings: DnsSettings; onClose: () 
       </div>
       {input("bimiLogoUrl", "BIMI logo URL (optional, https, SVG)", logo, setLogo)}
       {input("bimiCertificateUrl", "BIMI certificate URL (optional, https)", cert, setCert)}
-    </ModalForm>
+    </SheetForm>
   )
 }

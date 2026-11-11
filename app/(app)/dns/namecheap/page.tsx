@@ -3,7 +3,7 @@
 import { Globe, KeyRound, LoaderCircle, Pencil, PlugZap, Plus, Trash2 } from "lucide-react"
 import { useCallback, useEffect, useState } from "react"
 
-import { ConfirmDialog, ModalForm } from "@/components/md/dialogs"
+import { ConfirmDialog, SheetForm } from "@/components/md/dialogs"
 import { useSession } from "@/components/md/session"
 import { EmptyState, ErrorState, Forbidden, LoadingState } from "@/components/md/states"
 import { useToast } from "@/components/md/toast"
@@ -171,7 +171,7 @@ function AccountForm(props: { open: boolean; onClose: () => void; account: Namec
 
   const adding = !account.configured
   return (
-    <ModalForm open={props.open} onClose={props.onClose} onSubmit={submit} icon={<KeyRound />}
+    <SheetForm open={props.open} onClose={props.onClose} onSubmit={submit}
       title={adding ? "Add Namecheap account" : "Edit Namecheap account"}
       text={adding ? "From Namecheap: Profile → Tools → Namecheap API Access." : "Leave the key empty to keep the saved one."}
       submitLabel={adding ? "Add account" : "Save"} canSubmit={apiUser.trim() !== "" && (!adding || apiKey.trim() !== "")}>
@@ -195,6 +195,6 @@ function AccountForm(props: { open: boolean; onClose: () => void; account: Namec
         {fieldErr?.field("apiKey") && <FieldError text={fieldErr.field("apiKey")!} />}
         <span className="help">Stored encrypted. Nobody can read it back, not even here.</span>
       </div>
-    </ModalForm>
+    </SheetForm>
   )
 }

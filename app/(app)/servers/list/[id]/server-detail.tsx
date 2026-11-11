@@ -5,7 +5,7 @@ import Link from "next/link"
 import { useParams, useRouter } from "next/navigation"
 import { useCallback, useEffect, useState } from "react"
 
-import { ConfirmDialog, ModalForm } from "@/components/md/dialogs"
+import { ConfirmDialog, SheetForm } from "@/components/md/dialogs"
 import { useSession } from "@/components/md/session"
 import { ErrorState, Forbidden, LoadingState } from "@/components/md/states"
 import { useToast } from "@/components/md/toast"
@@ -104,11 +104,11 @@ export function ServerDetailView() {
       </div>
       <ServerHealthCard server={s} onChecked={load} />
       <div style={{ marginTop: 16 }}><IdentityCard server={s} onChange={setServer} /></div>
-      <ModalForm open={!!editing} onClose={() => setEditing(null)} onSubmit={save} title={`Edit ${s.name}`} size="wide"
-        icon={<Pencil />} submitLabel="Save"
+      <SheetForm open={!!editing} onClose={() => setEditing(null)} onSubmit={save} title={`Edit ${s.name}`}
+        submitLabel="Save"
         text="A new IP or SSH port forgets the trusted host key: connect again afterwards.">
         {editing && <ServerFields value={editing} onChange={setEditing} errors={errors} currentDomain={s.domain?.name} />}
-      </ModalForm>
+      </SheetForm>
       <ConfirmDialog open={removing} onClose={() => setRemoving(false)} danger icon={<Trash2 />}
         title={`Delete ${s.name}?`}
         text="It's removed from MasterDB with its trusted host key and history. Nothing changes on the VPS itself."

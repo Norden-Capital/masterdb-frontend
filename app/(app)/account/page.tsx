@@ -6,7 +6,6 @@ import { useEffect, useState } from "react"
 
 import { PermissionSummary } from "@/components/md/permission-grid"
 import { useSession } from "@/components/md/session"
-import { Avatar } from "@/components/md/ui"
 import { api } from "@/lib/api"
 import type { Catalogue } from "@/lib/types"
 
@@ -25,12 +24,8 @@ export default function AccountPage() {
         <Link href="/account/security">Security</Link>
       </div>
       <div className="page">
-        <div className="page-head">
-          <Avatar name={me.fullName} id={me.publicId} />
-          <h1>{me.fullName}</h1>
-          <span className="meta">{me.email}</span>
-        </div>
-        <div className="grid-2" style={{ alignItems: "start" }}>
+        <div className="page-head"><h1>Profile</h1></div>
+        <div className="split-2-3">
           <div className="card">
             <div className="card-head"><h2>Profile</h2></div>
             <div className="card-pad">

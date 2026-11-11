@@ -9,6 +9,7 @@ import { ConfirmDialog } from "@/components/md/dialogs"
 import { useSession } from "@/components/md/session"
 import { EmptyState, Forbidden } from "@/components/md/states"
 import { useToast } from "@/components/md/toast"
+import { CountryName } from "@/components/md/flag"
 import { useAddSheet } from "@/components/md/use-add-sheet"
 import { useTableQuery } from "@/components/md/use-table-query"
 import { api, describe } from "@/lib/api"
@@ -26,7 +27,7 @@ export default function ListsPage() {
   const [adding, setAdding] = useAddSheet()
   const toast = useToast()
   const t = useTableQuery<ListItem>({
-    path: "/api/v1/lists", enabled: can("LISTS:VIEW"), filters: { esp: "", country: "", vertical: "", source: "", status: "" },
+    path: "/api/v1/lists", enabled: can("LISTS:VIEW"), filters: { esp: "", country: "", source: "", status: "" },
   })
   const [facets, setFacets] = useState<ListFacets | null>(null)
   const [confirm, setConfirm] = useState<ListItem[] | null>(null)
@@ -74,8 +75,7 @@ export default function ListsPage() {
     },
     { key: "records", header: "Records", sortField: "records", className: "num", render: (l) => l.status === "READY" ? count(l.records) : <span className="muted">—</span> },
     { key: "esp", header: "ESP", sortField: "esp", render: (l) => l.esp || <span className="muted">—</span> },
-    { key: "country", header: "Country", sortField: "country", render: (l) => l.country || <span className="muted">—</span> },
-    { key: "vertical", header: "Vertical", sortField: "vertical", render: (l) => l.vertical || <span className="muted">—</span> },
+    { key: "country", header: "Country", sortField: "country", render: (l) => <CountryName value={l.country} /> },
     { key: "parts", header: "Parts", sortField: "parts", className: "num", render: (l) => l.status === "READY" ? count(l.parts) : <span className="muted">—</span> },
     { key: "source", header: "Source", sortField: "source", render: (l) => <span className="pill grey">{l.source === "DRIVE" ? "Google Drive" : "Local file"}</span> },
     { key: "validation", header: "Latest validation", render: (l) => l.status === "READY" ? <ValidationSummary list={l} compact /> : <span className="muted">—</span> },
@@ -101,7 +101,6 @@ export default function ListsPage() {
         filters={<>
         {facet("esp", "ESP")}
         {facet("country", "Country")}
-        {facet("vertical", "Vertical")}
         <SelectField className={`filter ${f.source ? "on" : ""}`} aria-label="Source" value={f.source ?? ""} onChange={(e) => t.setFilter("source", e.target.value)}>
           <option value="">Source: All</option>
           <option value="FILE">Source: Local file</option>

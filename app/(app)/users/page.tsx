@@ -15,6 +15,9 @@ import { EmptyState, Forbidden } from "@/components/md/states"
 import { useToast } from "@/components/md/toast"
 import { Avatar, StatusPill } from "@/components/md/ui"
 import { useTableQuery } from "@/components/md/use-table-query"
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import { api, describe } from "@/lib/api"
 import { relative, when } from "@/lib/format"
 import { count } from "@/lib/table"
@@ -133,25 +136,22 @@ export default function UsersPage() {
     {
       key: "actions", header: <span className="sr-only">Actions</span>, width: 56, className: "actions-cell",
       render: (u) => !u.isOwner && u.publicId !== me.publicId && (
-        <div ref={menu === u.publicId ? menuRef : undefined}>
-          <button className="round" style={{ width: 32, height: 32 }} aria-label={`Actions for ${u.fullName}`}
-            aria-haspopup="menu" aria-expanded={menu === u.publicId} onClick={() => setMenu(menu === u.publicId ? null : u.publicId)}>
+        <DropdownMenu>
+          <DropdownMenuTrigger render={<button className="round" style={{ width: 32, height: 32 }} aria-label={`Actions for ${u.fullName}`} />}>
             <Ellipsis />
-          </button>
-          {menu === u.publicId && (
-            <div className="menu row-menu" role="menu">
-              <Link href={`/users/${u.publicId}`}><UserRound />View profile</Link>
-              {can("USERS:EDIT") && <Link href={`/users/${u.publicId}/permissions`}><SlidersHorizontal />Edit permissions</Link>}
-              {u.status === "INVITED" && can("USERS:CREATE") && <button onClick={() => resend(u)}><Send />Resend invite</button>}
-              {u.status === "ACTIVE" && can("USERS:EDIT") && <button onClick={() => reset2fa(u)}><KeyRound />Reset two-factor</button>}
-              {u.status === "ACTIVE" && can("USERS:EDIT") && <button onClick={() => logoutAll(u)}><LogOut />Log out all sessions</button>}
-              {u.status === "DISABLED" && can("USERS:EDIT") && <button onClick={() => enable(u)}><RotateCcw />Enable user</button>}
-              {(u.status === "ACTIVE" && can("USERS:EDIT")) || (u.status === "INVITED" && can("USERS:DELETE")) ? <hr /> : null}
-              {u.status === "INVITED" && can("USERS:DELETE") && <button className="danger" onClick={() => cancel(u)}><Trash2 />Cancel invite</button>}
-              {u.status === "ACTIVE" && can("USERS:EDIT") && <button className="danger" onClick={() => { setMenu(null); setConfirm([u]) }}><CircleSlash />Disable user</button>}
-            </div>
-          )}
-        </div>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="md-menu row-actions">
+            <DropdownMenuItem render={<Link href={`/users/${u.publicId}`} />}><UserRound />View profile</DropdownMenuItem>
+            {can("USERS:EDIT") && <DropdownMenuItem render={<Link href={`/users/${u.publicId}/permissions`} />}><SlidersHorizontal />Edit permissions</DropdownMenuItem>}
+            {u.status === "INVITED" && can("USERS:CREATE") && <DropdownMenuItem onClick={() => resend(u)}><Send />Resend invite</DropdownMenuItem>}
+            {u.status === "ACTIVE" && can("USERS:EDIT") && <DropdownMenuItem onClick={() => reset2fa(u)}><KeyRound />Reset two-factor</DropdownMenuItem>}
+            {u.status === "ACTIVE" && can("USERS:EDIT") && <DropdownMenuItem onClick={() => logoutAll(u)}><LogOut />Log out all sessions</DropdownMenuItem>}
+            {u.status === "DISABLED" && can("USERS:EDIT") && <DropdownMenuItem onClick={() => enable(u)}><RotateCcw />Enable user</DropdownMenuItem>}
+            {(u.status === "ACTIVE" && can("USERS:EDIT")) || (u.status === "INVITED" && can("USERS:DELETE")) ? <DropdownMenuSeparator /> : null}
+            {u.status === "INVITED" && can("USERS:DELETE") && <DropdownMenuItem variant="destructive" onClick={() => cancel(u)}><Trash2 />Cancel invite</DropdownMenuItem>}
+            {u.status === "ACTIVE" && can("USERS:EDIT") && <DropdownMenuItem variant="destructive" onClick={() => setConfirm([u])}><CircleSlash />Disable user</DropdownMenuItem>}
+          </DropdownMenuContent>
+        </DropdownMenu>
       ),
     },
   ]

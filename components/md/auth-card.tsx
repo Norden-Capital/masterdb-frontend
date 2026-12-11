@@ -7,13 +7,13 @@ import { useEffect } from "react"
 import { useToast } from "@/components/md/toast"
 
 /**
- * The sign-in pages: near-black page, no card, everything centred, orange
+ * The sign-in pages: white page (no dark mode anywhere, owner 2026-11-11), no card, everything centred, orange
  * buttons (the log-in reference). The logo shows on form pages only; status
  * screens (`center`) and pages with a stepper hide it (md.css).
  */
 export function AuthCard(props: { wide?: boolean; center?: boolean; foot?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div className="am" data-look="dark">
+    <div className="am" data-look="light">
       <div className="auth">
         <div>
           <div className={`auth-card ${props.wide ? "wide" : ""} ${props.center ? "auth-center" : ""}`}>

@@ -5,7 +5,7 @@ import Link from "next/link"
 import { useParams, useRouter } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
 
-import { PermissionGrid, allPermissions } from "@/components/md/permission-grid"
+import { allPermissions, PermissionGrid, withoutOwnerOnly } from "@/components/md/permission-grid"
 import { useSession } from "@/components/md/session"
 import { Forbidden } from "@/components/md/states"
 import { useToast } from "@/components/md/toast"
@@ -110,12 +110,16 @@ export function PermissionsEditor() {
   return (
     <>
       <div className="page">
-        <Link className="back" href={`/users/${id}`} onClick={back}><span className="round"><ArrowLeft /></span>Back to {u?.fullName ?? "user"}</Link>
+        {!(u && catalogue) && (
+          <Link className="back" href={`/users/${id}`} onClick={back} aria-label="Back to the user"><span className="round"><ArrowLeft /></span></Link>
+        )}
         {error ? <Banner tone="red" title="Couldn't load the permissions">{describe(error)}</Banner> : null}
         {u && catalogue && (
           <>
             <div className="page-head">
-              <Avatar name={u.fullName} id={u.publicId} />
+              <Link className="back-icon" href={`/users/${id}`} onClick={back} aria-label={`Back to ${u.fullName}`} title={`Back to ${u.fullName}`}>
+                <span className="round"><ArrowLeft /></span>
+              </Link>
               <h1>Permissions · {u.fullName}</h1>
               {!u.isOwner && <span className="meta">{value.size} of {total} permissions</span>}
               {!u.isOwner && !self && (
@@ -124,7 +128,7 @@ export function PermissionsEditor() {
                     onChange={(e) => {
                       const t = catalogue.templates.find((x) => x.key === e.target.value)
                       if (e.target.value === "NONE") setValue(new Set())
-                      else if (t) setValue(new Set(t.permissions.filter((p) => can(p))))
+                      else if (t) setValue(new Set(withoutOwnerOnly(t.permissions).filter((p) => can(p))))
                     }}>
                     <option value="">Apply a template…</option>
                     {catalogue.templates.map((t) => <option key={t.key} value={t.key}>{t.label}</option>)}

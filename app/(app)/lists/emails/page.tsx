@@ -63,15 +63,10 @@ export default function ListsPage() {
   }
 
   const columns: Column<ListItem>[] = [
+    { key: "name", header: "List", sortField: "name", render: (l) => <Link href={`/lists/emails/${l.publicId}`} style={{ fontWeight: 600 }}>{l.name}</Link> },
     {
-      key: "name", header: "List", sortField: "name", className: "cell2",
-      render: (l) => {
-        const st = listStatus(l.status)
-        return <>
-          <Link href={`/lists/emails/${l.publicId}`} style={{ fontWeight: 600, wordBreak: "break-word", display: "inline-block", minWidth: 160 }}>{l.name}</Link>
-          {l.status !== "READY" && <span><span className={`pill ${st.tone}`}>{st.label}</span></span>}
-        </>
-      },
+      key: "status", header: "Status",
+      render: (l) => { const st = listStatus(l.status); return <span className={`pill ${st.tone}`}>{st.label}</span> },
     },
     { key: "records", header: "Records", sortField: "records", className: "num", render: (l) => l.status === "READY" ? count(l.records) : <span className="muted">—</span> },
     { key: "esp", header: "ESP", sortField: "esp", render: (l) => l.esp || <span className="muted">—</span> },

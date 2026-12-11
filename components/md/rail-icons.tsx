@@ -1,4 +1,4 @@
-import { Category2, DocumentText, Driver, Global, Logout, People, Setting2, ShieldTick } from "iconsax-react"
+import { Category2, DocumentText, Driver, Global, Logout, People, SecurityUser, Setting2, ShieldTick } from "iconsax-react"
 
 /**
  * Icons of the left rail. Iconsax "Bulk" (two tones of the current colour,
@@ -22,6 +22,7 @@ export const ValidationIcon = bulk(ShieldTick)
 export const DnsIcon = bulk(Global)
 export const ServersIcon = bulk(Driver)
 export const UsersIcon = bulk(People)
+export const AdminIcon = bulk(SecurityUser)
 export const SettingsIcon = bulk(Setting2)
 export const LogoutIcon = bulk(Logout)
 

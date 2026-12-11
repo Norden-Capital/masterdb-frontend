@@ -68,7 +68,7 @@ export function Dashboard() {
         <section className="card" aria-labelledby="dash-activity">
           <div className="card-head">
             <ScrollText /><h2 id="dash-activity">Activity log</h2>
-            {can("ACTIVITY_LOG:VIEW") && <Link className="link" href="/activity">Open log<ChevronRight /></Link>}
+            {can("OWNER") && <Link className="link" href="/activity">Open log<ChevronRight /></Link>}
           </div>
           <div className="card-pad" style={{ display: "flex", gap: 40, flexWrap: "wrap" }}>
             <div><div className="muted small">Last 24 hours</div><div className="kpi-v num">{count(s.activity.last24Hours)}</div></div>

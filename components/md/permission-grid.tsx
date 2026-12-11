@@ -13,8 +13,24 @@ const ICONS: Record<string, React.ComponentType> = {
 }
 
 /** Every grantable MODULE:ACTION of the catalogue. */
+/**
+ * Owner-only modules (owner, 2026-11-11): Activity log and Backups belong to
+ * Administration, which no one else can get, so they are never shown or granted.
+ */
+export const OWNER_ONLY = new Set(["ACTIVITY_LOG", "BACKUPS"])
+
+/** The modules that can be granted to someone. */
+export function grantableModules(catalogue: Catalogue) {
+  return catalogue.modules.filter((m) => !OWNER_ONLY.has(m.key))
+}
+
+/** Drops owner-only permissions (e.g. from an old template). */
+export function withoutOwnerOnly(perms: Iterable<string>): string[] {
+  return [...perms].filter((p) => !OWNER_ONLY.has(p.split(":")[0]))
+}
+
 export function allPermissions(catalogue: Catalogue): string[] {
-  return catalogue.modules.flatMap((m) => m.actions.map((a) => `${m.key}:${a.key}`))
+  return grantableModules(catalogue).flatMap((m) => m.actions.map((a) => `${m.key}:${a.key}`))
 }
 
 /** Any action on a module implies its VIEW (the backend saves it that way too). */
@@ -73,7 +89,7 @@ export function PermissionGrid(props: {
           <tr>
             <th>Module</th>
             {catalogue.actions.map((a) => {
-              const col = catalogue.modules.filter((m) => m.actions.some((x) => x.key === a.key)).map((m) => `${m.key}:${a.key}`)
+              const col = grantableModules(catalogue).filter((m) => m.actions.some((x) => x.key === a.key)).map((m) => `${m.key}:${a.key}`)
               const n = col.filter((p) => value.has(p)).length
               return (
                 <th key={a.key}>
@@ -89,7 +105,7 @@ export function PermissionGrid(props: {
           </tr>
         </thead>
         <tbody>
-          {catalogue.modules.map((m) => {
+          {grantableModules(catalogue).map((m) => {
             const row = m.actions.map((a) => `${m.key}:${a.key}`)
             const n = row.filter((p) => value.has(p)).length
             const changed = initial && row.some((p) => value.has(p) !== initial.has(p))
@@ -124,7 +140,7 @@ export function PermissionGrid(props: {
 
 /** "View, create, export" per module, or "No access" (mock 09 right column). */
 export function PermissionSummary({ catalogue, perms }: { catalogue: Catalogue; perms: Set<string> }) {
-  const rows = catalogue.modules.map((m) => {
+  const rows = grantableModules(catalogue).map((m) => {
     const acts = m.actions.filter((a) => perms.has(`${m.key}:${a.key}`)).map((a) => a.label.toLowerCase())
     return { label: m.label, text: acts.length ? acts.join(", ").replace(/^./, (c) => c.toUpperCase()) : "" }
   })

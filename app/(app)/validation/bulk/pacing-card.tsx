@@ -70,7 +70,13 @@ export function PacingCard() {
             <table className="t" aria-label="Pacing per provider">
               <thead><tr><th>Provider</th><th>Wait per server</th><th>Wait, all servers</th><th>Pause after “slow down”</th><th>Pause after “blocked”</th><th /></tr></thead>
               <tbody>
-                {view.providers.map((p) => (
+                {view.providers.map((p) => p.key === "YAHOO" ? (
+                  // Yahoo / AOL accept every address, so the server never checks them (backend, 2026-11-10).
+                  <tr key={p.key}>
+                    <td><b>{p.label}</b></td>
+                    <td colSpan={5} className="muted">Not checked: these servers accept every address, so they always count as catch-all.</td>
+                  </tr>
+                ) : (
                   <tr key={p.key}>
                     <td><b>{p.label}</b></td>
                     <td className="num">{seconds(p.gapMs)}</td>

@@ -20,7 +20,7 @@ const RANGES: { key: string; label: string; days: number | null }[] = [
   { key: "1", label: "Last 24 hours", days: 1 },
   { key: "7", label: "Last 7 days", days: 7 },
   { key: "30", label: "Last 30 days", days: 30 },
-  { key: "all", label: "All time (365 days)", days: null },
+  { key: "all", label: "Last 365 days", days: null },
 ]
 
 /** Filter values → query parameters: the date range becomes `from`, counted from the moment of the call. */
@@ -39,7 +39,7 @@ export default function ActivityPage() {
   const [initialUser] = useState(() =>
     typeof window === "undefined" ? "" : new URLSearchParams(window.location.search).get("user") ?? "")
   const t = useTableQuery<ActivityEntry>({
-    path: "/api/v1/activity", enabled: can("ACTIVITY_LOG:VIEW"), size: 50,
+    path: "/api/v1/activity", enabled: can("OWNER"), size: 50,
     filters: { user: initialUser, action: "", range: "all" }, toParams,
   })
   const [people, setPeople] = useState<UserItem[]>([])
@@ -49,7 +49,8 @@ export default function ActivityPage() {
     if (can("USERS:VIEW")) api<Page<UserItem>>("/api/v1/users?size=100&sort=fullName").then((p) => setPeople(p.items), () => {})
   }, [can])
 
-  if (!can("ACTIVITY_LOG:VIEW")) return <Forbidden module="the activity log" />
+  // Administration is for the owner only (owner, 2026-11-11).
+  if (!can("OWNER")) return <Forbidden module="the activity log" />
 
   const { user = "", action = "", range = "all" } = t.filters
   const person = people.find((p) => p.publicId === user)

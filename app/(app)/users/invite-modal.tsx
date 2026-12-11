@@ -3,7 +3,7 @@
 import { ChevronLeft, ChevronRight, LoaderCircle, Send } from "lucide-react"
 import { useState } from "react"
 
-import { PermissionGrid, allPermissions } from "@/components/md/permission-grid"
+import { PermissionGrid, allPermissions, withoutOwnerOnly } from "@/components/md/permission-grid"
 import { useSession } from "@/components/md/session"
 import { useToast } from "@/components/md/toast"
 import { Banner, FieldError, Sheet, Stepper } from "@/components/md/ui"
@@ -34,7 +34,7 @@ export function InviteModal(props: { open: boolean; onClose: () => void; onSent:
 
   const catalogue = props.catalogue
   const tpl = catalogue?.templates.find((t) => t.key === template)
-  const value = perms ?? new Set(template === NONE ? [] : tpl?.permissions ?? [])
+  const value = perms ?? new Set(template === NONE ? [] : withoutOwnerOnly(tpl?.permissions ?? []))
   const total = catalogue ? allPermissions(catalogue).length : 0
   const notMine = [...value].filter((p) => !can(p))
   const fullName = [first.trim(), last.trim()].filter(Boolean).join(" ")

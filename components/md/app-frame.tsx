@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
 
 import {
-  DashboardIcon, DnsIcon, HelpIcon, ListsIcon, LogoutIcon, ServersIcon, SettingsIcon, UsersIcon, ValidationIcon,
+  AdminIcon, DashboardIcon, DnsIcon, HelpIcon, ListsIcon, LogoutIcon, ServersIcon, SettingsIcon, UsersIcon, ValidationIcon,
 } from "@/components/md/rail-icons"
 import { useSession } from "@/components/md/session"
 import {
@@ -46,7 +46,10 @@ const MODULES: Module[] = [
     ],
     extra: [{ label: "Add VPS server", href: "/servers/add", perm: "SERVERS:CREATE" }, { label: "Install MTA", href: "/mta/install", perm: "MTA:CREATE" }] },
   { key: "users", label: "Users", icon: UsersIcon,
-    tabs: [{ label: "Users & permissions", href: "/users", perm: "USERS:VIEW" }, { label: "Activity log", href: "/activity", perm: "ACTIVITY_LOG:VIEW" }] },
+    tabs: [{ label: "Users & permissions", href: "/users", perm: "USERS:VIEW" }] },
+  // Owner only ("OWNER" is no real permission: only the owner passes `can`); the API checks again.
+  { key: "admin", label: "Administration", icon: AdminIcon,
+    tabs: [{ label: "Activity log", href: "/activity", perm: "OWNER" }, { label: "Backups", href: "/backups", perm: "OWNER" }] },
   { key: "account", label: "My account", icon: UserRound, hidden: true, tabs: [{ label: "My account", href: "/account" }] },
   { key: "dev", label: "Components", icon: DashboardIcon, hidden: true, tabs: [{ label: "Components", href: "/dev/components" }] },
 ]

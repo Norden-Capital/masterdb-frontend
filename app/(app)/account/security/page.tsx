@@ -165,7 +165,7 @@ export default function SecurityPage() {
           <div className="card-section">
             <div className="card-head"><h2>Two-factor authentication</h2>
               <span className="right" style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
-                {twoFactor?.enabled && <span className="pill orange"><Check />On</span>}
+                {twoFactor?.enabled && <span className="pill green live"><Check />On</span>}
                 <button className="btn icon-only sm" onClick={() => setCodesOpen(true)} disabled={!twoFactor?.enabled}
                   title="New recovery codes" aria-label="New recovery codes"><RefreshCw /></button>
               </span></div>
@@ -203,7 +203,7 @@ export default function SecurityPage() {
                       <span className="cell2"><b>{device(s.userAgent).label}</b><span>Logged in {when(s.createdAt)}</span></span>
                     </div></td>
                     <td className="mono">{s.ip ?? "—"}</td>
-                    <td>{s.current ? <span className="pill orange"><Check />This device</span> : when(s.lastSeenAt)}</td>
+                    <td>{s.current ? <span className="pill green live"><Check />This device</span> : when(s.lastSeenAt)}</td>
                     <td>{!s.current && <button className="btn sm" onClick={() => endSession(s)}>Log out</button>}</td>
                   </tr>
                 ))}

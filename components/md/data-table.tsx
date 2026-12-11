@@ -1,9 +1,12 @@
 "use client"
 
-import { ChevronDown, ChevronLeft, ChevronRight, ChevronsUpDown, ChevronUp, GripVertical, Search } from "lucide-react"
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronsUpDown, ChevronUp, GripVertical, Search, SlidersHorizontal } from "lucide-react"
 import { useEffect, useState } from "react"
 
 import { ErrorBlock, SkeletonRows } from "@/components/md/states"
+import {
+  DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuLabel, DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import type { TableState } from "@/components/md/use-table-query"
 import { applyOrder, ariaSort, count, moveColumn, pageRange, selectionState, sortArrow, toggleAll, toggleOne } from "@/lib/table"
 import type { Page } from "@/lib/types"
@@ -62,13 +65,15 @@ export function DataTable<T>(props: {
   const showTable = !t.error && !emptyNode && ((t.loading && !t.data) || items.length > 0)
   const colCount = columns.length + (selectable ? 1 : 0)
   const order = useColumnOrder(props.label, columns.map((c) => c.key))
-  const shown = order.keys.map((k) => columns.find((c) => c.key === k)!).filter(Boolean)
+  const hidden = useHiddenColumns(props.label)
+  const shown = order.keys.map((k) => columns.find((c) => c.key === k)!).filter((c) => c && !hidden.has(c.key))
+  const choosable = order.keys.map((k) => columns.find((c) => c.key === k)!).filter((c) => c && c.key !== "actions")
   const [drag, setDrag] = useState<{ from: string; over?: string } | null>(null)
 
   return (
     <>
       <div className="table-card">
-        {(props.search || props.filters) && (
+        {(props.search || props.filters || choosable.length > 1) && (
           <div className="table-top">
             {props.filters && <div className="table-filters">{props.filters}</div>}
             {props.search && (
@@ -76,6 +81,25 @@ export function DataTable<T>(props: {
                 <input className="input" type="search" placeholder={props.search.placeholder} value={t.q}
                   onChange={(e) => t.setQ(e.target.value)} aria-label={props.search.label} />
               </div>
+            )}
+            {choosable.length > 1 && (
+              <DropdownMenu>
+                <DropdownMenuTrigger render={<button type="button" className="btn icon-only" title="Columns" aria-label="Choose columns" />}>
+                  <SlidersHorizontal />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="md-menu">
+                  <DropdownMenuGroup>
+                    <DropdownMenuLabel>Columns</DropdownMenuLabel>
+                    {choosable.map((c) => (
+                      <DropdownMenuCheckboxItem key={c.key} checked={!hidden.has(c.key)} closeOnClick={false}
+                        disabled={!hidden.has(c.key) && shown.filter((x) => x.key !== "actions").length <= 1}
+                        onCheckedChange={(on) => hidden.set(c.key, !on)}>
+                        {typeof c.header === "string" ? c.header : c.key}
+                      </DropdownMenuCheckboxItem>
+                    ))}
+                  </DropdownMenuGroup>
+                </DropdownMenuContent>
+              </DropdownMenu>
             )}
           </div>
         )}
@@ -139,7 +163,7 @@ export function DataTable<T>(props: {
                           )}
                         </td>
                       )}
-                      {shown.map((c) => <td key={c.key} className={c.className}>{c.render(row)}</td>)}
+                      {shown.map((c) => <td key={c.key} className={c.className} onMouseEnter={showFullText}>{c.render(row)}</td>)}
                     </tr>
                   )
                 })}
@@ -173,6 +197,41 @@ export function DataTable<T>(props: {
       )}
     </>
   )
+}
+
+/** A cell cut with "…": hovering it shows the whole text as a tooltip. */
+function showFullText(e: React.MouseEvent<HTMLTableCellElement>) {
+  const el = e.currentTarget
+  const cut = el.scrollWidth > el.clientWidth || [...el.querySelectorAll<HTMLElement>("*")].some((c) => c.scrollWidth > c.clientWidth)
+  if (cut) el.title = el.innerText.split(/\s*\n\s*/).join(" · ")
+  else el.removeAttribute("title")
+}
+
+/** Columns the user hid in one table, kept in this browser (localStorage). */
+function useHiddenColumns(table: string) {
+  const storageKey = `mdb-hidden:${table}`
+  const [keys, setKeys] = useState<string[]>([])
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(storageKey)
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- read once after mount (no storage on the server)
+      setKeys(raw ? (JSON.parse(raw) as string[]) : [])
+    } catch {
+      setKeys([])
+    }
+  }, [storageKey])
+  return {
+    has: (key: string) => keys.includes(key),
+    set(key: string, hide: boolean) {
+      const next = hide ? [...new Set([...keys, key])] : keys.filter((k) => k !== key)
+      setKeys(next)
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(next))
+      } catch {
+        // not remembered, still hidden
+      }
+    },
+  }
 }
 
 /** The user's column order for one table, kept in this browser (localStorage). */

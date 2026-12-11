@@ -934,3 +934,72 @@ body:has(.am) .toast{border:1px solid #27272A}
 .pw-wrap>.input{padding-right:44px}
 .am .auth .pw-wrap>.suffix{top:50%}
 .btn.icon-only.sm{width:32px;height:32px}
+
+/* ---------- Round 3 (2026-11-11) ---------- */
+/* Dialogs follow the theme: orange icon (red only for danger), plain close button, thin border */
+.modal{border:1px solid var(--border);border-radius:12px}
+.modal .icon-badge.amber,.modal .icon-badge.blue,.modal .icon-badge.green,.modal .icon-badge.orange{background:var(--primary-soft);color:var(--primary-text)}
+.modal-head .round.x{border:0;width:32px;height:32px;border-radius:8px;background:transparent;color:var(--muted-fg)}
+.modal-head .round.x:hover{background:var(--muted);color:var(--fg)}
+.modal-head .round.x svg{width:18px;height:18px}
+
+/* Pills: white, the coloured dot tells the status */
+.pill,.pill.green,.pill.red,.pill.amber,.pill.purple,.pill.teal,.pill.grey,.pill.blue,.pill.orange{background:var(--card);border-color:var(--border);color:var(--fg);gap:6px;padding:3px 10px}
+.pill>svg,.pill>i{display:none}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;flex:none;background:var(--dot,var(--subtle-fg))}
+.pill.green{--dot:var(--success)}
+.pill.red{--dot:var(--destructive)}
+.pill.amber{--dot:#F0A13A}
+.pill.blue{--dot:var(--info)}
+.pill.purple{--dot:#9B51E0}
+.pill.teal{--dot:#14B8A6}
+.pill.grey{--dot:#9AA0A6}
+.pill.orange{--dot:var(--primary)}
+
+/* Table cells stay on one line: long text is cut with "…" (full text on hover) */
+.t td{white-space:nowrap;max-width:280px;overflow:hidden;text-overflow:ellipsis}
+.t td .cell2>*,.t td .cell2 b,.t td .cell2 span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t td .who{min-width:0;max-width:100%}
+.t td .who>.cell2{min-width:0}
+.t td [style*="word-break"]{word-break:normal!important}
+/* Column chooser menu */
+.md-menu{min-width:200px;padding:4px;font-size:14px}
+.md-menu [data-slot="dropdown-menu-checkbox-item"]{padding-top:7px;padding-bottom:7px;font-size:14px;cursor:pointer}
+.md-menu [data-slot="dropdown-menu-label"]{font-size:12px;color:var(--muted-fg)}
+.table-top>.btn.icon-only{height:38px;width:38px}
+/* Round back button in the title row */
+.page-head>.back-icon{order:-1;display:inline-grid;color:var(--fg)}
+.page-head>.back-icon .round{width:36px;height:36px}
+.page-head>.back-icon:hover{text-decoration:none}
+/* Invite templates: the description sits under the name (restored) */
+.tpl-list label{height:auto;min-height:58px;padding:10px 14px}
+.tpl-list label>div{display:grid;gap:1px;min-width:0}
+.tpl-list b{line-height:20px}
+.tpl-list span{line-height:18px}
+/* Ticking a checkbox must not move the row (the check mark changed the baseline) */
+.cb{vertical-align:middle}
+.t th.w-cb,.t td:has(>.cb){line-height:0}
+/* Selected rows: orange marker, like everything else */
+.t tbody tr.sel td:first-child{box-shadow:inset 3px 0 0 var(--primary)}
+/* Invite templates: the radio lines up with the template name */
+.tpl-list label{align-items:flex-start}
+.tpl-list input{margin-top:2px}
+/* shadcn row menu items */
+.md-menu [data-slot="dropdown-menu-item"]{padding-top:8px;padding-bottom:8px;font-size:14px;cursor:pointer;gap:10px}
+.md-menu [data-slot="dropdown-menu-item"] svg{width:16px;height:16px;color:var(--muted-fg)}
+.md-menu [data-slot="dropdown-menu-item"][data-variant="destructive"],.md-menu [data-slot="dropdown-menu-item"][data-variant="destructive"] svg{color:var(--destructive-text)}
+.t tbody tr.sel{background:color-mix(in srgb,var(--primary-soft) 60%,var(--card))}
+.md-menu a[data-slot="dropdown-menu-item"]{color:var(--fg);text-decoration:none}
+/* A live status (2FA on, this device): green dot that gently flashes */
+.pill.live::before{animation:pill-live 1.6s ease-in-out infinite}
+@keyframes pill-live{0%,100%{opacity:1}50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.pill.live::before{animation:none}}
+/* The page tabs scroll sideways only (the active underline made a 1px vertical scrollbar) */
+.subtabs{overflow-y:hidden}
+/* A table under other cards (a list's page, a job's page, check one email): the page scrolls and
+   the table takes its natural height. The full-height table layout is only for pages that are one table. */
+@media (min-width:768px){
+  .main>.page:has(>.table-card):has(.card){overflow:auto;display:block;padding-bottom:32px}
+  .page:has(>.table-card):has(.card)>.table-card{flex:none;min-height:0}
+  .page:has(>.table-card):has(.card)>.table-card>.tbl-scroll:not([hidden]){flex:none;overflow-y:visible;min-height:0}
+}

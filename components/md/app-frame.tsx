@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
 
 import {
-  AdminIcon, DashboardIcon, DnsIcon, HelpIcon, ListsIcon, LogoutIcon, ServersIcon, SettingsIcon, UsersIcon, ValidationIcon,
+  AdminIcon, ContactsIcon, DashboardIcon, DnsIcon, HelpIcon, ListsIcon, LogoutIcon, ServersIcon, SettingsIcon, UsersIcon, ValidationIcon,
 } from "@/components/md/rail-icons"
 import { useSession } from "@/components/md/session"
 import {
@@ -29,6 +29,8 @@ type Module = NavModule & { icon: React.ComponentType<React.SVGProps<SVGSVGEleme
  */
 const MODULES: Module[] = [
   { key: "dashboard", label: "Dashboard", icon: DashboardIcon, tabs: [{ label: "Dashboard", href: "/" }] },
+  { key: "contacts", label: "Contacts", icon: ContactsIcon,
+    tabs: [{ label: "Contacts", href: "/contacts", perm: "CONTACTS:VIEW" }, { label: "Brands", href: "/contacts/brands", perm: "BRANDS:VIEW" }] },
   { key: "lists", label: "Lists", icon: ListsIcon,
     tabs: [{ label: "Lists", href: "/lists/emails", perm: "LISTS:VIEW" }],
     extra: [{ label: "Add list", href: "/lists/add", perm: "LISTS:CREATE" }] },

@@ -28,12 +28,15 @@ export type ListItem = {
   upload: { size?: number; received: number }
   /** phase READING (bytes of the file) or SAVING (rows) while importing; QUEUED before. */
   progress?: { phase: string; done: number; total: number }
-  report?: { totalLines: number; imported: number; invalid: number; duplicates: number; duplicatesRemoved: boolean; inOtherLists: number }
+  /** `erased`: addresses skipped because they were erased (right to be forgotten). */
+  report?: { totalLines: number; imported: number; invalid: number; duplicates: number; duplicatesRemoved: boolean; inOtherLists: number; erased?: number }
   mapping?: { delimiter: string; hasHeader: boolean; emailColumn: number; columns: string[] }
   validation?: { counts?: Partial<Record<Category, number>>; at?: string; running?: RunningJob }
   createdBy?: string
   createdAt: string
   importedAt?: string
+  /** The brand its contacts are linked to (none = they stay off the Contacts page). */
+  brand?: { publicId: string; name: string; archived: boolean }
 }
 
 export type ListPart = { publicId: string; partNo: number; records: number; firstSeq: number; lastSeq: number; running?: RunningJob }

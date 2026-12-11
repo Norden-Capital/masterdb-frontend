@@ -47,7 +47,7 @@ export default function WorkspacesPage() {
     await refresh()
   }
 
-  const inUse = (w: WorkspaceView) => w.lists + w.validationJobs + w.singleChecks > 0
+  const inUse = (w: WorkspaceView) => w.lists + w.validationJobs + w.singleChecks + (w.brands ?? 0) > 0
   return (
     <div className="page">
       <div className="page-head">
@@ -58,8 +58,8 @@ export default function WorkspacesPage() {
         </div>
       </div>
       <p className="muted" style={{ margin: "-6px 0 18px", maxWidth: 720 }}>
-        One workspace per business. Lists and validation are kept apart per workspace; contacts, servers, DNS and users
-        are shared. You see every workspace; choose which ones each Admin can use on their user page.
+        One workspace per business. Brands, lists and validation are kept apart per workspace; the contact record,
+        servers, DNS and users are shared (each business sees only the contacts linked to its brands). You see every workspace; choose which ones each Admin can use on their user page.
       </p>
 
       {error ? <ErrorState title="Couldn't load the workspaces" error={error} onRetry={load} /> : null}
@@ -75,20 +75,21 @@ export default function WorkspacesPage() {
           <div className="tbl-scroll">
             <table className="t" aria-label="Workspaces">
               <thead>
-                <tr><th>Name</th><th>Lists</th><th>Validation jobs</th><th>Single checks</th>
+                <tr><th>Name</th><th>Brands</th><th>Lists</th><th>Validation jobs</th><th>Single checks</th>
                   <th><span className="sr-only">Actions</span></th></tr>
               </thead>
               <tbody>
                 {items.map((w) => (
                   <tr key={w.publicId}>
                     <td className="cell2"><b>{w.name}</b>{w.current && <span>You are working here</span>}</td>
+                    <td className="num">{count(w.brands ?? 0)}</td>
                     <td className="num">{count(w.lists)}</td>
                     <td className="num">{count(w.validationJobs)}</td>
                     <td className="num">{count(w.singleChecks)}</td>
                     <td className="actions-cell" style={{ whiteSpace: "nowrap" }}>
                       <button className="btn" onClick={() => setEditing(w)} aria-label={`Rename ${w.name}`}><Pencil />Rename</button>
                       <button className="btn text-danger" onClick={() => setRemoving(w)} aria-label={`Delete ${w.name}`}
-                        title={inUse(w) ? "Holds data: delete its lists, jobs and checks first" : "Delete"}><Trash2 /></button>
+                        title={inUse(w) ? "Holds data: only an empty workspace can be deleted" : "Delete"}><Trash2 /></button>
                     </td>
                   </tr>
                 ))}
@@ -105,7 +106,7 @@ export default function WorkspacesPage() {
       <ConfirmDialog open={!!removing} onClose={() => setRemoving(null)} danger icon={<Trash2 />}
         title={`Delete ${removing?.name ?? ""}?`}
         text={removing && inUse(removing)
-          ? `${removing.name} still has ${plural(removing.lists, "list")}, ${plural(removing.validationJobs, "validation job")} and ${plural(removing.singleChecks, "single check")}. Delete them first, or keep the workspace.`
+          ? `${removing.name} still has ${plural(removing.brands ?? 0, "brand")}, ${plural(removing.lists, "list")}, ${plural(removing.validationJobs, "validation job")} and ${plural(removing.singleChecks, "single check")}. Only an empty workspace can be deleted (brands are archived, never deleted).`
           : "Admins who had it lose it. This can't be undone."}
         confirmLabel="Delete workspace" onConfirm={() => removing ? remove(removing) : undefined} />
     </div>

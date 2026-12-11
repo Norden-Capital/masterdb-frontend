@@ -28,12 +28,15 @@ test("the picker preselects the workspace used last", () => {
   assert.equal(preselected({ workspaces: [] }), null)
 })
 
-test("only lists and validation are per workspace; a detail page goes back to its list after a switch", () => {
+test("contacts, lists and validation are per workspace; a detail page goes back to its list after a switch", () => {
+  assert.ok(isWorkspacePage("/contacts"))
+  assert.ok(isWorkspacePage("/contacts/brands"))
   assert.ok(isWorkspacePage("/lists/emails"))
   assert.ok(isWorkspacePage("/validation/check"))
   assert.ok(!isWorkspacePage("/servers/list"))
   assert.equal(pageAfterSwitch(`/lists/emails/${loans.publicId}`), "/lists/emails")
   assert.equal(pageAfterSwitch(`/validation/results/${loans.publicId}`), "/validation/results")
+  assert.equal(pageAfterSwitch(`/contacts/${loans.publicId}`), "/contacts")
   assert.equal(pageAfterSwitch("/lists/emails"), null)
   assert.equal(pageAfterSwitch(`/servers/list/${loans.publicId}`), null)
 })

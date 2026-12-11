@@ -47,7 +47,7 @@ npm run build
   | 12 Activity log | `/activity` |
   | 13 Session expired | `/session-expired` |
   | Choose a workspace (after sign-in and 2FA; skipped with exactly one; the one used last preselected) | `/choose-workspace?next=` |
-  | Workspaces (Owner: rename, add, delete; a workspace with data can't be deleted) | `/workspaces` |
+  | Workspaces (Owner: rename, add, delete; a workspace with data, brands included, can't be deleted) | `/workspaces` |
   | 14 403 / 404 | `Forbidden` component, `app/not-found.tsx` |
   | DNS: Namecheap account (no mock) | `/dns/namecheap` |
   | DNS: Add domain + "Fetch from Namecheap" modal | `/dns/add-domain` |
@@ -58,9 +58,12 @@ npm run build
   | Servers: one server (details, edit, Connect → check fingerprint once → Trust, optionally with the root password used once to add MasterDB's key; changed key = blocked, Owner accepts; health per check with Re-check; linked domain and HELO / MAIL FROM) | `/servers/list/[id]` |
   | MTA: Install MTA (choose a ready server, pick its OS (default AlmaLinux 9; a mismatch stops before any change), optionally a new DKIM key, optional webmail, live steps / progress ring / scrubbed output, then the DNS preview → write card) | `/mta/install?server=&job=` |
   | MTA: MTA list (service states, versions, queue size, when read; refresh, remove from list) | `/mta/list` |
-  | Lists: Add list (name, ESP, country, remove duplicates, vertical, split by; a .txt/.csv from the PC or a Google Drive link; then the real upload progress, the email column, the import progress and the report) | `/lists/add` |
+  | Contacts: the workspace's contacts (only those linked to one of its brands; search by address or name, brand / first source / domain filters, add by hand for a brand) | `/contacts` |
+  | Contacts: one contact (shared details, this business's brands with each first source, its lists here, latest validation here, timeline newest first; edit, link a brand, merge a duplicate, erase for the Owner with the address typed to confirm) | `/contacts/[id]` |
+  | Contacts: Brands of the workspace (add, edit name / domains / time zone / language, archive, restore; never deleted) | `/contacts/brands` |
+  | Lists: Add list (name, ESP, country, brand (preselected when the business has one), remove duplicates, vertical, split by; a .txt/.csv from the PC or a Google Drive link; then the real upload progress, the email column, the import progress and the report) | `/lists/add` |
   | Lists: List emails (search, ESP / country / vertical / source / status filters, latest validation, delete with typed confirm) | `/lists/emails` |
-  | Lists: one list (details, edit, import report, latest validation, parts, addresses page by page with the file's own columns, export CSV; an unfinished upload goes on here with the same file) | `/lists/emails/[id]` |
+  | Lists: one list (details with its brand and "Set brand", edit, import report with "erased, skipped", latest validation, parts, addresses page by page with the file's own columns, export CSV; an unfinished upload goes on here with the same file) | `/lists/emails/[id]` |
   | Validation: Email validation (one address through one server: category, reason, the provider's reply, SMTP conversation; history 90 days) | `/validation/check` |
   | Validation: Bulk validation (a list or one part, no size limit, read on the server; or paste / open a .txt/.csv for a quick test; choose servers, start; pacing per provider and pauses running now). "Validate" on a list or part opens it with the list chosen | `/validation/bulk?list=&part=` |
   | Validation: Results (one row per job) and one job live (round chart of the six categories, counters, servers, stop / resume / retry unknown / delete, exports per category + detailed CSV, addresses; a job on a list links to it, shows "Preparing" while its addresses are copied, and adds CSVs with the list's own columns) | `/validation/results`, `/validation/results/[id]` |
@@ -91,6 +94,15 @@ npm run build
   the user to the picker. A list or job of another workspace opened by link shows "in another
   workspace" (404, switch to it) or "isn't in your workspaces" (403). The dashboard has a card
   with the current workspace's numbers; the activity log a Workspace column.
+- **Brands and contacts** (`lib/contacts.ts`; backend README "Brands" and "Contacts"): the
+  contact record is shared by every business, but each workspace only lists the contacts linked to
+  its own brands, and the timeline shows only its own entries plus the ones about the shared
+  record (created, edited, merged). Contacts and Brands are per-workspace pages
+  (`isWorkspacePage`): a switch remounts them, and a contact page goes back to `/contacts`.
+  Permissions: `CONTACTS:VIEW` (pages), `CREATE` (add), `EDIT` (edit, link a brand), `DELETE`
+  (merge), Owner only (erase); `BRANDS:VIEW/CREATE/EDIT` for the Brands tab. The brand pickers
+  read `GET /api/v1/brands/options`, open to anyone working in the workspace. A list's brand
+  links its imported contacts; a list without one can get it later from the list page.
 - **Session**: `components/md/session.tsx` loads `/api/v1/auth/me` (user, effective
   permissions, current workspace and the ones the user may use). `can("USERS:EDIT")` hides menu items and buttons; the API checks again. Any
   401 `UNAUTHENTICATED` while a page is open → `/session-expired`, and the page you were on is
@@ -99,6 +111,7 @@ npm run build
   pages switch on the code (`INVALID_CREDENTIALS`, `ACCOUNT_LOCKED` with a live countdown,
   `RATE_LIMITED`, `INVALID_TWO_FACTOR_CODE`, `LOGIN_CHALLENGE_INVALID`, `LINK_INVALID`,
   `CURRENT_PASSWORD_INCORRECT`, `CONFLICT`, `FORBIDDEN`, `WORKSPACE_REQUIRED`, `WORKSPACE_IN_USE`,
+  `CONTACT_ERASED`, `BRAND_ARCHIVED`,
   `VALIDATION_FAILED` per field, network
   and 5xx with the request id).
 - Email links carry their token after `#`; the page reads it once and removes it from the

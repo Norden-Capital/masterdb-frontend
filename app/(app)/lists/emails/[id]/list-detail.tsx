@@ -1,18 +1,19 @@
 "use client"
 
-import { ArrowLeft, CircleAlert, Download, Pencil, SearchX, Trash2 } from "lucide-react"
+import { ArrowLeft, CircleAlert, Download, Pencil, SearchX, Tags, Trash2 } from "lucide-react"
 import Link from "next/link"
 import { useParams, useRouter } from "next/navigation"
 import { useCallback, useEffect, useState } from "react"
 
 import { type Column, DataTable } from "@/components/md/data-table"
-import { ConfirmDialog, SheetForm } from "@/components/md/dialogs"
+import { ConfirmDialog, ModalForm, SheetForm } from "@/components/md/dialogs"
 import { useSession } from "@/components/md/session"
 import { EmptyState, ErrorState, Forbidden, LoadingState, OtherWorkspaceState } from "@/components/md/states"
 import { useToast } from "@/components/md/toast"
 import { Banner, FieldError } from "@/components/md/ui"
 import { useTableQuery } from "@/components/md/use-table-query"
 import { api, ApiError } from "@/lib/api"
+import type { BrandOption } from "@/lib/contacts"
 import { when } from "@/lib/format"
 import { delimiterLabel, type ListDetail, type ListItem, type ListMember, type ListPart, listStatus } from "@/lib/lists"
 import { count } from "@/lib/table"
@@ -32,6 +33,7 @@ export function ListDetailView() {
   const [error, setError] = useState<unknown>(null)
   const [editing, setEditing] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  const [branding, setBranding] = useState(false)
 
   const load = useCallback(() => {
     api<ListDetail>(`/api/v1/lists/${id}`).then((d) => { setDetail(d); setError(null) }, setError)
@@ -103,6 +105,15 @@ export function ListDetailView() {
           <div className="card-head"><h2>Details</h2></div>
           <div className="card-pad">
             <dl className="kv" style={{ display: "grid", gridTemplateColumns: "max-content 1fr", gap: "6px 16px", margin: 0 }}>
+              <dt className="muted">Brand</dt>
+              <dd style={{ margin: 0 }}>
+                {list.brand ? <>{list.brand.name}{list.brand.archived && <span className="muted small"> (archived)</span>}</>
+                  : <span className="muted">None: its contacts are not on the Contacts page</span>}
+                {can("LISTS:EDIT") && !["DOWNLOADING", "QUEUED", "IMPORTING"].includes(list.status) && (
+                  <button type="button" className="btn sm" style={{ marginLeft: 8 }} onClick={() => setBranding(true)}>
+                    <Tags />{list.brand ? "Change" : "Set brand"}</button>
+                )}
+              </dd>
               <dt className="muted">ESP</dt><dd style={{ margin: 0 }}>{list.esp || "—"}</dd>
               <dt className="muted">Country</dt><dd style={{ margin: 0 }}><CountryName value={list.country} /></dd>
               <dt className="muted">Remove duplicates</dt><dd style={{ margin: 0 }}>{list.removeDuplicates ? "Yes" : "No"}</dd>
@@ -132,6 +143,8 @@ export function ListDetailView() {
       {ready && parts.length > 0 && <PartsCard list={list} parts={parts} />}
       {ready && <Members list={list} parts={parts} />}
 
+      {branding && <SetBrand list={list} onClose={() => setBranding(false)}
+        onSaved={(l) => { setDetail((d) => d && { ...d, list: l }); toast(`Brand set to ${l.brand?.name ?? ""}`) }} />}
       {editing && <EditList list={list} onClose={() => setEditing(false)} onSaved={(l) => { setDetail((d) => d && { ...d, list: l }); toast("List saved") }} />}
       <ConfirmDialog open={deleting} onClose={() => setDeleting(false)} danger icon={<Trash2 />}
         title={`Delete ${list.name}?`}
@@ -232,5 +245,33 @@ function EditList({ list, onClose, onSaved }: { list: ListItem; onClose: () => v
       {field("esp", "ESP")}
       {field("country", "Country")}
     </SheetForm>
+  )
+}
+
+/** Picks the brand the list's contacts belong to; a ready list's contacts are linked at once. */
+function SetBrand({ list, onClose, onSaved }: { list: ListItem; onClose: () => void; onSaved: (l: ListItem) => void }) {
+  const [options, setOptions] = useState<BrandOption[] | null>(null)
+  const [brandId, setBrandId] = useState(list.brand?.publicId ?? "")
+  useEffect(() => { api<BrandOption[]>("/api/v1/brands/options").then(setOptions, () => setOptions([])) }, [])
+  const active = (options ?? []).filter((b) => !b.archived)
+  return (
+    <ModalForm open onClose={onClose} title={list.brand ? "Change the brand" : "Set the brand"} icon={<Tags />} submitLabel="Save"
+      canSubmit={!!brandId && brandId !== list.brand?.publicId}
+      text={list.status === "READY"
+        ? "Its contacts are linked to this brand now (this list becomes their first source unless the brand already had them). Contacts linked to another brand keep that link."
+        : "Its contacts will be linked to this brand when the import runs."}
+      onSubmit={async () => onSaved(await api<ListItem>(`/api/v1/lists/${list.publicId}/brand`, { method: "PUT", body: { brandId } }))}>
+      {options === null ? <LoadingState lines={1} /> : active.length === 0
+        ? <p className="muted" style={{ margin: 0 }}>This business has no active brand yet. <Link href="/contacts/brands">Add one</Link> first.</p>
+        : (
+          <div className="field" style={{ marginBottom: 0 }}>
+            <label className="label" htmlFor="list-brand">Brand</label>
+            <SelectField id="list-brand" className="input" value={brandId} onChange={(e) => setBrandId(e.target.value)}>
+              <option value="">Choose a brand</option>
+              {active.map((b) => <option key={b.publicId} value={b.publicId}>{b.name}</option>)}
+            </SelectField>
+          </div>
+        )}
+    </ModalForm>
   )
 }

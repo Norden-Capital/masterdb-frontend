@@ -30,9 +30,12 @@ export function preselected(user: Pick<Me, "workspace" | "workspaces">): string 
   return (last ?? user.workspaces[0])?.publicId ?? null
 }
 
-/** Pages whose data belongs to one workspace (lists, validation). Everything else is shared. */
+/**
+ * Pages whose data belongs to one workspace (contacts and brands, lists,
+ * validation). Everything else is shared.
+ */
 export function isWorkspacePage(pathname: string): boolean {
-  return pathname.startsWith("/lists") || pathname.startsWith("/validation")
+  return pathname.startsWith("/contacts") || pathname.startsWith("/lists") || pathname.startsWith("/validation")
 }
 
 const UUID = /\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(\/|$)/i
@@ -43,6 +46,7 @@ const UUID = /\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(\/|
  */
 export function pageAfterSwitch(pathname: string): string | null {
   if (!isWorkspacePage(pathname) || !UUID.test(pathname)) return null
+  if (pathname.startsWith("/contacts")) return "/contacts"
   if (pathname.startsWith("/lists")) return "/lists/emails"
   if (pathname.startsWith("/validation/results")) return "/validation/results"
   return "/validation/bulk"

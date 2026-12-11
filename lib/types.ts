@@ -17,7 +17,7 @@ export type Me = {
 export type WorkspaceItem = { publicId: string; name: string }
 
 /** GET /api/v1/workspaces: with what it holds (a workspace with data can't be deleted). */
-export type WorkspaceView = WorkspaceItem & { current: boolean; lists: number; validationJobs: number; singleChecks: number }
+export type WorkspaceView = WorkspaceItem & { current: boolean; lists: number; validationJobs: number; singleChecks: number; brands: number }
 
 export type LoginState = "TWO_FACTOR_REQUIRED" | "TWO_FACTOR_SETUP_REQUIRED" | "AUTHENTICATED"
 

@@ -272,6 +272,7 @@ export function ImportReport({ list, link }: { list: ListItem; link?: boolean })
           <Counter label={r.duplicatesRemoved ? "Duplicates removed" : "Repeated (kept)"} value={r.duplicates} tone={r.duplicates ? "amber" : undefined}
             hint={r.duplicatesRemoved ? "the first one of each was kept" : "remove duplicates was No"} />
           <Counter label="Already in other lists" value={r.inOtherLists} hint="counted, not removed" />
+          {!!r.erased && <Counter label="Erased, skipped" value={r.erased} tone="amber" hint="erased on request: never imported again" />}
         </div>
         {link && list.status === "READY" && (
           <p className="small muted" style={{ margin: "12px 0 0" }}>

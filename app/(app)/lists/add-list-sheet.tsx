@@ -2,7 +2,7 @@
 
 import { CloudDownload, FileUp, LoaderCircle, Plus, X } from "lucide-react"
 import Link from "next/link"
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 
 import { FieldError, Sheet } from "@/components/md/ui"
 import { api, ApiError, describe } from "@/lib/api"
@@ -10,14 +10,15 @@ import { bytes, driveLinkProblem, isListFile, type ListItem, type ListSource } f
 import { Flag } from "@/components/md/flag"
 import { SelectField } from "@/components/md/select-field"
 import { COUNTRIES } from "@/lib/countries"
+import type { BrandOption } from "@/lib/contacts"
 import { ImportFlow } from "./import-flow"
 
 /** Most the server takes in one list (APP_LISTS_MAX_FILE_SIZE); the server checks it again. */
 const MAX_FILE = 2 * 1024 ** 3
 
-type Form = { name: string; esp: string; otherEsp: string; country: string; driveUrl: string }
+type Form = { name: string; esp: string; otherEsp: string; country: string; driveUrl: string; brandId: string }
 
-const EMPTY: Form = { name: "", esp: "", otherEsp: "", country: "", driveUrl: "" }
+const EMPTY: Form = { name: "", esp: "", otherEsp: "", country: "", driveUrl: "", brandId: "" }
 
 /** ESP choices; "Other" asks for the name. */
 const ESPS = ["Gmail", "Outlook", "Mixed"]
@@ -25,7 +26,8 @@ const OTHER = "Other"
 
 /**
  * Add list as a side sheet over the lists: name, ESP (a choice, or "Other"
- * with a name), country (with its flag); then the file from the PC or a
+ * with a name), country (with its flag), the brand its contacts belong to
+ * (preselected when the business has one brand); then the file from the PC or a
  * Google Drive link. Duplicates are not removed and lists are not split: the
  * owner sends lists that are already clean. After "Add list" the same sheet shows the real upload
  * progress, the email column, the import progress and the report. Closing it
@@ -40,6 +42,16 @@ export function AddListSheet(props: { open: boolean; onClose: () => void; onAdde
   const [error, setError] = useState<unknown>(null)
   const [busy, setBusy] = useState(false)
   const [created, setCreated] = useState<ListItem | null>(null)
+  const [brands, setBrands] = useState<BrandOption[]>([])
+
+  useEffect(() => {
+    if (!props.open) return
+    api<BrandOption[]>("/api/v1/brands/options").then((all) => {
+      const active = all.filter((b) => !b.archived)
+      setBrands(active)
+      if (active.length === 1) setForm((f) => (f.brandId ? f : { ...f, brandId: active[0].publicId }))
+    }, () => setBrands([]))
+  }, [props.open])
 
   function close() {
     if (busy) return
@@ -96,7 +108,7 @@ export function AddListSheet(props: { open: boolean; onClose: () => void; onAdde
       const list = await api<ListItem>("/api/v1/lists", {
         body: {
           name: form.name.trim(), esp: form.esp === OTHER ? form.otherEsp.trim() : form.esp, country: form.country,
-          vertical: "", removeDuplicates: false, splitBy: 0, source,
+          vertical: "", removeDuplicates: false, splitBy: 0, source, ...(form.brandId ? { brandId: form.brandId } : {}),
           ...(source === "FILE" ? { fileName: file!.name, fileSize: file!.size } : { driveUrl: form.driveUrl.trim() }),
         },
       })
@@ -163,6 +175,16 @@ export function AddListSheet(props: { open: boolean; onClose: () => void; onAdde
             {errors.otherEsp && <FieldError text={errors.otherEsp} />}
           </div>
         )}
+
+        <div className="field">
+          <label className="label" htmlFor="l-brand">Brand <span className="muted">(optional)</span></label>
+          <SelectField id="l-brand" className={`input ${errors.brandId ? "invalid" : ""}`} value={form.brandId} onChange={set("brandId")} disabled={busy}>
+            <option value="">No brand</option>
+            {brands.map((b) => <option key={b.publicId} value={b.publicId}>{b.name}</option>)}
+          </SelectField>
+          {errors.brandId && <FieldError text={errors.brandId} />}
+          <span className="help" style={{ display: "block", marginTop: 6 }}>Its contacts are linked to this brand and show on the Contacts page. Without one, set it later from the list.</span>
+        </div>
 
         <fieldset className="field" style={{ border: 0, padding: 0, margin: "4px 0 0" }}>
           <legend className="label" style={{ marginBottom: 6 }}>File</legend>

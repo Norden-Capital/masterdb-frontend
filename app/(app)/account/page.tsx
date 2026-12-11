@@ -32,7 +32,7 @@ export default function AccountPage() {
               <dl className="kv">
                 <div><dt>Name</dt><dd>{me.fullName}</dd></div>
                 <div><dt>Email</dt><dd>{me.email}</dd></div>
-                <div><dt>Role</dt><dd>{me.isOwner ? "Owner" : "Custom permissions"}</dd></div>
+                <div><dt>Role</dt><dd>{me.isOwner ? "Owner" : "Admin"}</dd></div>
               </dl>
               <p className="help" style={{ marginTop: 16 }}>To change your name or email, ask {me.isOwner ? "support" : "the Owner"}.</p>
             </div>

@@ -91,6 +91,7 @@ export default function ActivityPage() {
         )
       },
     },
+    { key: "workspace", header: "Workspace", render: (e) => e.workspaceName ?? <span className="muted">—</span> },
     { key: "ip", header: "IP address", className: "mono", render: (e) => e.ip ?? "—" },
     {
       key: "result", header: "Result",

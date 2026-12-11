@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation"
 
 import { AuthCard } from "@/components/md/auth-card"
 import { Banner } from "@/components/md/ui"
-import { describe } from "@/lib/api"
+import { ApiError, describe } from "@/lib/api"
 
 /** 403: a full screen over the app (no frame), in the sign-in look. */
 export function Forbidden({ module }: { module: string }) {
@@ -17,7 +17,7 @@ export function Forbidden({ module }: { module: string }) {
         <h1>You don&apos;t have access</h1>
         <p className="lead">Your permissions don&apos;t include {module}.</p>
         <Link className="btn primary block" href="/">Go to dashboard</Link>
-        <p className="help" style={{ marginTop: 14 }}>Need it? Ask an Owner to update your permissions.</p>
+        <p className="help" style={{ marginTop: 14 }}>Need it? Ask the Owner to update your permissions.</p>
       </AuthCard>
     </div>
   )
@@ -93,6 +93,27 @@ export function LoadingState({ lines = 3, label = "Loading" }: { lines?: number;
   return (
     <div className="loading-block" role="status" aria-busy="true" aria-label={label}>
       {Array.from({ length: lines }, (_, i) => <span key={i} className="skel" style={{ width: `${90 - i * 17}%` }} />)}
+    </div>
+  )
+}
+
+/**
+ * A list or job asked for by link that is not in the current workspace: 403
+ * when the user may not use its workspace at all, 404 "another workspace"
+ * when they may (switch from the top bar). Null for any other error.
+ */
+export function OtherWorkspaceState(props: { error: unknown; what: string; back: string; backLabel: string }) {
+  const e = props.error
+  if (!(e instanceof ApiError)) return null
+  const elsewhere = e.code === "NOT_FOUND" && e.detail.includes("another workspace")
+  if (e.code !== "FORBIDDEN" && !elsewhere) return null
+  return (
+    <div className="card">
+      <EmptyState icon={<LockKeyhole />}
+        title={elsewhere ? `This ${props.what} is in another workspace` : `This ${props.what} isn't in your workspaces`}
+        text={elsewhere ? "Switch workspace from the top bar to open it."
+          : "It belongs to a business you don't have access to. Ask the Owner if you need it."}
+        action={<Link className="btn" href={props.back}>{props.backLabel}</Link>} />
     </div>
   )
 }

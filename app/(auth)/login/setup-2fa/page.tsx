@@ -11,6 +11,7 @@ import { takeReturn } from "@/components/md/session"
 import { useToast } from "@/components/md/toast"
 import { OtpInput, Stepper, downloadText } from "@/components/md/ui"
 import { api, ApiError, describe } from "@/lib/api"
+import { afterSignIn } from "@/lib/workspaces"
 import type { LoginResponse } from "@/lib/types"
 
 type Setup = { secret: string; otpauthUri: string; issuer: string; account: string }
@@ -24,6 +25,7 @@ export default function TwoFactorSetupPage() {
   const [qr, setQr] = useState("")
   const [code, setCode] = useState("")
   const [codes, setCodes] = useState<string[]>([])
+  const [user, setUser] = useState<LoginResponse["user"]>(undefined)
   const [saved, setSaved] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<ApiError | Error | null>(null)
@@ -50,6 +52,7 @@ export default function TwoFactorSetupPage() {
     try {
       const res = await api<LoginResponse>("/api/v1/auth/2fa/setup/confirm", { body: { code: value } })
       setCodes(res.recoveryCodes ?? [])
+      setUser(res.user)
       setStep("codes")
     } catch (e) {
       setError(e as Error)
@@ -144,7 +147,7 @@ ${text}
           <label className="confirm-row">
             <input type="checkbox" className="cb" checked={saved} onChange={(e) => setSaved(e.target.checked)} /> I&apos;ve saved these codes somewhere safe
           </label>
-          <button className="btn primary block" disabled={!saved} onClick={() => router.replace(takeReturn())}>
+          <button className="btn primary block" disabled={!saved} onClick={() => router.replace(afterSignIn(user, takeReturn()))}>
             Finish and open MasterDB
           </button>
         </div>

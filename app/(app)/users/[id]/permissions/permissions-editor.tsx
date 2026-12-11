@@ -124,13 +124,13 @@ export function PermissionsEditor() {
               {!u.isOwner && <span className="meta">{value.size} of {total} permissions</span>}
               {!u.isOwner && !self && (
                 <div className="actions">
-                  <SelectField className="input" style={{ width: 220, height: 40 }} aria-label="Apply a template" value=""
+                  <SelectField className="input" style={{ width: 220, height: 40 }} aria-label="Apply a shortcut" value=""
                     onChange={(e) => {
                       const t = catalogue.templates.find((x) => x.key === e.target.value)
                       if (e.target.value === "NONE") setValue(new Set())
                       else if (t) setValue(new Set(withoutOwnerOnly(t.permissions).filter((p) => can(p))))
                     }}>
-                    <option value="">Apply a template…</option>
+                    <option value="">Shortcuts…</option>
                     {catalogue.templates.map((t) => <option key={t.key} value={t.key}>{t.label}</option>)}
                     <option value="NONE">No access</option>
                   </SelectField>

@@ -1,5 +1,5 @@
 import {
-  CircleAlert, CircleSlash, ListChecks, ListPlus, ListX, CloudDownload, Download, Globe, History, Stethoscope, Trash2, Upload, KeyRound, PlugZap, LockKeyhole, LogIn, LogOut, Mail, MailCheck, MailX, RotateCcw,
+  Building2, CircleAlert, CircleSlash, ListChecks, ListPlus, ListX, CloudDownload, Download, Globe, History, Stethoscope, Trash2, Upload, KeyRound, PlugZap, LockKeyhole, LogIn, LogOut, Mail, MailCheck, MailX, RotateCcw,
   Send, ShieldCheck, SlidersHorizontal, UserPlus,
 } from "lucide-react"
 
@@ -49,6 +49,11 @@ export const ACTIONS: Record<string, Meta> = {
   LIST_UPDATED: { label: "Edited a list", icon: SlidersHorizontal },
   LIST_DELETED: { label: "Deleted a list", icon: Trash2 },
   LIST_EXPORTED: { label: "Exported a list", icon: Download },
+  WORKSPACE_SWITCHED: { label: "Switched workspace", icon: Building2 },
+  WORKSPACE_CREATED: { label: "Added workspace", icon: Building2 },
+  WORKSPACE_RENAMED: { label: "Renamed workspace", icon: Building2 },
+  WORKSPACE_DELETED: { label: "Deleted workspace", icon: Trash2 },
+  USER_WORKSPACES_CHANGED: { label: "Changed workspaces", icon: SlidersHorizontal },
 }
 
 export function actionMeta(action: string): Meta {

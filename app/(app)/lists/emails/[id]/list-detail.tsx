@@ -8,7 +8,7 @@ import { useCallback, useEffect, useState } from "react"
 import { type Column, DataTable } from "@/components/md/data-table"
 import { ConfirmDialog, SheetForm } from "@/components/md/dialogs"
 import { useSession } from "@/components/md/session"
-import { EmptyState, ErrorState, Forbidden, LoadingState } from "@/components/md/states"
+import { EmptyState, ErrorState, Forbidden, LoadingState, OtherWorkspaceState } from "@/components/md/states"
 import { useToast } from "@/components/md/toast"
 import { Banner, FieldError } from "@/components/md/ui"
 import { useTableQuery } from "@/components/md/use-table-query"
@@ -54,7 +54,12 @@ export function ListDetailView() {
 
   if (!can("LISTS:VIEW")) return <Forbidden module="Lists" />
   if (!detail) {
-    return <div className="page">{error ? <ErrorState title="Couldn't load this list" error={error} onRetry={load} /> : <LoadingState />}</div>
+    return (
+      <div className="page">
+        {error ? (OtherWorkspaceState({ error, what: "list", back: "/lists/emails", backLabel: "Back to lists" })
+          ?? <ErrorState title="Couldn't load this list" error={error} onRetry={load} />) : <LoadingState />}
+      </div>
+    )
   }
 
   const { list, parts } = detail

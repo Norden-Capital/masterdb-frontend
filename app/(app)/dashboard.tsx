@@ -1,6 +1,6 @@
 "use client"
 
-import { Activity, CalendarDays, ChevronRight, MonitorSmartphone, RefreshCw, ScrollText, Users } from "lucide-react"
+import { Activity, Building2, CalendarDays, ChevronRight, MonitorSmartphone, RefreshCw, ScrollText, Users } from "lucide-react"
 import Link from "next/link"
 import { useCallback } from "react"
 
@@ -46,6 +46,21 @@ export function Dashboard() {
         <Kpi icon={<Activity />} label="Last 24 hours" value={s.activity.last24Hours} meta="Sign-ins, account changes, exports" />
         <Kpi icon={<CalendarDays />} label="Last 7 days" value={s.activity.last7Days} meta="Activity across all users" />
       </div>
+      {s.workspace && (
+        <section className="card" aria-labelledby="dash-ws" style={{ marginBottom: 20 }}>
+          <div className="card-head">
+            <Building2 /><h2 id="dash-ws">{s.workspace.name}</h2>
+            <span className="muted small">This workspace only</span>
+          </div>
+          <div className="card-pad" style={{ display: "flex", gap: 40, flexWrap: "wrap" }}>
+            <WsNumber label="Lists" value={s.workspace.lists} />
+            <WsNumber label="Addresses in lists" value={s.workspace.listAddresses} />
+            <WsNumber label="Validation jobs" value={s.workspace.validationJobs}
+              meta={s.workspace.runningJobs ? `${count(s.workspace.runningJobs)} running` : undefined} />
+            <WsNumber label="Checked, last 7 days" value={s.workspace.checkedLast7Days + s.workspace.singleChecksLast7Days} />
+          </div>
+        </section>
+      )}
       <div className="grid-2">
         <section className="card" aria-labelledby="dash-users">
           <div className="card-head">
@@ -87,6 +102,16 @@ function Kpi(props: { icon: React.ReactNode; label: string; value: number; meta:
       <span className="kpi-l">{props.icon}{props.label}</span>
       <span className="kpi-v num">{count(props.value)}</span>
       <span className="kpi-m">{props.meta}</span>
+    </div>
+  )
+}
+
+function WsNumber(props: { label: string; value: number; meta?: string }) {
+  return (
+    <div role="group" aria-label={props.label}>
+      <div className="muted small">{props.label}</div>
+      <div className="kpi-v num">{count(props.value)}</div>
+      {props.meta && <div className="muted small">{props.meta}</div>}
     </div>
   )
 }

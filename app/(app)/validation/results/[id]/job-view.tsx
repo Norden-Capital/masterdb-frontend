@@ -9,7 +9,7 @@ import { type Column, DataTable } from "@/components/md/data-table"
 import { ConfirmDialog } from "@/components/md/dialogs"
 import { Counter, LiveStatus } from "@/components/md/progress"
 import { useSession } from "@/components/md/session"
-import { EmptyState, ErrorState, Forbidden, LoadingState } from "@/components/md/states"
+import { EmptyState, ErrorState, Forbidden, LoadingState, OtherWorkspaceState } from "@/components/md/states"
 import { useToast } from "@/components/md/toast"
 import { Banner } from "@/components/md/ui"
 import { usePoll } from "@/components/md/use-poll"
@@ -55,7 +55,8 @@ export function JobView() {
   if (!job) {
     return (
       <div className="page">
-        {poll.error ? <ErrorState title="Couldn't load this job" error={poll.error} onRetry={poll.refresh} /> : <LoadingState />}
+        {poll.error ? (OtherWorkspaceState({ error: poll.error, what: "job", back: "/validation/results", backLabel: "Back to results" })
+          ?? <ErrorState title="Couldn't load this job" error={poll.error} onRetry={poll.refresh} />) : <LoadingState />}
       </div>
     )
   }

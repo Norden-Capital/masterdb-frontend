@@ -3,8 +3,9 @@
 import { useRouter } from "next/navigation"
 import { createContext, useCallback, useContext, useEffect, useState } from "react"
 
-import { api, ApiError, SESSION_LOST_EVENT } from "@/lib/api"
+import { api, ApiError, SESSION_LOST_EVENT, WORKSPACE_REQUIRED_EVENT } from "@/lib/api"
 import type { Me } from "@/lib/types"
+import { CHOOSE_PATH } from "@/lib/workspaces"
 
 type Session = {
   me: Me
@@ -12,9 +13,19 @@ type Session = {
   can: (permission: string) => boolean
   refresh: () => Promise<void>
   logout: () => Promise<void>
+  /**
+   * Moves this sign-in to another workspace (the backend keeps it on the
+   * session and checks access on every call), then reloads /me.
+   */
+  switchWorkspace: (publicId: string) => Promise<void>
 }
 
 const SessionContext = createContext<Session | null>(null)
+
+/** An older backend (or a test) may leave `workspaces` out: treat that as none. */
+function withWorkspaces(m: Me): Me {
+  return { ...m, workspaces: m.workspaces ?? [] }
+}
 
 export function useSession(): Session {
   const s = useContext(SessionContext)
@@ -54,7 +65,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
 
   const load = useCallback(async () => {
     try {
-      setMe(await api<Me>("/api/v1/auth/me"))
+      setMe(withWorkspaces(await api<Me>("/api/v1/auth/me")))
       setFailed(null)
     } catch (e) {
       if (e instanceof ApiError && e.code === "UNAUTHENTICATED") return // handled by the event below
@@ -63,7 +74,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   }, [])
 
   useEffect(() => {
-    api<Me>("/api/v1/auth/me").then(setMe, (e) => {
+    api<Me>("/api/v1/auth/me").then((m) => setMe(withWorkspaces(m)), (e) => {
       if (!(e instanceof ApiError && e.code === "UNAUTHENTICATED")) {
         setFailed(e instanceof ApiError ? e.detail : "The server cannot be reached.")
       }
@@ -78,6 +89,21 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     window.addEventListener(SESSION_LOST_EVENT, lost)
     return () => window.removeEventListener(SESSION_LOST_EVENT, lost)
   }, [router, me])
+
+  // No usable workspace any more (taken away by the Owner, or never chosen): choose one.
+  useEffect(() => {
+    const required = () => {
+      const here = window.location.pathname + window.location.search
+      router.replace(`${CHOOSE_PATH}?next=${encodeURIComponent(here)}`)
+    }
+    window.addEventListener(WORKSPACE_REQUIRED_EVENT, required)
+    return () => window.removeEventListener(WORKSPACE_REQUIRED_EVENT, required)
+  }, [router])
+
+  const switchWorkspace = useCallback(async (publicId: string) => {
+    await api("/api/v1/workspaces/current", { body: { workspaceId: publicId } })
+    setMe(withWorkspaces(await api<Me>("/api/v1/auth/me")))
+  }, [])
 
   const can = useCallback(
     (permission: string) => !!me && (me.isOwner || me.permissions.includes(permission)),
@@ -113,5 +139,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       </div>
     )
   }
-  return <SessionContext.Provider value={{ me, can, refresh: load, logout }}>{children}</SessionContext.Provider>
+  return (
+    <SessionContext.Provider value={{ me, can, refresh: load, logout, switchWorkspace }}>{children}</SessionContext.Provider>
+  )
 }

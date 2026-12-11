@@ -7,7 +7,17 @@ export type Me = {
   isOwner: boolean
   /** Effective permissions, MODULE:ACTION (all of them for the Owner). */
   permissions: string[]
+  /** The workspace (business) this sign-in works in; left out when none is chosen or given. */
+  workspace?: WorkspaceItem
+  /** Every workspace the user may use: all of them for the Owner, the given ones for an Admin. */
+  workspaces: WorkspaceItem[]
 }
+
+/** A workspace = one business (Loans, Travel, Web services, …). */
+export type WorkspaceItem = { publicId: string; name: string }
+
+/** GET /api/v1/workspaces: with what it holds (a workspace with data can't be deleted). */
+export type WorkspaceView = WorkspaceItem & { current: boolean; lists: number; validationJobs: number; singleChecks: number }
 
 export type LoginState = "TWO_FACTOR_REQUIRED" | "TWO_FACTOR_SETUP_REQUIRED" | "AUTHENTICATED"
 
@@ -66,6 +76,9 @@ export type ActivityEntry = {
   userAgent?: string
   requestId?: string
   details: Record<string, unknown>
+  /** The workspace the action happened in (left out outside a workspace, e.g. sign-in). */
+  workspacePublicId?: string
+  workspaceName?: string
 }
 
 /** GET /api/v1/dashboard/summary: counted from the database at the call. */
@@ -74,6 +87,17 @@ export type DashboardSummary = {
   users: { total: number; active: number; invited: number; disabled: number }
   openSessions: number
   activity: { last24Hours: number; last7Days: number }
+  /** The current workspace's own numbers; left out when the sign-in has no workspace. */
+  workspace?: {
+    publicId: string
+    name: string
+    lists: number
+    listAddresses: number
+    validationJobs: number
+    runningJobs: number
+    checkedLast7Days: number
+    singleChecksLast7Days: number
+  }
 }
 
 /** GET /api/v1/dns/namecheap/account. The API key is never sent back, only `apiKeySet`. */

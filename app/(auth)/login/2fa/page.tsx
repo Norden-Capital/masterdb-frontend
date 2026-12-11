@@ -9,6 +9,8 @@ import { AuthCard, BackToLogin, useErrorToast } from "@/components/md/auth-card"
 import { takeReturn } from "@/components/md/session"
 import { FieldError, OtpInput, RecoveryCodeInput } from "@/components/md/ui"
 import { api, ApiError, describe, wait } from "@/lib/api"
+import type { LoginResponse } from "@/lib/types"
+import { afterSignIn } from "@/lib/workspaces"
 
 /** Mock 02: the authenticator code, or a recovery code. */
 export default function TwoFactorPage() {
@@ -28,8 +30,9 @@ export default function TwoFactorPage() {
     setBusy(true)
     setError(null)
     try {
-      await api("/api/v1/auth/login/2fa", { body: { code: value } })
-      router.replace(takeReturn())
+      const res = await api<LoginResponse>("/api/v1/auth/login/2fa", { body: { code: value } })
+      // Several workspaces (or none yet): the picker first. Exactly one: straight on.
+      router.replace(afterSignIn(res?.user, takeReturn()))
     } catch (e) {
       setError(e as Error)
       setBusy(false)

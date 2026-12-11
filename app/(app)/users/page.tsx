@@ -112,12 +112,12 @@ export default function UsersPage() {
       ),
     },
     {
-      key: "permissions", header: "Permissions",
+      key: "permissions", header: "Role",
       render: (u) => u.isOwner ? (
         <span className="chip" style={{ background: "var(--primary-soft)", color: "var(--primary-text)" }}><Crown size={13} />Owner · everything</span>
       ) : (
-        <span className="cell2"><b>{u.permissionCount === 0 ? "No access" : "Custom"}</b>
-          <span>{u.permissionCount}{total ? ` of ${total}` : ""} permissions</span></span>
+        <span className="cell2"><b>Admin</b>
+          <span>{u.permissionCount === 0 ? "No permissions yet" : `${u.permissionCount}${total ? ` of ${total}` : ""} permissions`}</span></span>
       ),
     },
     { key: "status", header: "Status", sortField: "status", render: (u) => <StatusPill user={u} /> },

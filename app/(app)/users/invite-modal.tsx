@@ -8,27 +8,30 @@ import { useSession } from "@/components/md/session"
 import { useToast } from "@/components/md/toast"
 import { Banner, FieldError, Sheet, Stepper } from "@/components/md/ui"
 import { api, ApiError, describe } from "@/lib/api"
-import type { Catalogue } from "@/lib/types"
+import type { Catalogue, UserItem } from "@/lib/types"
 
-/** "No access": a fourth choice next to the server's templates. */
+/** "Choose permissions": start with nothing ticked, next to the server's "Full access" shortcut. */
 const NONE = "NONE"
 
 /**
- * Invite as a two-step side sheet over the users list:
- * 1. first name, last name, email and a template (one radio row each);
- * 2. the permissions, starting from that template.
+ * Invite as a two-step side sheet over the users list. Everyone invited is an
+ * Admin (the Owner is the only other role):
+ * 1. first name, last name, email, a start (Full access or choose), and for the
+ *    Owner the workspaces (businesses) they may use;
+ * 2. the permissions, starting from that choice.
  * The backend keeps one full name, so first and last are joined when sent.
  */
 export function InviteModal(props: { open: boolean; onClose: () => void; onSent: () => void; catalogue: Catalogue | null }) {
-  const { can } = useSession()
+  const { me, can } = useSession()
   const toast = useToast()
   const [step, setStep] = useState<0 | 1>(0)
   const [first, setFirst] = useState("")
   const [last, setLast] = useState("")
   const [email, setEmail] = useState("")
   const [emailCheck, setEmailCheck] = useState<string | null>(null)
-  const [template, setTemplate] = useState("VIEWER")
+  const [template, setTemplate] = useState(NONE)
   const [perms, setPerms] = useState<Set<string> | null>(null)
+  const [spaces, setSpaces] = useState<Set<string>>(() => new Set(me.workspace ? [me.workspace.publicId] : []))
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<unknown>(null)
 
@@ -47,7 +50,8 @@ export function InviteModal(props: { open: boolean; onClose: () => void; onSent:
     setEmail("")
     setEmailCheck(null)
     setPerms(null)
-    setTemplate("VIEWER")
+    setTemplate(NONE)
+    setSpaces(new Set(me.workspace ? [me.workspace.publicId] : []))
     setError(null)
     props.onClose()
   }
@@ -71,7 +75,18 @@ export function InviteModal(props: { open: boolean; onClose: () => void; onSent:
     setBusy(true)
     setError(null)
     try {
-      await api("/api/v1/users/invites", { body: { email: email.trim(), fullName: fullName || null, permissions: [...value] } })
+      const invited = await api<UserItem>("/api/v1/users/invites", { body: { email: email.trim(), fullName: fullName || null, permissions: [...value] } })
+      if (me.isOwner) {
+        try {
+          await api(`/api/v1/users/${invited.publicId}/workspaces`, { method: "PUT", body: { workspaceIds: [...spaces] } })
+        } catch (e) {
+          toast(`Invite sent, but the workspaces weren't saved: ${describe(e)} Set them on the user's page.`, "bad")
+          props.onSent()
+          setBusy(false)
+          close()
+          return
+        }
+      }
       toast(`Invite sent to ${email.trim()}`)
       props.onSent()
       setBusy(false)
@@ -88,7 +103,7 @@ export function InviteModal(props: { open: boolean; onClose: () => void; onSent:
   const emailError = error instanceof ApiError ? error.field("email") : undefined
   const choices = [
     ...(catalogue?.templates ?? []).map((t) => ({ key: t.key, label: t.label, description: t.description })),
-    { key: NONE, label: "No access", description: "Signs in, sees nothing yet" },
+    { key: NONE, label: "Choose permissions", description: "Start with nothing ticked" },
   ]
 
   return (
@@ -129,8 +144,9 @@ export function InviteModal(props: { open: boolean; onClose: () => void; onSent:
             {emailError && <FieldError text={emailError} />}
             {emailCheck && <FieldError text={emailCheck} />}
           </div>
+          <p className="help" style={{ margin: "0 0 14px" }}>They join as an <b>Admin</b>: they get only the modules you tick.</p>
           <fieldset className="tpl-list">
-            <legend className="label">Start from a template</legend>
+            <legend className="label">Permissions</legend>
             {choices.map((c) => (
               <label key={c.key} className={template === c.key ? "on" : ""}>
                 <input type="radio" name="tpl" value={c.key} checked={template === c.key} onChange={() => pick(c.key)} />
@@ -141,11 +157,28 @@ export function InviteModal(props: { open: boolean; onClose: () => void; onSent:
               </label>
             ))}
           </fieldset>
+          {me.isOwner && (
+            <fieldset className="tpl-list" style={{ marginTop: 18 }}>
+              <legend className="label">Workspaces they can use</legend>
+              {me.workspaces.map((w) => (
+                <label key={w.publicId} className={spaces.has(w.publicId) ? "on" : ""}>
+                  <input type="checkbox" checked={spaces.has(w.publicId)} onChange={() => setSpaces((s) => {
+                    const n = new Set(s)
+                    if (n.has(w.publicId)) n.delete(w.publicId)
+                    else n.add(w.publicId)
+                    return n
+                  })} />
+                  <div><b>{w.name}</b></div>
+                </label>
+              ))}
+              {spaces.size === 0 && <span className="help">None: they can use shared pages only, until you give one.</span>}
+            </fieldset>
+          )}
         </form>
       ) : (
         <>
           <p className="muted" style={{ margin: "0 0 18px" }}>
-            {fullName || email.trim()} starts with {choices.find((c) => c.key === template)?.label ?? "the template"}.
+            {template === NONE ? `Tick what ${fullName || email.trim()} may do.` : `${fullName || email.trim()} starts with ${choices.find((c) => c.key === template)?.label ?? "the shortcut"}.`}
             Tick or untick anything. <b className="num" style={{ color: "var(--fg)" }}>{value.size}</b> of {total} selected.
           </p>
           {error && !conflict && !emailError ? <Banner tone="red" title="Couldn't send the invite">{describe(error)}</Banner> : null}

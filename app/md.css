@@ -1003,3 +1003,11 @@ body:has(.am) .toast{border:1px solid #27272A}
   .page:has(>.table-card):has(.card)>.table-card{flex:none;min-height:0}
   .page:has(>.table-card):has(.card)>.table-card>.tbl-scroll:not([hidden]){flex:none;overflow-y:visible;min-height:0}
 }
+/* Top bar: workspace (business) switcher, module 1 */
+.tb-ws{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 10px;border-radius:8px;border:1px solid rgb(255 255 255 / .16);background:transparent;color:inherit;font:inherit;font-size:13px;font-weight:600;cursor:pointer;max-width:220px;min-width:0}
+.tb-ws:hover:not(.static){background:rgb(255 255 255 / .08)}
+.tb-ws.static{cursor:default;border-color:transparent}
+.tb-ws svg{width:16px;height:16px;flex:none;color:var(--topbar-muted)}
+.tb-ws span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.tb-ws .chev{width:14px;height:14px}
+@media (max-width:640px){.tb-ws{max-width:140px;padding:0 8px}}

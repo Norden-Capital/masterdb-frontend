@@ -1,6 +1,6 @@
 "use client"
 
-import { Ellipsis, LogOut, UserRound } from "lucide-react"
+import { Building2, Ellipsis, LogOut, UserRound } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
@@ -16,6 +16,9 @@ import {
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { initials } from "@/lib/format"
 import { activeTab, moduleFor, moduleHref, type NavModule, visibleModules, visibleTabs } from "@/lib/nav"
+import { CHOOSE_PATH, isWorkspacePage } from "@/lib/workspaces"
+import { WorkspaceSwitcher } from "@/components/md/workspace-switcher"
+import { EmptyState } from "@/components/md/states"
 
 type Module = NavModule & { icon: React.ComponentType<React.SVGProps<SVGSVGElement>> }
 
@@ -49,7 +52,11 @@ const MODULES: Module[] = [
     tabs: [{ label: "Users & permissions", href: "/users", perm: "USERS:VIEW" }] },
   // Owner only ("OWNER" is no real permission: only the owner passes `can`); the API checks again.
   { key: "admin", label: "Administration", icon: AdminIcon,
-    tabs: [{ label: "Activity log", href: "/activity", perm: "OWNER" }, { label: "Backups", href: "/backups", perm: "OWNER" }] },
+    tabs: [
+      { label: "Activity log", href: "/activity", perm: "OWNER" },
+      { label: "Backups", href: "/backups", perm: "OWNER" },
+      { label: "Workspaces", href: "/workspaces", perm: "OWNER" },
+    ] },
   { key: "account", label: "My account", icon: UserRound, hidden: true, tabs: [{ label: "My account", href: "/account" }] },
   { key: "dev", label: "Components", icon: DashboardIcon, hidden: true, tabs: [{ label: "Components", href: "/dev/components" }] },
 ]
@@ -88,11 +95,13 @@ export function AppFrame({ children }: { children: React.ReactNode }) {
       <header className="topbar">
         <Link className="logo" href="/"><span className="logo-mark">M</span>MasterDB</Link>
         <span className="tb-div" />
+        <WorkspaceSwitcher />
+        <span className="tb-div hide-sm" />
         <span className="tb-title">{current?.label ?? ""}</span>
         <span className="tb-spacer" />
         <Link className="tb-user" href="/account" title="My account">
           <span className="avatar">{initials(me.fullName)}</span>
-          <div><b>{me.fullName}</b><span>{me.isOwner ? "Owner" : "Custom permissions"}</span></div>
+          <div><b>{me.fullName}</b><span>{me.isOwner ? "Owner" : "Admin"}</span></div>
         </Link>
       </header>
 
@@ -138,7 +147,10 @@ export function AppFrame({ children }: { children: React.ReactNode }) {
             ))}
           </nav>
         )}
-        {children}
+        {/* A new workspace remounts the page, so every list and number is fetched again for it. */}
+        <div key={me.workspace?.publicId ?? "none"} style={{ display: "contents" }}>
+          {!me.workspace && isWorkspacePage(pathname) ? <NoWorkspace hasAny={me.workspaces.length > 0} /> : children}
+        </div>
       </main>
 
       <nav className="bottombar" aria-label="Main">
@@ -188,6 +200,23 @@ export function AppFrame({ children }: { children: React.ReactNode }) {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+    </div>
+  )
+}
+
+/**
+ * Lists and validation belong to a workspace: without one, say why the page is
+ * empty instead of calling the API (which would answer 403 WORKSPACE_REQUIRED).
+ */
+function NoWorkspace({ hasAny }: { hasAny: boolean }) {
+  return (
+    <div className="page">
+      <div className="card">
+        <EmptyState icon={<Building2 />} title={hasAny ? "Choose a workspace" : "No workspace yet"}
+          text={hasAny ? "Lists and validation belong to a business. Choose which one to work in."
+            : "Lists and validation belong to a business, and you don't have one yet. Ask the Owner to give you a workspace."}
+          action={hasAny ? <Link className="btn primary" href={`${CHOOSE_PATH}?next=${encodeURIComponent("/")}`}>Choose a workspace</Link> : undefined} />
+      </div>
     </div>
   )
 }

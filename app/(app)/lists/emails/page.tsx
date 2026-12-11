@@ -23,7 +23,7 @@ import { AddListSheet } from "../add-list-sheet"
 
 /** List emails: every list with its records and details, search, filters, delete. */
 export default function ListsPage() {
-  const { can } = useSession()
+  const { me, can } = useSession()
   const [adding, setAdding] = useAddSheet()
   const toast = useToast()
   const t = useTableQuery<ListItem>({
@@ -89,7 +89,7 @@ export default function ListsPage() {
     <div className="page">
       <div className="page-head">
         <h1>{t.data ? `${count(t.data.totalItems)} List${t.data.totalItems === 1 ? "" : "s"}` : "Lists"}</h1>
-        {t.data && <span className="meta">{t.filtered ? "matching" : "in MasterDB"}</span>}
+        {t.data && <span className="meta">{t.filtered ? "matching" : `in ${me.workspace?.name ?? "this workspace"}`}</span>}
         <div className="actions">{can("LISTS:CREATE") && <button className="btn primary" onClick={() => setAdding(true)}><Plus />Add list</button>}</div>
       </div>
       <DataTable

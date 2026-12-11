@@ -13,7 +13,7 @@ import { Avatar, Banner, Modal, StatusPill } from "@/components/md/ui"
 import { actionMeta, detailLine } from "@/lib/activity"
 import { api, ApiError, describe } from "@/lib/api"
 import { date, dayLabel, device, relative, when } from "@/lib/format"
-import type { ActivityEntry, Catalogue, Page, SessionView, UserDetail } from "@/lib/types"
+import type { ActivityEntry, Catalogue, Page, SessionView, UserDetail, WorkspaceItem } from "@/lib/types"
 
 export function DeviceIcon({ ua }: { ua?: string }) {
   const kind = device(ua).kind
@@ -147,7 +147,8 @@ export function UserDetailView() {
               <div className="section">
                 {u ? (
                   <dl className="kv">
-                    <div><dt>Permissions</dt><dd>{u.isOwner ? "Owner · everything" : `${perms.size}${total ? ` of ${total}` : ""}`}</dd></div>
+                    <div><dt>Role</dt><dd>{u.isOwner ? "Owner" : "Admin"}</dd></div>
+                    <div><dt>Permissions</dt><dd>{u.isOwner ? "Everything" : `${perms.size}${total ? ` of ${total}` : ""}`}</dd></div>
                     <div><dt>Two-factor</dt><dd>{u.twoFactorEnabled ? "On · authenticator app" : u.status === "INVITED" ? "Set up when they accept" : "Not set up yet (asked at next login)"}</dd></div>
                     {u.twoFactorEnabled && <div><dt>Recovery codes left</dt><dd>{detail.recoveryCodesRemaining} of 10</dd></div>}
                     {u.status === "INVITED" && <div><dt>Invite</dt><dd>{u.inviteExpiresAt ? `Expires ${relative(u.inviteExpiresAt)}` : "Expired"}</dd></div>}
@@ -222,6 +223,7 @@ export function UserDetailView() {
                 {u?.isOwner ? <p className="muted small">The Owner can do everything.</p>
                   : catalogue && <PermissionSummary catalogue={catalogue} perms={perms} />}
               </div>
+              {u && <WorkspaceAccess userId={id} isOwner={u.isOwner} name={u.fullName} />}
               <div className="section">
                 <h3>Sessions <span className="count">{sessions.length}</span></h3>
                 {sessions.length === 0 && <p className="muted small">Not logged in anywhere.</p>}
@@ -248,5 +250,78 @@ export function UserDetailView() {
           </button>
         </>} />
     </>
+  )
+}
+
+/**
+ * Which workspaces (businesses) this user may use. The Owner always has all of
+ * them; for an Admin only the Owner can change the list (the API refuses
+ * anyone else). Saved at once; an open sign-in that loses its workspace is
+ * asked to choose again at its next click.
+ */
+function WorkspaceAccess(props: { userId: string; isOwner: boolean; name: string }) {
+  const { me, refresh } = useSession()
+  const toast = useToast()
+  const [given, setGiven] = useState<WorkspaceItem[] | null>(null)
+  const [draft, setDraft] = useState<Set<string> | null>(null)
+  const [error, setError] = useState<unknown>(null)
+  const [busy, setBusy] = useState(false)
+  const editable = me.isOwner && !props.isOwner
+
+  useEffect(() => {
+    api<WorkspaceItem[]>(`/api/v1/users/${props.userId}/workspaces`).then((w) => { setGiven(w); setError(null) }, setError)
+  }, [props.userId])
+
+  async function save() {
+    if (!draft) return
+    setBusy(true)
+    try {
+      const saved = await api<WorkspaceItem[]>(`/api/v1/users/${props.userId}/workspaces`,
+        { method: "PUT", body: { workspaceIds: [...draft] } })
+      setGiven(saved)
+      setDraft(null)
+      toast(saved.length ? `${props.name} can use ${saved.map((w) => w.name).join(", ")}` : `${props.name} has no workspace now`)
+      if (props.userId === me.publicId) await refresh()
+    } catch (e) {
+      toast(describe(e), "bad")
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const ids = new Set((given ?? []).map((w) => w.publicId))
+  const shown = draft ?? ids
+  return (
+    <div className="section">
+      <h3>Workspaces <span className="count">{props.isOwner ? "all" : given?.length ?? ""}</span></h3>
+      {error ? <p className="muted small">Couldn&apos;t load the workspaces. {describe(error)}</p>
+        : !given ? <span className="skel" style={{ width: "60%" }} />
+        : props.isOwner ? <p className="muted small">The Owner sees every workspace.</p>
+        : editable ? (
+          <>
+            <fieldset className="tpl-list" aria-label={`Workspaces ${props.name} can use`}>
+              {me.workspaces.map((w) => (
+                <label key={w.publicId} className={shown.has(w.publicId) ? "on" : ""}>
+                  <input type="checkbox" checked={shown.has(w.publicId)} disabled={busy} onChange={() => {
+                    const n = new Set(shown)
+                    if (n.has(w.publicId)) n.delete(w.publicId)
+                    else n.add(w.publicId)
+                    setDraft(n)
+                  }} />
+                  <div><b>{w.name}</b></div>
+                </label>
+              ))}
+            </fieldset>
+            {shown.size === 0 && <p className="help">No workspace: lists and validation stay hidden for {props.name}.</p>}
+            {draft && (
+              <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
+                <button className="btn primary sm" onClick={save} disabled={busy}>Save workspaces</button>
+                <button className="btn sm" onClick={() => setDraft(null)} disabled={busy}>Cancel</button>
+              </div>
+            )}
+          </>
+        ) : given.length === 0 ? <p className="muted small">No workspace yet. The Owner can give one.</p>
+        : <p className="small">{given.map((w) => w.name).join(", ")}</p>}
+    </div>
   )
 }

@@ -46,6 +46,8 @@ npm run build
   | 11 My account / security | `/account`, `/account/security` |
   | 12 Activity log | `/activity` |
   | 13 Session expired | `/session-expired` |
+  | Choose a workspace (after sign-in and 2FA; skipped with exactly one; the one used last preselected) | `/choose-workspace?next=` |
+  | Workspaces (Owner: rename, add, delete; a workspace with data can't be deleted) | `/workspaces` |
   | 14 403 / 404 | `Forbidden` component, `app/not-found.tsx` |
   | DNS: Namecheap account (no mock) | `/dns/namecheap` |
   | DNS: Add domain + "Fetch from Namecheap" modal | `/dns/add-domain` |
@@ -72,14 +74,32 @@ npm run build
   chunk is retried (1, 2, 4… s), a 409 offset answer moves to the server's position, and a
   stopped upload goes on from the list's page when the same file is chosen again. The browser
   never calls the API directly.
-- **Session**: `components/md/session.tsx` loads `/api/v1/auth/me` (user + effective
-  permissions). `can("USERS:EDIT")` hides menu items and buttons; the API checks again. Any
+- **Roles**: the Owner, and Admins (everyone else) with the modules the Owner ticks. Invite
+  offers "Full access" (the one shortcut, from the catalogue) or "Choose permissions"; the
+  Owner also ticks the new Admin's workspaces there. The user page shows Role, permissions and
+  **Workspaces** (Owner: tick and save; others: read only).
+- **Workspaces** (one per business, `lib/workspaces.ts`): the current one is kept by the
+  backend **on the sign-in session**, so the browser sends nothing extra with each call; the
+  API checks on every request that the user may still use it. After 2FA, `afterSignIn` opens
+  `/choose-workspace` when the user has several (or none); one goes straight in. The top bar
+  has the switcher (`components/md/workspace-switcher.tsx`; a plain label with one workspace;
+  the Owner also gets "Manage workspaces"): it calls `POST /api/v1/workspaces/current`, reloads
+  `/me` and remounts the page (`key` on the page in `app-frame.tsx`) so every list and number
+  is fetched again; a list or job page of the old workspace goes back to its list. Lists and
+  validation without a workspace show "No workspace yet" / "Choose a workspace" instead of
+  calling the API. Any 403 `WORKSPACE_REQUIRED` (e.g. the Owner took the workspace away) sends
+  the user to the picker. A list or job of another workspace opened by link shows "in another
+  workspace" (404, switch to it) or "isn't in your workspaces" (403). The dashboard has a card
+  with the current workspace's numbers; the activity log a Workspace column.
+- **Session**: `components/md/session.tsx` loads `/api/v1/auth/me` (user, effective
+  permissions, current workspace and the ones the user may use). `can("USERS:EDIT")` hides menu items and buttons; the API checks again. Any
   401 `UNAUTHENTICATED` while a page is open → `/session-expired`, and the page you were on is
   opened again after logging in.
 - **Errors**: `lib/api.ts` turns every problem+json answer into `ApiError` with its `code`;
   pages switch on the code (`INVALID_CREDENTIALS`, `ACCOUNT_LOCKED` with a live countdown,
   `RATE_LIMITED`, `INVALID_TWO_FACTOR_CODE`, `LOGIN_CHALLENGE_INVALID`, `LINK_INVALID`,
-  `CURRENT_PASSWORD_INCORRECT`, `CONFLICT`, `FORBIDDEN`, `VALIDATION_FAILED` per field, network
+  `CURRENT_PASSWORD_INCORRECT`, `CONFLICT`, `FORBIDDEN`, `WORKSPACE_REQUIRED`, `WORKSPACE_IN_USE`,
+  `VALIDATION_FAILED` per field, network
   and 5xx with the request id).
 - Email links carry their token after `#`; the page reads it once and removes it from the
   address bar, so it never reaches a server log or the browser history.

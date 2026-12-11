@@ -30,6 +30,12 @@ export class ApiError extends Error {
 /** Sent when any call answers 401 UNAUTHENTICATED: the session is gone. */
 export const SESSION_LOST_EVENT = "md:session-lost"
 
+/**
+ * Sent when a call answers 403 WORKSPACE_REQUIRED: this sign-in has no
+ * workspace it may use (none chosen yet, or the Owner took it away).
+ */
+export const WORKSPACE_REQUIRED_EVENT = "md:workspace-required"
+
 type Options = { method?: string; body?: unknown; signal?: AbortSignal }
 
 export async function api<T = unknown>(path: string, options: Options = {}): Promise<T> {
@@ -66,6 +72,9 @@ export async function api<T = unknown>(path: string, options: Options = {}): Pro
   if (error.code === "UNAUTHENTICATED" && typeof window !== "undefined") {
     window.dispatchEvent(new CustomEvent(SESSION_LOST_EVENT))
   }
+  if (error.code === "WORKSPACE_REQUIRED" && typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent(WORKSPACE_REQUIRED_EVENT))
+  }
   throw error
 }
 
@@ -88,6 +97,8 @@ export function describe(error: unknown): string {
       return `Too many attempts from your network. Try again in ${wait(error.retryAfter)}.`
     case "FORBIDDEN":
       return error.detail || "You don't have permission to do this."
+    case "WORKSPACE_REQUIRED":
+      return "Choose a workspace first. If you have none, ask the Owner to give you one."
     case "INTERNAL_ERROR":
       return `Something went wrong on our side.${error.requestId ? ` Reference: ${error.requestId}.` : ""}`
     default:

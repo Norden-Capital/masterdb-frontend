@@ -13,9 +13,11 @@ import { useToast } from "@/components/md/toast"
 import { useTableQuery } from "@/components/md/use-table-query"
 import { api } from "@/lib/api"
 import { type BrandOption, type ContactItem, fullName } from "@/lib/contacts"
+import { blockText } from "@/lib/donotemail"
 import { when } from "@/lib/format"
 import { count } from "@/lib/table"
 import { AddContactSheet } from "./add-contact-sheet"
+import { BlockedPill } from "./do-not-email/block-forms"
 
 /**
  * Contacts of this workspace: the shared contact records linked to one of
@@ -29,7 +31,7 @@ export default function ContactsPage() {
   const [adding, setAdding] = useState(false)
   const [brands, setBrands] = useState<BrandOption[]>([])
   const t = useTableQuery<ContactItem>({
-    path: "/api/v1/contacts", enabled: can("CONTACTS:VIEW"), filters: { brand: "", source: "", domain: "" },
+    path: "/api/v1/contacts", enabled: can("CONTACTS:VIEW"), filters: { brand: "", source: "", domain: "", blocked: "" },
   })
 
   useEffect(() => { document.title = "Contacts · MasterDB" }, [])
@@ -49,6 +51,10 @@ export default function ContactsPage() {
       key: "brands", header: "Brands",
       render: (c) => <span style={{ display: "inline-flex", gap: 4, flexWrap: "wrap" }}>
         {c.brands.map((b) => <span key={b.publicId} className="pill grey">{b.name}</span>)}</span>,
+    },
+    {
+      key: "dne", header: "Do Not Email",
+      render: (c) => c.blocks.length ? <BlockedPill title={c.blocks.map(blockText).join("\n")} /> : <span className="muted">—</span>,
     },
     { key: "domain", header: "Domain", sortField: "domain", className: "small", render: (c) => c.domain },
     { key: "firstSeen", header: "First here", sortField: "firstSeenAt", render: (c) => c.firstSeenAt ? when(c.firstSeenAt) : "—" },
@@ -75,6 +81,13 @@ export default function ContactsPage() {
             <option value="">Source: All</option>
             <option value="LIST_IMPORT">Source: List import</option>
             <option value="MANUAL">Source: Added by hand</option>
+          </SelectField>
+          <SelectField className={`filter ${f.blocked ? "on" : ""}`} aria-label="Do Not Email" value={f.blocked ?? ""} onChange={(e) => t.setFilter("blocked", e.target.value)}>
+            <option value="">Do Not Email: All</option>
+            <option value="ANY">Blocked (any)</option>
+            <option value="GLOBAL">Blocked in all businesses</option>
+            <option value="BUSINESS">Blocked in this business</option>
+            <option value="NONE">Not blocked</option>
           </SelectField>
           <DomainFilter key={f.domain ?? ""} value={f.domain ?? ""} onChange={(v) => t.setFilter("domain", v)} />
         </>}

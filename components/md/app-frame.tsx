@@ -30,7 +30,12 @@ type Module = NavModule & { icon: React.ComponentType<React.SVGProps<SVGSVGEleme
 const MODULES: Module[] = [
   { key: "dashboard", label: "Dashboard", icon: DashboardIcon, tabs: [{ label: "Dashboard", href: "/" }] },
   { key: "contacts", label: "Contacts", icon: ContactsIcon,
-    tabs: [{ label: "Contacts", href: "/contacts", perm: "CONTACTS:VIEW" }, { label: "Brands", href: "/contacts/brands", perm: "BRANDS:VIEW" }] },
+    tabs: [
+      { label: "Contacts", href: "/contacts", perm: "CONTACTS:VIEW" },
+      { label: "Brands", href: "/contacts/brands", perm: "BRANDS:VIEW" },
+      { label: "Consent", href: "/contacts/consent", perm: "CONSENT:VIEW" },
+      { label: "Do Not Email", href: "/contacts/do-not-email", perm: "DO_NOT_EMAIL:VIEW" },
+    ] },
   { key: "lists", label: "Lists", icon: ListsIcon,
     tabs: [{ label: "Lists", href: "/lists/emails", perm: "LISTS:VIEW" }],
     extra: [{ label: "Add list", href: "/lists/add", perm: "LISTS:CREATE" }] },

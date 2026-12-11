@@ -61,6 +61,8 @@ npm run build
   | Contacts: the workspace's contacts (only those linked to one of its brands; search by address or name, brand / first source / domain filters, add by hand for a brand) | `/contacts` |
   | Contacts: one contact (shared details, this business's brands with each first source, its lists here, latest validation here, timeline newest first; edit, link a brand, merge a duplicate, erase for the Owner with the address typed to confirm) | `/contacts/[id]` |
   | Contacts: Brands of the workspace (add, edit name / domains / time zone / language, archive, restore; never deleted) | `/contacts/brands` |
+  | Contacts: Consent wordings per brand, every version (add a wording, new version from the current one; versions are never edited) | `/contacts/consent` |
+  | Contacts: Do Not Email of the workspace (global blocks + this business's and its brands'; filters, search, block an address, remove with a reason, export CSV) | `/contacts/do-not-email` |
   | Lists: Add list (name, ESP, country, brand (preselected when the business has one), remove duplicates, vertical, split by; a .txt/.csv from the PC or a Google Drive link; then the real upload progress, the email column, the import progress and the report) | `/lists/add` |
   | Lists: List emails (search, ESP / country / vertical / source / status filters, latest validation, delete with typed confirm) | `/lists/emails` |
   | Lists: one list (details with its brand and "Set brand", edit, import report with "erased, skipped", latest validation, parts, addresses page by page with the file's own columns, export CSV; an unfinished upload goes on here with the same file) | `/lists/emails/[id]` |
@@ -103,6 +105,17 @@ npm run build
   (merge), Owner only (erase); `BRANDS:VIEW/CREATE/EDIT` for the Brands tab. The brand pickers
   read `GET /api/v1/brands/options`, open to anyone working in the workspace. A list's brand
   links its imported contacts; a list without one can get it later from the list page.
+- **Consent and Do Not Email** (`lib/donotemail.ts`; backend README "Consent" and "Do Not Email"):
+  the contact page has a **Consent** card (status per brand: valid, expired, withdrawn, none; the
+  latest proof; all opt-ins; "Record opt-in" with the wording version, source, IP and/or form) and a
+  **Do Not Email** card (active blocks with "Block" and "Remove"). The Contacts list has a "Do not
+  email" column and filter (`blocked=ANY|GLOBAL|BUSINESS|NONE`); the timeline shows consent and
+  block entries. A list's import report counts **Do Not Email** and **Usable** members, its
+  addresses show "Blocked: …", and "Export without blocked" leaves them out. Permissions:
+  `CONSENT:VIEW` (Consent tab), `CONSENT:CREATE` (add a wording version, record an opt-in);
+  `DO_NOT_EMAIL:VIEW` (the page, read-only), `CREATE` (block), `DELETE` (remove a business or brand
+  block), `EXPORT` (CSV); a **global** block's Remove only shows for the Owner (`canRemove`). The
+  consent card itself needs only `CONTACTS:VIEW`.
 - **Session**: `components/md/session.tsx` loads `/api/v1/auth/me` (user, effective
   permissions, current workspace and the ones the user may use). `can("USERS:EDIT")` hides menu items and buttons; the API checks again. Any
   401 `UNAUTHENTICATED` while a page is open → `/session-expired`, and the page you were on is

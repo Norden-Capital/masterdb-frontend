@@ -29,7 +29,11 @@ export type ListItem = {
   /** phase READING (bytes of the file) or SAVING (rows) while importing; QUEUED before. */
   progress?: { phase: string; done: number; total: number }
   /** `erased`: addresses skipped because they were erased (right to be forgotten). */
-  report?: { totalLines: number; imported: number; invalid: number; duplicates: number; duplicatesRemoved: boolean; inOtherLists: number; erased?: number }
+  report?: {
+    totalLines: number; imported: number; invalid: number; duplicates: number; duplicatesRemoved: boolean; inOtherLists: number; erased?: number
+    /** Members on Do Not Email for the list's brand (counted live) and imported − blocked. */
+    blocked?: number; usable?: number
+  }
   mapping?: { delimiter: string; hasHeader: boolean; emailColumn: number; columns: string[] }
   validation?: { counts?: Partial<Record<Category, number>>; at?: string; running?: RunningJob }
   createdBy?: string
@@ -43,7 +47,8 @@ export type ListPart = { publicId: string; partNo: number; records: number; firs
 
 export type ListDetail = { list: ListItem; parts: ListPart[] }
 
-export type ListMember = { seq: number; partNo: number; email: string; fields?: string[] }
+/** `blocked`: the reason of an active Do Not Email block for the list's brand. */
+export type ListMember = { seq: number; partNo: number; email: string; fields?: string[]; blocked?: string }
 
 export type ListPreview = {
   delimiter: string

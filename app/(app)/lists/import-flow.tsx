@@ -273,6 +273,9 @@ export function ImportReport({ list, link }: { list: ListItem; link?: boolean })
             hint={r.duplicatesRemoved ? "the first one of each was kept" : "remove duplicates was No"} />
           <Counter label="Already in other lists" value={r.inOtherLists} hint="counted, not removed" />
           {!!r.erased && <Counter label="Erased, skipped" value={r.erased} tone="amber" hint="erased on request: never imported again" />}
+          {r.blocked != null && list.status === "READY" && <Counter label="Do Not Email" value={r.blocked} tone={r.blocked ? "red" : undefined}
+            hint={`blocked for ${list.brand ? "this brand" : "this business"}: never emailed`} />}
+          {r.usable != null && list.status === "READY" && <Counter label="Usable" value={r.usable} tone="green" hint="imported, not blocked" />}
         </div>
         {link && list.status === "READY" && (
           <p className="small muted" style={{ margin: "12px 0 0" }}>

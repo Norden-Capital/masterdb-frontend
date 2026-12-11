@@ -4,6 +4,8 @@
  * "Brands" and "Contacts").
  */
 
+import { type ActiveBlock, CONSENT_TYPE_LABELS, type ConsentType, REASON_LABELS, type BlockReason, type BlockScope, scopeText } from "./donotemail.ts"
+
 /** GET /api/v1/brands items. */
 export type Brand = {
   publicId: string
@@ -34,6 +36,8 @@ export type ContactItem = {
   brands: BrandRef[]
   firstSeenAt?: string
   createdAt: string
+  /** Active Do Not Email blocks seen in this workspace (global first). */
+  blocks: ActiveBlock[]
 }
 
 export type ContactSource = "LIST_IMPORT" | "MANUAL"
@@ -60,9 +64,12 @@ export type ContactDetail = {
   brands: BrandLink[]
   lists: { publicId: string; name: string; rows: number }[]
   validation?: { category: string; checkedAt: string; jobName?: string }
+  /** Active Do Not Email blocks seen in this workspace (global first). */
+  blocks: ActiveBlock[]
 }
 
 export type ContactEventType = "CREATED" | "ADDED_TO_LIST" | "BRAND_LINKED" | "EDITED" | "MERGED" | "VALIDATED"
+  | "CONSENT_GIVEN" | "BLOCKED" | "UNBLOCKED"
 
 export type TimelineEntry = {
   id: number
@@ -132,6 +139,24 @@ export function describeEvent(e: Pick<TimelineEntry, "type" | "details" | "brand
         title: `Validated: ${CATEGORY_LABELS[str(d.category)] ?? str(d.category).toLowerCase()}`,
         lines: d.jobName ? [`Job: ${str(d.jobName)}`] : [],
       }
+    case "CONSENT_GIVEN":
+      return {
+        title: `Consent given to ${e.brand?.name ?? str(d.brandName)}`,
+        lines: [
+          `${CONSENT_TYPE_LABELS[d.consentType as ConsentType] ?? str(d.consentType)} consent, wording v${str(d.version)}${d.title ? ` (${str(d.title)})` : ""}`,
+          ["Source: " + str(d.source), d.ip ? `IP ${str(d.ip)}` : null, d.form ? `Form: ${str(d.form)}` : null].filter(Boolean).join(" · "),
+          ...(d.expiresAt ? [`Ends ${str(d.expiresAt).slice(0, 10)}`] : []),
+        ],
+      }
+    case "BLOCKED":
+    case "UNBLOCKED": {
+      const scope = scopeText({ scope: d.scope as BlockScope, brand: e.brand ?? (d.brandName ? { name: str(d.brandName) } : undefined) })
+      const reason = REASON_LABELS[d.reason as BlockReason] ?? str(d.reason)
+      const lines = [e.type === "BLOCKED" && d.source === "VALIDATION"
+        ? `Our SMTP check found no such mailbox${d.jobName ? ` (job ${str(d.jobName)})` : ""}` : null,
+      d.note ? `Reason: ${str(d.note)}` : null].filter((l): l is string => !!l)
+      return { title: `${e.type === "BLOCKED" ? "Blocked" : "Unblocked"}: ${reason} · ${scope}`, lines }
+    }
     default:
       return { title: str(e.type), lines: [] }
   }

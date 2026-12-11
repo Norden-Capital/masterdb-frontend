@@ -19,6 +19,7 @@ import { when } from "@/lib/format"
 import { count } from "@/lib/table"
 import type { Category, Page } from "@/lib/types"
 import { CategoryPill } from "../../validation/category-pill"
+import { BlocksCard, ConsentCard } from "./consent-cards"
 
 const TIMELINE_PAGE = 25
 
@@ -74,6 +75,7 @@ export function ContactDetailView() {
       </div>
       <p className="small muted" style={{ marginTop: -14, marginBottom: 18 }}>
         {name ? `${name} · ` : ""}In MasterDB since {when(c.createdAt)}
+        {c.blocks.length > 0 && <span className="pill red" style={{ marginLeft: 8 }}>Do not email</span>}
       </p>
 
       <div className="grid-2" style={{ gap: 16, alignItems: "start", marginBottom: 16 }}>
@@ -106,6 +108,15 @@ export function ContactDetailView() {
             ))}
           </ul>
         </div>
+      </div>
+
+      <div className="grid-2" style={{ gap: 16, alignItems: "start", marginBottom: 16 }}>
+        <ConsentCard key={`consent-${timelineKey}`} contact={c} onChanged={() => { setTimelineKey((k) => k + 1); toast("Opt-in recorded") }} />
+        <BlocksCard contact={c} onChanged={(message) => {
+          setTimelineKey((k) => k + 1)
+          toast(message)
+          load()
+        }} />
       </div>
 
       {c.lists.length > 0 && (

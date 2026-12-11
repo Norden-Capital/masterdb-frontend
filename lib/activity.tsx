@@ -1,5 +1,5 @@
 import {
-  Building2, CircleAlert, CircleSlash, ListChecks, ListPlus, ListX, CloudDownload, Download, Globe, History, Stethoscope, Trash2, Upload, KeyRound, PlugZap, LockKeyhole, LogIn, LogOut, Mail, MailCheck, MailX, RotateCcw,
+  BadgeCheck, Ban, Building2, CircleAlert, CircleSlash, ListChecks, ListPlus, ListX, CloudDownload, Download, Globe, History, Stethoscope, Trash2, Upload, KeyRound, PlugZap, LockKeyhole, LogIn, LogOut, Mail, MailCheck, MailX, RotateCcw,
   Send, ShieldCheck, SlidersHorizontal, UserPlus,
 } from "lucide-react"
 
@@ -54,6 +54,12 @@ export const ACTIONS: Record<string, Meta> = {
   WORKSPACE_RENAMED: { label: "Renamed workspace", icon: Building2 },
   WORKSPACE_DELETED: { label: "Deleted workspace", icon: Trash2 },
   USER_WORKSPACES_CHANGED: { label: "Changed workspaces", icon: SlidersHorizontal },
+  CONSENT_WORDING_ADDED: { label: "Added a consent wording", icon: BadgeCheck },
+  CONSENT_RECORDED: { label: "Recorded an opt-in", icon: BadgeCheck },
+  DNE_BLOCKED: { label: "Blocked an address", icon: Ban },
+  DNE_UNBLOCKED: { label: "Removed a block", icon: RotateCcw },
+  DNE_VALIDATION_BLOCKS: { label: "Blocked hard bounces", icon: Ban },
+  DNE_EXPORTED: { label: "Exported Do Not Email", icon: Download },
 }
 
 export function actionMeta(action: string): Meta {

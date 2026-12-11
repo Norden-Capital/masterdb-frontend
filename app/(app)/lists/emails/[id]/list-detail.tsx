@@ -19,6 +19,7 @@ import { delimiterLabel, type ListDetail, type ListItem, type ListMember, type L
 import { count } from "@/lib/table"
 import { SelectField } from "@/components/md/select-field"
 import { CountryName } from "@/components/md/flag"
+import { type BlockReason, REASON_LABELS } from "@/lib/donotemail"
 import { ImportFlow, ImportReport } from "../../import-flow"
 import { PartActions, ValidateListButton } from "../../validate-actions"
 import { RunningBadge, ValidationSummary } from "../../validation-summary"
@@ -84,6 +85,8 @@ export function ListDetailView() {
         <div className="actions" style={{ flexWrap: "wrap" }}>
           {ready && <ValidateListButton list={list} />}
           {ready && can("LISTS:EXPORT") && <a className="btn" href={`/api/v1/lists/${id}/export`} download><Download />Export CSV</a>}
+          {ready && can("LISTS:EXPORT") && !!list.report?.blocked && <a className="btn" href={`/api/v1/lists/${id}/export?excludeBlocked=true`} download
+            title="The same CSV without the addresses on Do Not Email"><Download />Export without blocked</a>}
           {can("LISTS:EDIT") && <button className="btn" onClick={() => setEditing(true)}><Pencil />Edit</button>}
           {can("LISTS:DELETE") && <button className="btn text-danger" onClick={() => setDeleting(true)} aria-label="Delete list"><Trash2 /></button>}
         </div>
@@ -187,7 +190,12 @@ function Members({ list, parts }: { list: ListItem; parts: ListPart[] }) {
   const own = list.mapping && list.mapping.columns.length > 1 ? list.mapping.columns : null
   const columns: Column<ListMember>[] = [
     { key: "seq", header: "#", className: "num muted", render: (m) => count(m.seq) },
-    { key: "email", header: "Email", className: "mono", render: (m) => <span style={{ wordBreak: "break-all" }}>{m.email}</span> },
+    {
+      key: "email", header: "Email", className: "mono",
+      render: (m) => <span style={{ wordBreak: "break-all" }}>{m.email}{m.blocked &&
+        <span className="pill red" style={{ marginLeft: 8, fontFamily: "inherit" }} title="On Do Not Email: never emailed">
+          Blocked: {REASON_LABELS[m.blocked as BlockReason]?.toLowerCase() ?? m.blocked}</span>}</span>,
+    },
     ...(parts.length > 1 ? [{ key: "part", header: "Part", className: "num", render: (m: ListMember) => m.partNo }] : []),
     ...(own ?? []).map((name, i) => ({
       key: `c${i}`, header: name, className: "small",

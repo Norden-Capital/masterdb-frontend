@@ -31,6 +31,8 @@ test("the picker preselects the workspace used last", () => {
 test("contacts, lists and validation are per workspace; a detail page goes back to its list after a switch", () => {
   assert.ok(isWorkspacePage("/contacts"))
   assert.ok(isWorkspacePage("/contacts/brands"))
+  assert.ok(isWorkspacePage("/contacts/consent"))
+  assert.ok(isWorkspacePage("/contacts/do-not-email"))
   assert.ok(isWorkspacePage("/lists/emails"))
   assert.ok(isWorkspacePage("/validation/check"))
   assert.ok(!isWorkspacePage("/servers/list"))

@@ -1,4 +1,8 @@
-import { Category2, DocumentText, Driver, Global, People, Personalcard, Profile2User, SecurityUser, Setting2, ShieldTick } from "iconsax-react"
+import {
+  Activity, AddSquare, Buildings, Category2, ClipboardTick, Data, DocumentDownload, DocumentText, DocumentUpload, Driver,
+  Filter, Global, Import, Judge, Key, Layer, MessageRemove, People, Personalcard, Profile, Profile2User, SecurityUser,
+  Setting2, Setting3, Setting4, Shop, ShieldTick, Sms, SmsTracking, Tag, TaskSquare, TickSquare, UserOctagon,
+} from "iconsax-react"
 
 /**
  * Icons of the left rail. Iconsax "Bulk" (two tones of the current colour,
@@ -9,7 +13,7 @@ type P = React.SVGProps<SVGSVGElement>
 
 const base = { viewBox: "0 0 24 24", fill: "currentColor", "aria-hidden": true } as const
 const SOFT = 0.38
-const bulk = (Icon: typeof Category2) => {
+export const bulk = (Icon: typeof Category2) => {
   function RailIcon(p: P) {
     return <Icon variant="Bulk" color="currentColor" aria-hidden="true" className={p.className} />
   }
@@ -26,6 +30,43 @@ export const ServersIcon = bulk(Driver)
 export const UsersIcon = bulk(People)
 export const AdminIcon = bulk(SecurityUser)
 export const SettingsIcon = bulk(Setting2)
+
+/**
+ * The second sidebars' page icons: the same Iconsax "Bulk" style as the rail
+ * (two tones of the current colour; orange when the page is open).
+ */
+export const PAGE_ICONS = {
+  import: bulk(DocumentUpload),
+  contacts: bulk(Personalcard),
+  brands: bulk(Shop),
+  consent: bulk(TickSquare),
+  doNotEmail: bulk(MessageRemove),
+  tags: bulk(Tag),
+  segments: bulk(Filter),
+  audienceBuilder: bulk(Setting4),
+  exports: bulk(DocumentDownload),
+  sendingRules: bulk(Judge),
+  lists: bulk(TaskSquare),
+  checkOne: bulk(SmsTracking),
+  bulkValidation: bulk(Layer),
+  results: bulk(ClipboardTick),
+  listStatus: bulk(Activity),
+  domains: bulk(Global),
+  namecheap: bulk(Key),
+  add: bulk(AddSquare),
+  servers: bulk(Driver),
+  mtaList: bulk(Sms),
+  mtaManager: bulk(Setting3),
+  installMta: bulk(Import),
+  users: bulk(UserOctagon),
+  activityLog: bulk(DocumentText),
+  backups: bulk(Data),
+  workspaces: bulk(Buildings),
+  general: bulk(Setting3),
+  account: bulk(Profile),
+  security: bulk(ShieldTick),
+  dev: bulk(Category2),
+}
 
 
 export function HelpIcon(p: P) {

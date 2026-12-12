@@ -1068,7 +1068,7 @@ body:has(.am) .toast{border:1px solid #27272A}
 .subnav-fold:hover{background:var(--muted);color:var(--fg)}
 .subnav-fold svg{width:1.0625rem;height:1.0625rem}
 .sub-item{display:flex;align-items:center;gap:0.625rem;height:2.25rem;padding:0 0.625rem;border-radius:0.5rem;color:var(--muted-fg);font-size:0.8125rem;font-weight:500;white-space:nowrap;position:relative;margin-bottom:0.125rem;flex:none}
-.sub-item svg{width:1.0625rem;height:1.0625rem;color:var(--subtle-fg)}
+.sub-item svg{width:1.125rem;height:1.125rem;color:var(--muted-fg);flex:none}
 .sub-item:hover{background:var(--muted);color:var(--fg);text-decoration:none}
 .sub-item.active{background:var(--card);color:var(--primary-text);box-shadow:var(--shadow-seg),0 0 0 1px var(--border)}
 .sub-item.active svg{color:var(--primary)}

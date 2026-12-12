@@ -1,16 +1,13 @@
 "use client"
 
-import {
-  Activity, Building2, ClipboardList, DatabaseBackup, Download, Ellipsis, FileDown, Filter, Globe, History, KeyRound, Layers,
-  List, MailCheck, Mails, MailX, Palette, PanelLeftClose, PanelLeftOpen, Plus, Scale, Server, ShieldCheck, SlidersHorizontal,
-  SlidersVertical, Store, Tag, Upload, UserCog, UserRound, UsersRound,
-} from "lucide-react"
+import { Building2, Ellipsis, PanelLeftClose, PanelLeftOpen, Upload, UserRound } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Fragment, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react"
 
 import {
-  AdminIcon, AudiencesIcon, ContactsIcon, DashboardIcon, DnsIcon, HelpIcon, ListsIcon, ServersIcon, SettingsIcon, ValidationIcon,
+  AdminIcon, AudiencesIcon, ContactsIcon, DashboardIcon, DnsIcon, HelpIcon, ListsIcon, PAGE_ICONS as I, ServersIcon, SettingsIcon,
+  ValidationIcon,
 } from "@/components/md/rail-icons"
 import { CrumbProvider, usePageCrumbs } from "@/components/md/crumbs"
 import { useSession } from "@/components/md/session"
@@ -38,60 +35,60 @@ const MODULES: Module[] = [
   { key: "dashboard", label: "Dashboard", icon: DashboardIcon, tabs: [{ label: "Dashboard", href: "/", icon: DashboardIcon }] },
   { key: "contacts", label: "Contacts", icon: ContactsIcon,
     tabs: [
-      { label: "Import", href: "/contacts/import", perm: "CONTACTS:IMPORT", cta: true, icon: Upload },
-      { label: "Contacts", href: "/contacts", perm: "CONTACTS:VIEW", icon: UsersRound },
-      { label: "Brands", href: "/contacts/brands", perm: "BRANDS:VIEW", icon: Store },
-      { label: "Consent", href: "/contacts/consent", perm: "CONSENT:VIEW", icon: ShieldCheck },
-      { label: "Do Not Email", href: "/contacts/do-not-email", perm: "DO_NOT_EMAIL:VIEW", icon: MailX },
-      { label: "Tags", href: "/contacts/tags", perm: "TAGS:VIEW", icon: Tag },
+      { label: "Import", href: "/contacts/import", perm: "CONTACTS:IMPORT", cta: true, icon: I.import },
+      { label: "Contacts", href: "/contacts", perm: "CONTACTS:VIEW", icon: I.contacts },
+      { label: "Brands", href: "/contacts/brands", perm: "BRANDS:VIEW", icon: I.brands },
+      { label: "Consent", href: "/contacts/consent", perm: "CONSENT:VIEW", icon: I.consent },
+      { label: "Do Not Email", href: "/contacts/do-not-email", perm: "DO_NOT_EMAIL:VIEW", icon: I.doNotEmail },
+      { label: "Tags", href: "/contacts/tags", perm: "TAGS:VIEW", icon: I.tags },
     ] },
   { key: "audiences", label: "Audiences", icon: AudiencesIcon,
     tabs: [
-      { label: "Segments", href: "/audiences/segments", perm: "SEGMENTS:VIEW", icon: Filter },
-      { label: "Audience builder", href: "/audiences", perm: "AUDIENCES:VIEW", icon: SlidersHorizontal },
-      { label: "Exports", href: "/audiences/exports", perm: "AUDIENCES:VIEW", icon: FileDown },
-      { label: "Sending rules", href: "/audiences/rules", perm: "SENDING_RULES:VIEW", icon: Scale },
+      { label: "Segments", href: "/audiences/segments", perm: "SEGMENTS:VIEW", icon: I.segments },
+      { label: "Audience builder", href: "/audiences", perm: "AUDIENCES:VIEW", icon: I.audienceBuilder },
+      { label: "Exports", href: "/audiences/exports", perm: "AUDIENCES:VIEW", icon: I.exports },
+      { label: "Sending rules", href: "/audiences/rules", perm: "SENDING_RULES:VIEW", icon: I.sendingRules },
     ] },
   { key: "lists", label: "Lists", icon: ListsIcon,
-    tabs: [{ label: "Lists", href: "/lists/emails", perm: "LISTS:VIEW", icon: List }],
-    extra: [{ label: "Upload list to check", href: "/lists/add", perm: "LISTS:CREATE", icon: Upload }] },
+    tabs: [{ label: "Lists", href: "/lists/emails", perm: "LISTS:VIEW", icon: I.lists }],
+    extra: [{ label: "Upload list to check", href: "/lists/add", perm: "LISTS:CREATE", icon: I.import }] },
   { key: "validation", label: "Validation", icon: ValidationIcon, tabs: [
-    { label: "Check one email", href: "/validation/check", perm: "VALIDATION:VIEW", icon: MailCheck },
-    { label: "Bulk validation", href: "/validation/bulk", perm: "VALIDATION:VIEW", icon: Layers },
-    { label: "Results", href: "/validation/results", perm: "VALIDATION:VIEW", icon: ClipboardList },
-    { label: "List status", href: "/validation/status", perm: "VALIDATION:VIEW", icon: Activity },
+    { label: "Check one email", href: "/validation/check", perm: "VALIDATION:VIEW", icon: I.checkOne },
+    { label: "Bulk validation", href: "/validation/bulk", perm: "VALIDATION:VIEW", icon: I.bulkValidation },
+    { label: "Results", href: "/validation/results", perm: "VALIDATION:VIEW", icon: I.results },
+    { label: "List status", href: "/validation/status", perm: "VALIDATION:VIEW", icon: I.listStatus },
   ] },
   { key: "dns", label: "DNS", icon: DnsIcon,
     tabs: [
-      { label: "Domains", href: "/dns/domains", perm: "DNS:VIEW", icon: Globe },
-      { label: "Namecheap accounts", href: "/dns/namecheap", perm: "DNS:VIEW", icon: KeyRound },
+      { label: "Domains", href: "/dns/domains", perm: "DNS:VIEW", icon: I.domains },
+      { label: "Namecheap accounts", href: "/dns/namecheap", perm: "DNS:VIEW", icon: I.namecheap },
     ],
-    extra: [{ label: "Add domain", href: "/dns/add-domain", perm: "DNS:CREATE", icon: Plus }] },
+    extra: [{ label: "Add domain", href: "/dns/add-domain", perm: "DNS:CREATE", icon: I.add }] },
   { key: "servers", label: "Servers", icon: ServersIcon,
     tabs: [
-      { label: "Servers", href: "/servers/list", perm: "SERVERS:VIEW", icon: Server },
-      { label: "MTA list", href: "/mta/list", perm: "MTA:VIEW", icon: Mails },
-      { label: "MTA manager", href: "/mta/manager", perm: "MTA:VIEW", icon: SlidersVertical },
+      { label: "Servers", href: "/servers/list", perm: "SERVERS:VIEW", icon: I.servers },
+      { label: "MTA list", href: "/mta/list", perm: "MTA:VIEW", icon: I.mtaList },
+      { label: "MTA manager", href: "/mta/manager", perm: "MTA:VIEW", icon: I.mtaManager },
     ],
     extra: [
-      { label: "Add VPS server", href: "/servers/add", perm: "SERVERS:CREATE", icon: Plus },
-      { label: "Install MTA", href: "/mta/install", perm: "MTA:CREATE", icon: Download },
+      { label: "Add VPS server", href: "/servers/add", perm: "SERVERS:CREATE", icon: I.add },
+      { label: "Install MTA", href: "/mta/install", perm: "MTA:CREATE", icon: I.installMta },
     ] },
   // "OWNER" is no real permission: only the owner passes `can`; the API checks again.
   { key: "admin", label: "Administration", icon: AdminIcon,
     tabs: [
-      { label: "Users & permissions", href: "/users", perm: "USERS:VIEW", icon: UserCog },
-      { label: "Activity log", href: "/activity", perm: "OWNER", icon: History },
-      { label: "Backups", href: "/backups", perm: "OWNER", icon: DatabaseBackup },
-      { label: "Workspaces", href: "/workspaces", perm: "OWNER", icon: Building2 },
+      { label: "Users & permissions", href: "/users", perm: "USERS:VIEW", icon: I.users },
+      { label: "Activity log", href: "/activity", perm: "OWNER", icon: I.activityLog },
+      { label: "Backups", href: "/backups", perm: "OWNER", icon: I.backups },
+      { label: "Workspaces", href: "/workspaces", perm: "OWNER", icon: I.workspaces },
     ] },
   // Every user's own settings (rail bottom, not in the module list): General = their own look.
   { key: "settings", label: "Settings", icon: SettingsIcon, hidden: true, tabs: [
-    { label: "General", href: "/settings/general", icon: Palette },
-    { label: "Account", href: "/settings/account", icon: UserRound },
-    { label: "Security", href: "/settings/security", icon: ShieldCheck },
+    { label: "General", href: "/settings/general", icon: I.general },
+    { label: "Account", href: "/settings/account", icon: I.account },
+    { label: "Security", href: "/settings/security", icon: I.security },
   ] },
-  { key: "dev", label: "Components", icon: DashboardIcon, hidden: true, tabs: [{ label: "Components", href: "/dev/components", icon: DashboardIcon }] },
+  { key: "dev", label: "Components", icon: DashboardIcon, hidden: true, tabs: [{ label: "Components", href: "/dev/components", icon: I.dev }] },
 ]
 
 /** Phone bottom bar: these four, then "More" for the rest. */

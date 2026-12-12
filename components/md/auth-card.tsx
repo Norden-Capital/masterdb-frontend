@@ -20,6 +20,7 @@ export function AuthCard(props: { wide?: boolean; center?: boolean; foot?: React
       <div className="auth">
         <div className="sa-card">
           <div className="sa-art">
+            <ArtFilter />
             <div className="sa-brand"><span className="sa-mark">M</span>MasterDB</div>
             <div className="sa-pitch">
               <p>You can easily</p>
@@ -36,6 +37,22 @@ export function AuthCard(props: { wide?: boolean; center?: boolean; foot?: React
         </div>
       </div>
     </div>
+  )
+}
+
+/**
+ * The warp for the panel's gradient (auth-card.css, `.sa-art::before`): low-frequency noise pushes the blurred
+ * colours a little out of place, so the light reads as real rather than as flat circles. Static, so the browser
+ * draws it once per size.
+ */
+function ArtFilter() {
+  return (
+    <svg className="sa-filters" width="0" height="0" aria-hidden="true" focusable="false">
+      <filter id="sa-warp" x="-20%" y="-20%" width="140%" height="140%" colorInterpolationFilters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.0035 0.0065" numOctaves="2" seed="11" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="110" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </svg>
   )
 }
 

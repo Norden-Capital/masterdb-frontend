@@ -17,7 +17,7 @@
 
 .am.sa .sa-art{position:relative;overflow:hidden;border-radius:.875rem;display:flex;flex-direction:column;justify-content:space-between;
   padding:1.75rem 2.25rem 2.5rem;color:var(--sa-ink);isolation:isolate;background:#EADFDB}
-.am.sa .sa-art::before{content:"";position:absolute;inset:-12%;z-index:-1;filter:blur(1.75rem);
+.am.sa .sa-art::before{content:"";position:absolute;inset:-12%;z-index:-1;filter:blur(1.75rem) url(#sa-warp);
   background:
     radial-gradient(38% 34% at 55% 84%,#EE7F4C 0%,rgba(238,127,76,.85) 40%,rgba(238,127,76,0) 100%),
     radial-gradient(52% 46% at 50% 66%,rgba(240,148,95,.95) 0%,rgba(240,148,95,0) 100%),
@@ -27,12 +27,16 @@
     radial-gradient(50% 40% at 54% 30%,rgba(236,188,170,.95) 0%,rgba(236,188,170,0) 100%),
     radial-gradient(40% 30% at 92% 10%,rgba(242,230,226,1) 0%,rgba(242,230,226,0) 100%),
     linear-gradient(90deg,#E7DAD3 0%,#EBD6CC 50%,#F1DDD2 100%)}
+/* Film grain: a tiny noise tile over the colours, under the text (the SVG is drawn at the screen's own density) */
+.am.sa .sa-art::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.22;mix-blend-mode:overlay;
+  background-size:11rem 11rem;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='176' height='176'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='3' intercept='-1'/%3E%3CfeFuncG type='linear' slope='3' intercept='-1'/%3E%3CfeFuncB type='linear' slope='3' intercept='-1'/%3E%3CfeFuncA type='linear' slope='0' intercept='1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E")}
+.am.sa .sa-filters{position:absolute;width:0;height:0;overflow:hidden}
 .am.sa .sa-brand{display:flex;align-items:center;gap:.5rem;font-weight:600;font-size:1.125rem;letter-spacing:-.01em}
 .am.sa .sa-mark{width:1.375rem;height:1.375rem;border-radius:.3125rem;background:var(--sa-ink);color:#FFFFFF;display:grid;
   place-items:center;font-size:.75rem;font-weight:700}
 .am.sa .sa-pitch p{margin:0}
-.am.sa .sa-pitch p:first-child{font-size:.9375rem;line-height:1.375rem;color:#2E2622;margin-bottom:1rem}
-.am.sa .sa-head{font-size:2.375rem;line-height:2.875rem;font-weight:500;letter-spacing:-.025em;max-width:28rem;text-wrap:balance}
+.am.sa .sa-pitch p:first-child{font-size:.9375rem;line-height:1.375rem;font-weight:500;color:#2E2622;margin-bottom:1rem}
+.am.sa .sa-head{font-size:2.375rem;line-height:2.875rem;font-weight:600;letter-spacing:-.03em;max-width:28rem;text-wrap:balance}
 
 /* Right side: the content column, centred both ways */
 .am.sa .sa-side{display:grid;place-items:center;padding:3rem 2rem}
@@ -84,15 +88,6 @@
 .am.sa .auth form>.btn.block,.am.sa .auth form>button.btn.primary{margin-top:1.5rem}
 .am.sa .auth .btn:not(.primary):not(.round){border-color:var(--sa-line);background:#FFFFFF}
 
-/* "secured by" divider + three equal chips (the reference's social-button row) */
-.am.sa .sa-or{display:flex;align-items:center;justify-content:center;gap:.75rem;margin:2.5rem 0 1.375rem;font-size:.75rem;
-  line-height:1rem;color:var(--am-muted)}
-.am.sa .sa-or::before,.am.sa .sa-or::after{content:"";width:4.5rem;height:1px;background:#EBEBEB}
-.am.sa .sa-chips{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:1.375rem}
-.am.sa .sa-chips li{height:2rem;display:flex;align-items:center;justify-content:center;gap:.375rem;background:#FAFAFA;
-  border:1px solid #EFEFEF;border-radius:.1875rem;font-size:.75rem;font-weight:500;color:var(--sa-ink);white-space:nowrap}
-.am.sa .sa-chips li svg{width:.8125rem;height:.8125rem;flex:none;stroke-width:2.2}
-
 /* Footer line */
 .am.sa .auth-foot{margin:2.5rem 0 0;font-size:.75rem;line-height:1rem;color:var(--am-muted);text-align:center}
 .am.sa .auth-foot b{font-weight:400;color:var(--sa-accent)}
@@ -114,5 +109,4 @@
 }
 @media (max-width:420px){
   .am.sa .auth h1{font-size:1.75rem;line-height:2.125rem}
-  .am.sa .sa-chips{gap:.5rem}
 }

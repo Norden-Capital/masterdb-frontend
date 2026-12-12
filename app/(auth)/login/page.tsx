@@ -1,6 +1,6 @@
 "use client"
 
-import { KeyRound, LoaderCircle, Lock, Mail, UserPlus } from "lucide-react"
+import { LoaderCircle, Mail } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
@@ -104,12 +104,6 @@ export default function LoginPage() {
           {busy ? <><LoaderCircle className="spin" />Signing in…</> : lockedFor > 0 ? <>Locked · <span className="num">{mmss}</span></> : "Sign in"}
         </button>
       </form>
-      <div className="sa-or">secured by</div>
-      <ul className="sa-chips" aria-label="How sign-in is protected">
-        <li title="Every sign-in needs a code from your authenticator app"><KeyRound />Two-factor</li>
-        <li title="Connections and stored secrets are encrypted"><Lock />Encrypted</li>
-        <li title="Accounts are created by invitation only"><UserPlus />Invite only</li>
-      </ul>
     </AuthCard>
   )
 }

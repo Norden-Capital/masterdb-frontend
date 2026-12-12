@@ -19,6 +19,8 @@ export default function TwoFactorPage() {
   const [code, setCode] = useState("")
   const [recovery, setRecovery] = useState("")
   const [busy, setBusy] = useState(false)
+  // Set when "Verify" is pressed with the code not complete yet (the button is never greyed out for that).
+  const [short, setShort] = useState(false)
   const [error, setError] = useState<ApiError | Error | null>(null)
 
   useEffect(() => {
@@ -61,40 +63,42 @@ export default function TwoFactorPage() {
   return (
     <AuthCard foot={<BackToLogin />}>
       {mode === "code" ? (
-        <form onSubmit={(e) => { e.preventDefault(); if (code.length === 6) verify(code) }}>
+        <form onSubmit={(e) => { e.preventDefault(); setShort(code.length !== 6); if (code.length === 6) verify(code); else document.querySelector<HTMLInputElement>(".otp input")?.focus() }}>
           <h1>Enter your code</h1>
           <p className="lead">Enter the 6-digit code from your app.</p>
-          <OtpInput value={code} onChange={setCode} onComplete={verify} invalid={err === "INVALID_TWO_FACTOR_CODE"} disabled={busy} />
+          <OtpInput value={code} onChange={(v) => { setCode(v); setShort(false) }} onComplete={verify} invalid={err === "INVALID_TWO_FACTOR_CODE"} disabled={busy} />
+          {short && <p className="err" style={{ justifyContent: "center", marginTop: "0.625rem" }} role="alert">Enter all 6 digits.</p>}
           {err === "INVALID_TWO_FACTOR_CODE" && (
             <p className="err" style={{ justifyContent: "center", marginTop: "0.625rem" }} role="alert">
               Wrong code. Try the next one.
             </p>
           )}
           <div style={{ marginTop: "1.5rem" }}>
-            <button className="btn primary block" type="submit" disabled={busy || code.length !== 6}>
+            <button className="btn primary block" type="submit" disabled={busy}>
               {busy ? <><LoaderCircle className="spin" />Checking…</> : "Verify"}
             </button>
           </div>
           <p style={{ marginTop: "1.25rem", textAlign: "center" }}>
-            <button type="button" className="link-btn" onClick={() => { setMode("recovery"); setError(null) }}>
+            <button type="button" className="link-btn" onClick={() => { setMode("recovery"); setError(null); setShort(false) }}>
               Use a recovery code instead
             </button>
           </p>
         </form>
       ) : (
-        <form onSubmit={(e) => { e.preventDefault(); verify(recovery) }}>
+        <form onSubmit={(e) => { e.preventDefault(); const ok = recovery.replace("-", "").length >= 10; setShort(!ok); if (ok) verify(recovery) }}>
           <h1>Use a recovery code</h1>
           <p className="lead">Each saved recovery code works once.</p>
           <div className="field">
             <span className="label" style={{ textAlign: "center" }}>Recovery code</span>
-            <div><RecoveryCodeInput value={recovery} onChange={setRecovery} invalid={err === "INVALID_TWO_FACTOR_CODE"} disabled={busy} /></div>
+            <div><RecoveryCodeInput value={recovery} onChange={(v) => { setRecovery(v); setShort(false) }} invalid={err === "INVALID_TWO_FACTOR_CODE"} disabled={busy} /></div>
+            {short && <div style={{ display: "flex", justifyContent: "center" }}><FieldError text="Enter the whole recovery code." /></div>}
             {err === "INVALID_TWO_FACTOR_CODE" && <div style={{ display: "flex", justifyContent: "center" }}><FieldError text="Not valid, or already used." /></div>}
           </div>
-          <button className="btn primary block" type="submit" disabled={busy || recovery.replace("-", "").length < 10}>
+          <button className="btn primary block" type="submit" disabled={busy}>
             {busy ? <><LoaderCircle className="spin" />Checking…</> : "Verify"}
           </button>
           <p style={{ marginTop: "1.25rem", textAlign: "center" }}>
-            <button type="button" className="link-btn" onClick={() => { setMode("code"); setError(null) }}>
+            <button type="button" className="link-btn" onClick={() => { setMode("code"); setError(null); setShort(false) }}>
               Back to authenticator code
             </button>
           </p>

@@ -1,5 +1,7 @@
 "use client"
 
+import "./auth-card.css"
+
 import { ChevronLeft } from "lucide-react"
 import Link from "next/link"
 import { useEffect } from "react"
@@ -7,23 +9,42 @@ import { useEffect } from "react"
 import { useToast } from "@/components/md/toast"
 
 /**
- * The sign-in pages: white page (no dark mode anywhere, owner 2026-11-11), no card, everything centred, orange
- * buttons (the log-in reference). The logo shows on form pages only; status
- * screens (`center`) and pages with a stepper hide it (md.css).
+ * The sign-in pages (owner reference 2026-12-12): grey page, one white card.
+ * Left half: an inset gradient panel with the name and a headline (hidden on
+ * narrow windows). Right half: the asterisk mark and the page's own content.
+ * Status screens (`center`) show their icon instead of the asterisk.
  */
 export function AuthCard(props: { wide?: boolean; center?: boolean; foot?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div className="am" data-look="light">
+    <div className="am sa" data-look="light">
       <div className="auth">
-        <div>
-          <div className={`auth-card ${props.wide ? "wide" : ""} ${props.center ? "auth-center" : ""}`}>
-            <div className="auth-logo"><span className="logo-mark">M</span>MasterDB</div>
-            {props.children}
+        <div className="sa-card">
+          <div className="sa-art">
+            <div className="sa-brand"><span className="sa-mark">M</span>MasterDB</div>
+            <div className="sa-pitch">
+              <p>You can easily</p>
+              <p className="sa-head">Keep every list clean, consented and ready.</p>
+            </div>
           </div>
-          {props.foot && <p className="auth-foot">{props.foot}</p>}
+          <div className="sa-side">
+            <div className={`auth-card ${props.wide ? "wide" : ""} ${props.center ? "auth-center" : ""}`}>
+              {!props.center && <AuthStar />}
+              {props.children}
+              {props.foot && <p className="auth-foot">{props.foot}</p>}
+            </div>
+          </div>
         </div>
       </div>
     </div>
+  )
+}
+
+/** The orange six-arm mark above the title. */
+function AuthStar() {
+  return (
+    <svg className="sa-star" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 2v20M3.34 7l17.32 10M3.34 17 20.66 7" />
+    </svg>
   )
 }
 

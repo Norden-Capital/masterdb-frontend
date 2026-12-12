@@ -1,0 +1,118 @@
+/*
+ * Sign-in card (owner reference 2026-12-12). Loaded by auth-card.tsx, after md.css; every rule starts with
+ * `.am.sa` so it wins over md.css's `.am .auth ...` sign-in skin whatever the load order. Sizes are rem, so they
+ * follow the app's root scale.
+ */
+.am.sa{
+  --sa-page:#E2E2E2;--sa-ink:#111111;--sa-muted:#A3A3A3;--sa-line:#ECECEC;--sa-accent:#EF7B4A;--sa-btn:#0A0A12;
+  --am-bg:var(--sa-page);--am-fg:var(--sa-ink);--am-border:var(--sa-line);--am-placeholder:#B4B4B4;--am-muted:#9C9C9C;
+  --am-btn:var(--sa-btn);--am-btn-hover:#24242C;--am-link:var(--sa-ink);--primary-text:var(--sa-accent);
+  background:var(--sa-page)
+}
+.am.sa .auth{min-height:100vh;display:grid;place-items:center;padding:2rem;background:var(--sa-page)}
+
+/* The white card: inset art panel on the left, content on the right */
+.am.sa .sa-card{width:min(72.5rem,100%);min-height:min(47rem,calc(100vh - 4rem));background:#FFFFFF;border-radius:1.125rem;
+  padding:.75rem;display:grid;grid-template-columns:46.5% 1fr;justify-items:stretch}
+
+.am.sa .sa-art{position:relative;overflow:hidden;border-radius:.875rem;display:flex;flex-direction:column;justify-content:space-between;
+  padding:1.75rem 2.25rem 2.5rem;color:var(--sa-ink);isolation:isolate;background:#EADFDB}
+.am.sa .sa-art::before{content:"";position:absolute;inset:-12%;z-index:-1;filter:blur(1.75rem);
+  background:
+    radial-gradient(38% 34% at 55% 84%,#EE7F4C 0%,rgba(238,127,76,.85) 40%,rgba(238,127,76,0) 100%),
+    radial-gradient(52% 46% at 50% 66%,rgba(240,148,95,.95) 0%,rgba(240,148,95,0) 100%),
+    radial-gradient(40% 34% at 48% 46%,rgba(236,170,140,.8) 0%,rgba(236,170,140,0) 100%),
+    radial-gradient(30% 34% at 10% 96%,rgba(239,168,124,.95) 0%,rgba(239,168,124,0) 100%),
+    radial-gradient(34% 46% at 94% 74%,rgba(245,219,184,1) 0%,rgba(245,219,184,0) 100%),
+    radial-gradient(50% 40% at 54% 30%,rgba(236,188,170,.95) 0%,rgba(236,188,170,0) 100%),
+    radial-gradient(40% 30% at 92% 10%,rgba(242,230,226,1) 0%,rgba(242,230,226,0) 100%),
+    linear-gradient(90deg,#E7DAD3 0%,#EBD6CC 50%,#F1DDD2 100%)}
+.am.sa .sa-brand{display:flex;align-items:center;gap:.5rem;font-weight:600;font-size:1.125rem;letter-spacing:-.01em}
+.am.sa .sa-mark{width:1.375rem;height:1.375rem;border-radius:.3125rem;background:var(--sa-ink);color:#FFFFFF;display:grid;
+  place-items:center;font-size:.75rem;font-weight:700}
+.am.sa .sa-pitch p{margin:0}
+.am.sa .sa-pitch p:first-child{font-size:.9375rem;line-height:1.375rem;color:#2E2622;margin-bottom:1rem}
+.am.sa .sa-head{font-size:2.375rem;line-height:2.875rem;font-weight:500;letter-spacing:-.025em;max-width:28rem;text-wrap:balance}
+
+/* Right side: the content column, centred both ways */
+.am.sa .sa-side{display:grid;place-items:center;padding:3rem 2rem}
+.am.sa .auth-card,.am.sa .auth-card.wide{width:min(22.75rem,100%);background:transparent;padding:0;border-radius:0}
+.am.sa .auth-card.wide{width:min(26rem,100%)}
+.am.sa .sa-star{display:block;width:2.25rem;height:2.25rem;margin:0 0 1.25rem -.125rem;fill:none;stroke:var(--sa-accent);
+  stroke-width:2.6;stroke-linecap:round}
+
+.am.sa .auth h1{font-size:2.3125rem;line-height:2.75rem;font-weight:600;letter-spacing:-.025em;color:var(--sa-ink);text-align:left;
+  white-space:normal;margin:0}
+.am.sa .auth .lead{font-size:.875rem;line-height:1.3125rem;color:var(--sa-muted);text-align:left;white-space:normal;
+  margin:.625rem 0 1.75rem;max-width:22.75rem}
+.am.sa .auth .auth-center h1,.am.sa .auth .auth-center .lead,.am.sa .auth-center{text-align:center}
+.am.sa .auth .auth-center .lead{margin-left:auto;margin-right:auto}
+
+/* Fields: hairline inputs, no leading icons (the reference has none) */
+.am.sa .auth .field{gap:.5rem;margin-bottom:1rem}
+.am.sa .auth .label{font-size:.875rem;line-height:1.0625rem;font-weight:500;color:var(--sa-ink)}
+.am.sa .auth .input{height:2.625rem;border:1px solid var(--sa-line);border-radius:.25rem;background:#FFFFFF;color:var(--sa-ink);
+  font-size:.875rem;padding:0 .875rem}
+.am.sa .auth .input::placeholder{color:var(--am-placeholder)}
+.am.sa .auth .input:focus{border-color:#CFCFCF;box-shadow:0 0 0 3px rgba(17,17,17,.06)}
+.am.sa .auth .input-wrap>svg{display:none}
+.am.sa .auth .input-wrap .input{padding-left:.875rem}
+.am.sa .auth .pw-wrap{position:relative}
+.am.sa .auth .pw-wrap .input{padding-right:2.5rem}
+.am.sa .auth .pw-wrap .suffix{position:absolute;right:.375rem;top:50%;transform:translateY(-50%);width:2rem;height:2rem;border:0;
+  background:transparent;color:#8E8E8E;display:grid;place-items:center;cursor:pointer;border-radius:.25rem}
+.am.sa .auth .pw-wrap .suffix svg{width:.9375rem;height:.9375rem}
+.am.sa .auth .label-row{display:flex;justify-content:space-between;align-items:center}
+.am.sa .auth .label-row a{font-size:.8125rem;line-height:1.0625rem;color:var(--am-muted);text-decoration:none}
+.am.sa .auth .label-row a:hover{color:var(--sa-ink)}
+
+/* 6-digit code: six hairline boxes across the column, like the inputs */
+.am.sa .auth .otp:not(.rc){gap:.5rem;justify-content:space-between}
+.am.sa .auth .otp:not(.rc) input{width:calc((100% - 2.5rem) / 6);height:3.25rem;border:1px solid var(--sa-line);font-size:1.25rem}
+.am.sa .auth .otp input:focus{border-color:#CFCFCF;box-shadow:0 0 0 3px rgba(17,17,17,.06)}
+.am.sa .auth .otp.invalid input{border-color:var(--am-err)}
+
+/* Main button: near-black with the soft shadow underneath */
+/* `:root` in front: the corners stay the reference's whatever shape the person picked in Settings (prefs.css) */
+:root .am.sa .auth .btn{border-radius:.375rem}
+:root .am.sa .auth .otp input{border-radius:.375rem}
+.am.sa .auth .btn{height:2.75rem;font-size:.875rem;font-weight:500}
+.am.sa .auth .btn.primary{background:var(--sa-btn);border-color:var(--sa-btn);color:#FFFFFF;
+  box-shadow:0 1.125rem 1.75rem -.375rem rgba(10,10,18,.38)}
+.am.sa .auth .btn.primary:hover{background:var(--am-btn-hover)}
+.am.sa .auth .btn.primary:disabled{opacity:1;background:#3A3A42;border-color:#3A3A42;box-shadow:0 1.125rem 1.75rem -.375rem rgba(10,10,18,.22)}
+.am.sa .auth form>.btn.block,.am.sa .auth form>button.btn.primary{margin-top:1.5rem}
+.am.sa .auth .btn:not(.primary):not(.round){border-color:var(--sa-line);background:#FFFFFF}
+
+/* "secured by" divider + three equal chips (the reference's social-button row) */
+.am.sa .sa-or{display:flex;align-items:center;justify-content:center;gap:.75rem;margin:2.5rem 0 1.375rem;font-size:.75rem;
+  line-height:1rem;color:var(--am-muted)}
+.am.sa .sa-or::before,.am.sa .sa-or::after{content:"";width:4.5rem;height:1px;background:#EBEBEB}
+.am.sa .sa-chips{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:1.375rem}
+.am.sa .sa-chips li{height:2rem;display:flex;align-items:center;justify-content:center;gap:.375rem;background:#FAFAFA;
+  border:1px solid #EFEFEF;border-radius:.1875rem;font-size:.75rem;font-weight:500;color:var(--sa-ink);white-space:nowrap}
+.am.sa .sa-chips li svg{width:.8125rem;height:.8125rem;flex:none;stroke-width:2.2}
+
+/* Footer line */
+.am.sa .auth-foot{margin:2.5rem 0 0;font-size:.75rem;line-height:1rem;color:var(--am-muted);text-align:center}
+.am.sa .auth-foot b{font-weight:400;color:var(--sa-accent)}
+.am.sa .auth-foot a,.am.sa .auth a.go-back{color:var(--sa-accent);text-decoration:none}
+.am.sa .auth-foot a:hover{text-decoration:underline}
+.am.sa .auth a:not(.btn){text-decoration-color:currentColor}
+.am.sa .auth .link-btn{color:var(--sa-accent);font-size:.8125rem}
+.am.sa .auth .help{font-size:.75rem;color:var(--am-muted)}
+
+/* Status screens: the icon in the asterisk's place */
+.am.sa .auth .auth-center .icon-badge{margin:0 auto 1.25rem}
+
+/* Narrow windows: no art panel, the card fills the screen */
+@media (max-width:900px){
+  .am.sa .auth{padding:0;place-items:stretch}
+  .am.sa .sa-card{width:100%;min-height:100vh;border-radius:0;padding:0;grid-template-columns:1fr}
+  .am.sa .sa-art{display:none}
+  .am.sa .sa-side{padding:2.5rem 1.25rem}
+}
+@media (max-width:420px){
+  .am.sa .auth h1{font-size:1.75rem;line-height:2.125rem}
+  .am.sa .sa-chips{gap:.5rem}
+}

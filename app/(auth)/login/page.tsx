@@ -1,6 +1,6 @@
 "use client"
 
-import { LoaderCircle, Mail } from "lucide-react"
+import { KeyRound, LoaderCircle, Lock, Mail, UserPlus } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
@@ -20,9 +20,10 @@ export default function LoginPage() {
   const [error, setError] = useState<ApiError | Error | null>(null)
   const [lockedFor, setLockedFor] = useState(0)
   const [lockEnds, setLockEnds] = useState<number | undefined>(undefined)
+  const [missing, setMissing] = useState<"email" | "password" | null>(null)
 
   useEffect(() => {
-    document.title = "Log in · MasterDB"
+    document.title = "Sign in · MasterDB"
     const next = new URLSearchParams(window.location.search).get("next")
     if (next) rememberReturn(next)
   }, [])
@@ -34,12 +35,26 @@ export default function LoginPage() {
     return () => clearInterval(t)
   }, [lockedFor])
 
-  async function submit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
+    // The button stays clickable while fields look empty: browser autofill fills them without onChange, so the
+    // values are read from the inputs here. Only a field that is really empty stops the sign-in.
+    const form = e.currentTarget
+    const field = (id: string) => form.elements.namedItem(id) as HTMLInputElement | null
+    const em = field("email")?.value ?? ""
+    const pw = field("password")?.value ?? ""
+    setEmail(em)
+    setPassword(pw)
+    const empty = !em.trim() ? "email" : !pw ? "password" : null
+    setMissing(empty)
+    if (empty) {
+      field(empty)?.focus()
+      return
+    }
     setBusy(true)
     setError(null)
     try {
-      const res = await api<LoginResponse>("/api/v1/auth/login", { body: { email, password } })
+      const res = await api<LoginResponse>("/api/v1/auth/login", { body: { email: em, password: pw } })
       router.push(res.state === "TWO_FACTOR_SETUP_REQUIRED" ? "/login/setup-2fa" : "/login/2fa")
     } catch (err) {
       setError(err as Error)
@@ -64,29 +79,37 @@ export default function LoginPage() {
     code === "ACCOUNT_LOCKED" ? lockEnds : undefined)
 
   return (
-    <AuthCard foot={<>Two-factor sign-in is required for every account.<br />Need access? Ask an Owner for an invite.</>}>
-      <h1>Welcome to MasterDB</h1>
-      <p className="lead">Log in with your Norden Capital account.</p>
+    <AuthCard foot={<>No account? <b>Ask an Owner for an invite.</b></>}>
+      <h1>Sign in</h1>
+      <p className="lead">Access your lists, contacts and validation anytime, with your Norden Capital account.</p>
       <form onSubmit={submit} noValidate>
         <div className="field">
-          <label className="label" htmlFor="email">Email</label>
+          <label className="label" htmlFor="email">Your email</label>
           <div className="input-wrap">
             <Mail />
             <input id="email" className="input" type="email" placeholder="name@nordencapital.ca" autoComplete="username"
-              value={email} onChange={(e) => setEmail(e.target.value)} required autoFocus />
+              value={email} onChange={(e) => { setEmail(e.target.value); setMissing(null) }} required autoFocus />
           </div>
+          {missing === "email" && <FieldError text="Enter your email" />}
         </div>
-        <div className="label-row" style={{ marginBottom: "-1.375rem", position: "relative", zIndex: 1 }}>
+        <div className="label-row" style={{ height: "1.0625rem", marginBottom: "-1.0625rem", position: "relative", zIndex: 1 }}>
           <span />
           <Link href="/forgot-password">Forgot password?</Link>
         </div>
-        <PasswordField id="password" label="Password" value={password} onChange={setPassword}
-          autoComplete="current-password" placeholder="Enter your password" />
+        <PasswordField id="password" label="Password" value={password} onChange={(v) => { setPassword(v); setMissing(null) }}
+          autoComplete="current-password" placeholder="••••••••••••" />
+        {missing === "password" && <div style={{ marginTop: "-0.625rem", marginBottom: "0.75rem" }}><FieldError text="Enter your password" /></div>}
         {code === "INVALID_CREDENTIALS" && <div style={{ marginTop: "-0.625rem", marginBottom: "0.75rem" }}><FieldError text="Email or password is incorrect" /></div>}
-        <button className="btn primary block" type="submit" disabled={busy || lockedFor > 0 || !email || !password}>
-          {busy ? <><LoaderCircle className="spin" />Logging in…</> : lockedFor > 0 ? <>Locked · <span className="num">{mmss}</span></> : "Log in"}
+        <button className="btn primary block" type="submit" disabled={busy || lockedFor > 0}>
+          {busy ? <><LoaderCircle className="spin" />Signing in…</> : lockedFor > 0 ? <>Locked · <span className="num">{mmss}</span></> : "Sign in"}
         </button>
       </form>
+      <div className="sa-or">secured by</div>
+      <ul className="sa-chips" aria-label="How sign-in is protected">
+        <li title="Every sign-in needs a code from your authenticator app"><KeyRound />Two-factor</li>
+        <li title="Connections and stored secrets are encrypted"><Lock />Encrypted</li>
+        <li title="Accounts are created by invitation only"><UserPlus />Invite only</li>
+      </ul>
     </AuthCard>
   )
 }

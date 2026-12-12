@@ -28,6 +28,8 @@ export default function TwoFactorSetupPage() {
   const [user, setUser] = useState<LoginResponse["user"]>(undefined)
   const [saved, setSaved] = useState(false)
   const [busy, setBusy] = useState(false)
+  // Set when "Confirm" is pressed with the code not complete yet (the button is never greyed out for that).
+  const [short, setShort] = useState(false)
   const [error, setError] = useState<ApiError | Error | null>(null)
   // Each call makes a new secret: ask once, even when React runs effects twice in development.
   const asked = useRef(false)
@@ -97,17 +99,18 @@ export default function TwoFactorSetupPage() {
             </div>
           )}
           <button className="btn primary block" style={{ marginTop: "1.5rem" }} disabled={!setup} onClick={() => setStep("confirm")}>
-            I&apos;ve scanned it
+            {setup ? <>I&apos;ve scanned it</> : <><LoaderCircle className="spin" />Preparing your code…</>}
           </button>
           <p className="help" style={{ marginTop: "0.875rem" }}>Two-factor is required for everyone. Google Authenticator, 1Password or Authy all work.</p>
         </div>
       )}
 
       {step === "confirm" && (
-        <form onSubmit={(e) => { e.preventDefault(); if (code.length === 6) confirm(code) }}>
+        <form onSubmit={(e) => { e.preventDefault(); setShort(code.length !== 6); if (code.length === 6) confirm(code); else document.querySelector<HTMLInputElement>(".otp input")?.focus() }}>
           <h1>Confirm with a code</h1>
           <p className="lead">Type the code your app shows now.</p>
-          <OtpInput value={code} onChange={setCode} onComplete={confirm} invalid={err === "INVALID_TWO_FACTOR_CODE"} disabled={busy} />
+          <OtpInput value={code} onChange={(v) => { setCode(v); setShort(false) }} onComplete={confirm} invalid={err === "INVALID_TWO_FACTOR_CODE"} disabled={busy} />
+          {short && <p className="err" style={{ justifyContent: "center", marginTop: "0.625rem" }} role="alert">Enter all 6 digits.</p>}
           {err === "INVALID_TWO_FACTOR_CODE" && (
             <p className="err" style={{ justifyContent: "center", marginTop: "0.625rem" }} role="alert">
               Wrong code. Check your phone&apos;s clock.
@@ -115,7 +118,7 @@ export default function TwoFactorSetupPage() {
           )}
           <div style={{ display: "flex", gap: "0.625rem", marginTop: "1.5rem" }}>
             <button type="button" className="btn" onClick={() => setStep("scan")}>Back</button>
-            <button className="btn primary" style={{ flex: 1 }} disabled={busy || code.length !== 6}>
+            <button className="btn primary" style={{ flex: 1 }} disabled={busy}>
               {busy ? <><LoaderCircle className="spin" />Checking…</> : "Confirm"}
             </button>
           </div>

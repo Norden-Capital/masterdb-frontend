@@ -1,5 +1,6 @@
 "use client"
 
+import { SideActions } from "@/components/md/side-actions"
 import { Pencil, Plus, Search, Tag as TagIcon, Trash2 } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useState } from "react"
@@ -32,12 +33,11 @@ const TAG_SORT: Record<string, (a: Tag, b: Tag) => number> = {
  * contact a filter shows) and on a contact's page.
  */
 export default function TagsPage() {
-  const { me, can } = useSession()
+  const { can } = useSession()
   const toast = useToast()
   const [editing, setEditing] = useState<Tag | "new" | null>(null)
   const [deleting, setDeleting] = useState<Tag | null>(null)
   const t = useLocalTable<Tag>({ load: loadTags, enabled: can("TAGS:VIEW"), match: matchTag, sorters: TAG_SORT })
-  const items = t.all
   useEffect(() => { document.title = "Tags · MasterDB" }, [])
 
   if (!can("TAGS:VIEW")) return <Forbidden module="Tags" />
@@ -56,19 +56,11 @@ export default function TagsPage() {
 
   return (
     <div className="page">
-      <div className="page-head">
-        <h1>{items ? `${count(items.length)} Tag${items.length === 1 ? "" : "s"}` : "Tags"}</h1>
-        {items && <span className="meta">in {me.workspace?.name ?? "this workspace"}</span>}
-        <div className="actions">
-          {can("TAGS:CREATE") && <button className="btn primary" onClick={() => setEditing("new")}><Plus />Add tag</button>}
-        </div>
-      </div>
-      <p className="muted" style={{ margin: "-0.375rem 0 1.125rem", maxWidth: "47.5rem" }}>
-        Labels this business puts on its contacts, to build segments from. Only the tags listed here can be used. Tag
-        contacts one by one on their page, or many at once from the Contacts page (tick rows, or tag everyone a filter shows).
-      </p>
+      <SideActions>
+        {can("TAGS:CREATE") && <button className="btn primary" onClick={() => setEditing("new")}><Plus />Add tag</button>}
+      </SideActions>
 
-      <DataTable table={t} label="Tags" columns={columns} rowKey={(g) => g.publicId}
+      <DataTable count={["tag", "tags"]} table={t} label="Tags" columns={columns} rowKey={(g) => g.publicId}
         search={{ placeholder: "Search tags", label: "Search tags" }}
         errorTitle="Couldn't load the tags"
         empty={(d) => {

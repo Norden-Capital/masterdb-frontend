@@ -1,5 +1,6 @@
 "use client"
 
+import { SideActions } from "@/components/md/side-actions"
 import { Globe, Plus, RefreshCw, Search, Trash2 } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useMemo, useState } from "react"
@@ -14,7 +15,6 @@ import { useTableQuery } from "@/components/md/use-table-query"
 import { api, ApiError, describe } from "@/lib/api"
 import { expiryInfo } from "@/lib/dns"
 import { when } from "@/lib/format"
-import { count } from "@/lib/table"
 import { type NamecheapAccountItem, type WithAccount } from "@/lib/namecheap"
 import type { DomainItem as BaseDomainItem } from "@/lib/types"
 import { Banner } from "@/components/md/ui"
@@ -122,13 +122,9 @@ export default function DomainListPage() {
   const f = t.filters
   return (
     <div className="page">
-      <div className="page-head">
-        <h1>{t.data ? `${count(t.data.totalItems)} Domain${t.data.totalItems === 1 ? "" : "s"}` : "Domains"}</h1>
-        {t.data && <span className="meta">{t.filtered ? "matching" : "in MasterDB"}</span>}
-        <div className="actions">
-          {can("DNS:CREATE") && <button className="btn primary" onClick={() => setAdding(true)}><Plus />Add domain</button>}
-        </div>
-      </div>
+      <SideActions>
+        {can("DNS:CREATE") && <button className="btn primary" onClick={() => setAdding(true)}><Plus />Add domain</button>}
+      </SideActions>
       {refused.length > 0 && (
         <Banner tone="red" title={`${refused.length} domain${refused.length === 1 ? " was" : "s were"} not deleted: a server uses ${refused.length === 1 ? "it" : "them"}`}
           style={{ marginBottom: "0.75rem" }}>
@@ -138,7 +134,7 @@ export default function DomainListPage() {
           <button className="btn" style={{ marginTop: "0.375rem" }} onClick={() => setRefused([])}>Dismiss</button>
         </Banner>
       )}
-      <DataTable
+      <DataTable count={["domain", "domains"]}
         filters={<>
         <SelectField className={`filter ${f.source ? "on" : ""}`} aria-label="Source" value={f.source ?? ""}
           onChange={(e) => t.setFilter("source", e.target.value)}>

@@ -10,12 +10,14 @@ import {
   ValidationIcon,
 } from "@/components/md/rail-icons"
 import { CrumbProvider, usePageCrumbs } from "@/components/md/crumbs"
+import { PhoneActionsSlot, SideActionsProvider, SideActionsSlot } from "@/components/md/side-actions"
+import { StorageLine } from "@/components/md/storage-line"
 import { useSession } from "@/components/md/session"
 import { LogoutDialog, LogoutIcon } from "@/components/md/logout"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { initials } from "@/lib/format"
 import {
-  activeTab, crumbs, moduleFor, moduleHref, type NavModule, type NavPage, visibleExtra, visibleModules, visibleTabs,
+  activeTab, crumbs, moduleFor, moduleHref, type NavModule, type NavPage, visibleModules, visibleTabs,
 } from "@/lib/nav"
 import { CHOOSE_PATH, isWorkspacePage } from "@/lib/workspaces"
 import { WorkspaceSwitcher } from "@/components/md/workspace-switcher"
@@ -27,9 +29,12 @@ type Module = NavModule & { icon: Icon; tabs: Page[]; extra?: Page[] }
 
 /**
  * The menu (design/dual-sidebar, variant A): sections in the icon rail; the
- * section's pages in the second sidebar next to it, "Add …" pages under a
- * divider at its bottom. Pages the user may not open are hidden (the API
- * checks again); a section with fewer than two pages has no second sidebar.
+ * second sidebar next to it holds the section's name, the open page's actions
+ * (`<SideActions>`: Add contact, Import, Add brand…), the section's pages and,
+ * at the bottom, the storage line. Pages have no header of their own (owner,
+ * 2026-12-12). Pages the user may not open are hidden (the API checks again).
+ * "Add …" pages (`extra`) belong to the section but are reached from their
+ * page's action button, not listed.
  */
 const MODULES: Module[] = [
   { key: "dashboard", label: "Dashboard", icon: DashboardIcon, tabs: [{ label: "Dashboard", href: "/", icon: DashboardIcon }] },
@@ -133,7 +138,7 @@ function saveFold(v: Fold) {
 }
 
 export function AppFrame({ children }: { children: React.ReactNode }) {
-  return <CrumbProvider><Frame>{children}</Frame></CrumbProvider>
+  return <CrumbProvider><SideActionsProvider><Frame>{children}</Frame></SideActionsProvider></CrumbProvider>
 }
 
 function Frame({ children }: { children: React.ReactNode }) {
@@ -176,20 +181,18 @@ function Frame({ children }: { children: React.ReactNode }) {
   const modules = visibleModules(MODULES, can)
   const current = moduleFor(MODULES, pathname)
   const tabs = (current ? visibleTabs(current, can) : []) as Page[]
-  const extra = (current ? visibleExtra(current, can) : []) as Page[]
   const tab = current ? activeTab(current, pathname) : undefined
-  const onExtra = extra.find((p) => pathname === p.href || pathname.startsWith(`${p.href}/`))
   // Hidden sections (Settings) are not in the rail list but still show their pages.
-  const showSubnav = !!current && tabs.length > 1
+  // Every section has it now (its page actions and the storage line live there), Settings too.
+  const showSubnav = !!current && (!current.hidden || tabs.length > 1)
   const trail = crumbs(current, pathname, can, pageCrumbs)
   const bottom = BOTTOM.map((k) => modules.find((m) => m.key === k)).filter((m): m is Module => !!m)
   const rest = modules.filter((m) => !BOTTOM.includes(m.key))
-  const ctas = tabs.filter((t) => t.cta)
   const pages = tabs.filter((t) => !t.cta)
 
-  const item = (p: Page, kind: "page" | "cta" | "add") => {
+  const item = (p: Page, kind: "page") => {
     const Icon = p.icon
-    const active = kind === "add" ? onExtra?.href === p.href : tab?.href === p.href
+    const active = tab?.href === p.href
     const link = (
       <Link key={p.href} href={p.href} className={`sub-item ${kind} ${active ? "active" : ""}`}
         aria-current={active ? "page" : undefined} aria-label={folded ? p.label : undefined}>
@@ -268,19 +271,17 @@ function Frame({ children }: { children: React.ReactNode }) {
               </button>
             </RailTip>
           </div>
-          {ctas.map((p) => item(p, "cta"))}
-          {ctas.length > 0 && <hr className="sub-sep" />}
+          <SideActionsSlot />
           {pages.map((p) => item(p, "page"))}
-          {extra.length > 0 && <hr className="sub-sep" />}
-          {extra.map((p) => item(p, "add"))}
+          <StorageLine />
         </nav>
       )}
       </TooltipProvider>
 
       <main className="main">
-        {showSubnav && (
+        {showSubnav && pages.length > 1 && (
           <nav className="subnav-chips" aria-label={`${current?.label} pages`}>
-            {tabs.map((p) => {
+            {pages.map((p) => {
               const Icon = p.icon
               const on = tab?.href === p.href
               return (
@@ -291,6 +292,7 @@ function Frame({ children }: { children: React.ReactNode }) {
             })}
           </nav>
         )}
+        <PhoneActionsSlot />
         {/* A new workspace remounts the page, so every list and number is fetched again for it. */}
         <Fragment key={me.workspace?.publicId ?? "none"}>
           {!me.workspace && isWorkspacePage(pathname) ? <NoWorkspace hasAny={me.workspaces.length > 0} /> : children}

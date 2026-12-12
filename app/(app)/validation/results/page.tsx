@@ -1,5 +1,6 @@
 "use client"
 
+import { SideActions } from "@/components/md/side-actions"
 import { ListChecks, Play, SearchX, Trash2 } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useState } from "react"
@@ -68,12 +69,9 @@ export default function ValidationResultsPage() {
 
   return (
     <div className="page">
-      <div className="page-head">
-        <h1>{t.data ? `${count(t.data.totalItems)} validation job${t.data.totalItems === 1 ? "" : "s"}` : "Results"}</h1>
-        <div className="actions">
-          {can("VALIDATION:RUN") && <Link className="btn primary" href="/validation/bulk"><Play />New bulk validation</Link>}
-        </div>
-      </div>
+      <SideActions>
+        {can("VALIDATION:RUN") && <Link className="btn primary" href="/validation/bulk"><Play />New bulk validation</Link>}
+      </SideActions>
       {skipped.length > 0 && (
         <Banner tone="amber" title={`${count(skipped.length)} job${skipped.length === 1 ? " was" : "s were"} not deleted`} style={{ marginBottom: "1rem" }}>
           <ul style={{ margin: 0, paddingLeft: "1.125rem" }}>
@@ -82,7 +80,7 @@ export default function ValidationResultsPage() {
           <button className="link-btn small" onClick={() => setSkipped([])}>Hide</button>
         </Banner>
       )}
-      <DataTable
+      <DataTable count={["validation job", "validation jobs"]}
         search={{ placeholder: "Search by job, list or id", label: "Search jobs" }}
         selectable={can("VALIDATION:DELETE") ? () => true : undefined}
         rowLabel={(j) => j.name}

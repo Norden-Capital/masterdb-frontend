@@ -123,16 +123,9 @@ function BulkValidation() {
 
   return (
     <div className="page">
-      <div className="page-head">
-        <h1>Bulk validation</h1>
-        {servers && ready.length === 0 && (
-          <PageWarning title="No server can validate yet">
+      <PageWarning title="No server can validate yet">
           <p>A server needs to be connected over SSH and linked to a domain. {can("SERVERS:VIEW") && <Link href="/servers/list">Open the server list</Link>}</p>
           </PageWarning>
-        )}
-        <span className="meta">Runs in the background: you can close the page.</span>
-        <div className="actions"><Link className="btn" href="/validation/results">Results</Link></div>
-      </div>
 
       {serversError ? <ErrorState title="Couldn't load the servers" error={serversError} onRetry={loadServers} /> : null}
       {!servers && !serversError && <LoadingState />}

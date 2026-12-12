@@ -1,5 +1,6 @@
 "use client"
 
+import { SideActions } from "@/components/md/side-actions"
 import { Filter, Plus, Search } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -30,12 +31,11 @@ const SEGMENT_SORT: Record<string, (a: SegmentSummary, b: SegmentSummary) => num
  * Editing a filter saves a new version; old versions stay readable.
  */
 export default function SegmentsPage() {
-  const { me, can } = useSession()
+  const { can } = useSession()
   const toast = useToast()
   const router = useRouter()
   const [adding, setAdding] = useState(false)
   const t = useLocalTable<SegmentSummary>({ load: loadSegments, enabled: can("SEGMENTS:VIEW"), match: matchSegment, sorters: SEGMENT_SORT })
-  const items = t.all
   useEffect(() => { document.title = "Segments · MasterDB" }, [])
 
   if (!can("SEGMENTS:VIEW")) return <Forbidden module="Segments" />
@@ -50,19 +50,11 @@ export default function SegmentsPage() {
 
   return (
     <div className="page">
-      <div className="page-head">
-        <h1>{items ? `${count(items.length)} Segment${items.length === 1 ? "" : "s"}` : "Segments"}</h1>
-        {items && <span className="meta">in {me.workspace?.name ?? "this workspace"}</span>}
-        <div className="actions">
-          {can("SEGMENTS:CREATE") && <button className="btn primary" onClick={() => setAdding(true)}><Plus />Add segment</button>}
-        </div>
-      </div>
-      <p className="muted" style={{ margin: "-0.375rem 0 1.125rem", maxWidth: "47.5rem" }}>
-        Saved filters on this business&apos;s contacts. The Audience Builder combines them for a brand and applies the Sending
-        Rules, which no segment can override. Every change to a filter is a new version; exports remember the version used.
-      </p>
+      <SideActions>
+        {can("SEGMENTS:CREATE") && <button className="btn primary" onClick={() => setAdding(true)}><Plus />Add segment</button>}
+      </SideActions>
 
-      <DataTable table={t} label="Segments" columns={columns} rowKey={(g) => g.publicId}
+      <DataTable count={["segment", "segments"]} table={t} label="Segments" columns={columns} rowKey={(g) => g.publicId}
         search={{ placeholder: "Search segments", label: "Search segments" }}
         errorTitle="Couldn't load the segments"
         empty={(d) => {

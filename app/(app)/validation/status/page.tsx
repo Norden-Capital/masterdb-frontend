@@ -49,14 +49,8 @@ export default function ListStatusPage() {
 
   return (
     <div className="page">
-      <div className="page-head">
-        <h1>List status</h1>
-        <span className="meta">{summary
-          ? `${count(summary.addresses)} addresses from ${count(summary.jobs)} job${summary.jobs === 1 ? "" : "s"}, each by its latest result`
-          : "Each address by its latest result"}</span>
-      </div>
       {error ? <ErrorState title="Couldn't load the totals" error={error} onRetry={load} /> : null}
-      <DataTable
+      <DataTable count={["address", "addresses"]}
         table={t}
         label="Addresses by latest result"
         filters={

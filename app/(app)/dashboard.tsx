@@ -1,5 +1,6 @@
 "use client"
 
+import { SideActions } from "@/components/md/side-actions"
 import {
   Activity, Ban, Building2, ChevronRight, FileUp, HeartPulse, LineChart as LineChartIcon, RefreshCw,
   ScrollText, ShieldCheck, Signature, Target, Users,
@@ -52,15 +53,13 @@ export function Dashboard() {
   const recount = () => { force.current = true; p.refresh() }
   const o = p.data?.overview ?? null
   const head = (
-    <div className="page-head">
-      <h1>Dashboard</h1>
-      {o && <span className="meta">{o.workspaceName}</span>}
-      <span className="meta"><LiveStatus status={p.status} updatedAt={p.updatedAt} failures={p.failures} /></span>
-      <div className="actions">
-        {o && <span className="muted small" title={when(o.computedAt)}>Counted {relative(o.computedAt)}</span>}
-        <button className="btn icon-only" onClick={recount} title="Count again" aria-label="Count again"><RefreshCw /></button>
+    <SideActions>
+      <button className="btn" onClick={recount}><RefreshCw />Count again</button>
+      <div className="side-note">
+        {o && <span title={when(o.computedAt)}>Counted {relative(o.computedAt)} · </span>}
+        <LiveStatus status={p.status} updatedAt={p.updatedAt} failures={p.failures} />
       </div>
-    </div>
+    </SideActions>
   )
   if (p.error && !p.data) return <>{head}<ErrorState title="Couldn't load the numbers" error={p.error} onRetry={p.refresh} /></>
   if (!p.data) return <>{head}<div className="card"><LoadingState label="Loading dashboard numbers" /></div></>

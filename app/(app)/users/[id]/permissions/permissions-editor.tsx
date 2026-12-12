@@ -1,5 +1,7 @@
 "use client"
 
+import { useCrumbs } from "@/components/md/crumbs"
+import { SideActions } from "@/components/md/side-actions"
 import { ArrowLeft, CircleDot, Copy, Crown, TriangleAlert } from "lucide-react"
 import Link from "next/link"
 import { useParams, useRouter } from "next/navigation"
@@ -32,6 +34,7 @@ export function PermissionsEditor() {
   const [others, setOthers] = useState<UserItem[] | null>(null)
   const [copyQ, setCopyQ] = useState("")
   const copyRef = useRef<HTMLDivElement>(null)
+  useCrumbs([detail?.user.fullName, "Permissions"])
 
   useEffect(() => {
     api<Catalogue>("/api/v1/permissions/catalogue").then(setCatalogue, setError)
@@ -116,15 +119,11 @@ export function PermissionsEditor() {
         {error ? <Banner tone="red" title="Couldn't load the permissions">{describe(error)}</Banner> : null}
         {u && catalogue && (
           <>
-            <div className="page-head">
-              <Link className="back-icon" href={`/users/${id}`} onClick={back} aria-label={`Back to ${u.fullName}`} title={`Back to ${u.fullName}`}>
-                <span className="round"><ArrowLeft /></span>
-              </Link>
-              <h1>Permissions · {u.fullName}</h1>
-              {!u.isOwner && <span className="meta">{value.size} of {total} permissions</span>}
-              {!u.isOwner && !self && (
-                <div className="actions">
-                  <SelectField className="input" style={{ width: "13.75rem", height: "2.5rem" }} aria-label="Apply a shortcut" value=""
+            {!u.isOwner && (
+              <SideActions>
+                <div className="side-note">{value.size} of {total} permissions</div>
+                {!self && <>
+              <SelectField className="input" style={{ width: "100%", height: "2.25rem" }} aria-label="Apply a shortcut" value=""
                     onChange={(e) => {
                       const t = catalogue.templates.find((x) => x.key === e.target.value)
                       if (e.target.value === "NONE") setValue(new Set())
@@ -135,9 +134,9 @@ export function PermissionsEditor() {
                     <option value="NONE">No access</option>
                   </SelectField>
                   <div ref={copyRef} style={{ position: "relative" }}>
-                    <button className="btn" onClick={() => setCopyOpen(!copyOpen)} aria-haspopup="menu"><Copy />Copy from user</button>
+                    <button className="btn" style={{ width: "100%", justifyContent: "flex-start" }} onClick={() => setCopyOpen(!copyOpen)} aria-haspopup="menu"><Copy />Copy from user</button>
                     {copyOpen && (
-                      <div className="menu" style={{ position: "absolute", right: 0, top: "2.875rem", width: "16.25rem", zIndex: 20 }}>
+                      <div className="menu" style={{ position: "absolute", left: 0, top: "2.5rem", width: "16.25rem", zIndex: 20 }}>
                         <div className="head"><input className="input" style={{ height: "2.25rem" }} placeholder="Search users" value={copyQ}
                           onChange={(e) => setCopyQ(e.target.value)} autoFocus /></div>
                         {others === null && <p className="muted small" style={{ padding: "0.625rem" }}>Loading…</p>}
@@ -151,9 +150,9 @@ export function PermissionsEditor() {
                       </div>
                     )}
                   </div>
-                </div>
-              )}
-            </div>
+                </>}
+              </SideActions>
+            )}
             {saveError ? <Banner tone="red" title="Couldn't save permissions">Nothing was changed. Your edits are still here. {describe(saveError)}</Banner> : null}
             {u.isOwner ? (
               <>

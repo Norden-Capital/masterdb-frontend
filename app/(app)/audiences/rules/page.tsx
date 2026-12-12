@@ -23,7 +23,7 @@ type Target = { brandId?: string; title: string; base: Rules }
  * SENDING_RULES:EDIT (the Owner grants it); the Audience Builder always applies them.
  */
 export default function SendingRulesPage() {
-  const { me, can } = useSession()
+  const { can } = useSession()
   const toast = useToast()
   const [data, setData] = useState<RulesOverview | null>(null)
   const [error, setError] = useState<unknown>(null)
@@ -40,14 +40,6 @@ export default function SendingRulesPage() {
 
   return (
     <div className="page">
-      <div className="page-head">
-        <h1>Sending rules</h1>
-        <span className="meta">{me.workspace?.name ?? "this workspace"}</span>
-      </div>
-      <p className="muted" style={{ margin: "-0.375rem 0 1.125rem", maxWidth: "47.5rem" }}>
-        Who may be in an exported audience. The Audience Builder applies these rules every time; nobody can skip them from
-        there. Each change is saved as a new version, so you can see what applied when.
-      </p>
       {error ? <ErrorState title="Couldn't load the rules" error={error} onRetry={load} /> : null}
       {!data && !error && <LoadingState />}
       {data && (

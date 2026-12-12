@@ -1,5 +1,7 @@
 "use client"
 
+import { useCrumbs } from "@/components/md/crumbs"
+import { SideActions } from "@/components/md/side-actions"
 import { ArrowLeft, Download, FileSpreadsheet, Play, RotateCcw, SearchX, Square, Trash2 } from "lucide-react"
 import Link from "next/link"
 import { useParams, useRouter } from "next/navigation"
@@ -50,6 +52,7 @@ export function JobView() {
     if (checked !== undefined) reloadEmails()
   }, [checked, reloadEmails])
   useEffect(() => { document.title = `${job?.name ?? "Validation job"} · MasterDB` }, [job?.name])
+  useCrumbs([job?.name])
 
   if (!can("VALIDATION:VIEW")) return <Forbidden module="Validation" />
   if (!job) {
@@ -95,20 +98,17 @@ export function JobView() {
     <div className="page">
       <Link href="/validation/results" className="small muted" style={{ display: "inline-flex", gap: "0.375rem", alignItems: "center", marginBottom: "0.75rem" }}>
         <ArrowLeft size={14} />Results</Link>
-      <div className="page-head">
-        <h1 style={{ wordBreak: "break-word" }}>{job.name}</h1>
-        <span className={`pill ${status.tone}`}>{status.label}</span>
-        <div className="actions">
-          {can("VALIDATION:RUN") && job.status === "RUNNING" && <button className="btn" disabled={busy} onClick={() => setConfirm("stop")}><Square />Stop</button>}
+      <SideActions>
+        <div className="side-note"><span className={`pill ${status.tone}`}>{status.label}</span></div>
+        {can("VALIDATION:RUN") && job.status === "RUNNING" && <button className="btn" disabled={busy} onClick={() => setConfirm("stop")}><Square />Stop</button>}
           {can("VALIDATION:RUN") && job.status === "STOPPED" && job.pending > 0 &&
             <button className="btn primary" disabled={busy} onClick={() => act("resume", "Job resumed")}><Play />Resume</button>}
           {can("VALIDATION:RUN") && !running && job.unknown > 0 &&
             <button className="btn" disabled={busy} onClick={() => setConfirm("retry")}><RotateCcw />Retry unknown ({count(job.unknown)})</button>}
           {can("VALIDATION:DELETE") && !running &&
-            <button className="btn text-danger" disabled={busy} onClick={() => setConfirm("delete")} aria-label="Delete job"><Trash2 /></button>}
-        </div>
-      </div>
-      <p className="small muted" style={{ marginTop: "-0.875rem", marginBottom: "1.125rem" }}>
+            <button className="btn text-danger" disabled={busy} onClick={() => setConfirm("delete")} aria-label="Delete job"><Trash2 />Delete</button>}
+      </SideActions>
+      <p className="small muted" style={{ marginTop: 0, marginBottom: "1.125rem" }}>
         Started {when(job.startedAt)}{job.startedBy ? ` by ${job.startedBy}` : ""}
         {job.finishedAt ? ` · finished ${when(job.finishedAt)}` : ""}
         {job.retries > 0 ? ` · unknown retried ${job.retries}×` : ""}
@@ -186,7 +186,7 @@ export function JobView() {
         )}
       </div>
 
-      <DataTable
+      <DataTable count={["address", "addresses"]}
         filters={<>
         <SelectField className={`filter ${category ? "on" : ""}`} aria-label="Result" value={category}
           onChange={(e) => emails.setFilter("category", e.target.value)}>

@@ -1,5 +1,6 @@
 "use client"
 
+import { SideActions } from "@/components/md/side-actions"
 import {
   ArchiveRestore, CalendarClock, CircleCheck, CloudUpload, DatabaseBackup, Ellipsis, FlaskConical, LoaderCircle, Pause,
   Play, Search, Settings2, Trash2, TriangleAlert,
@@ -74,21 +75,17 @@ export default function BackupsPage() {
 
   return (
     <div className="page">
-      <div className="page-head">
-        <h1>Backups</h1>
-        <span className="meta">Copies of the whole MasterDB database, made on the server.</span>
-        {s && (
-          <div className="actions">
-            <button className="btn icon-only" title="Schedule and retention" aria-label="Schedule and retention" onClick={() => setEditing(true)}><Settings2 /></button>
-            {s.paused
-              ? <button className="btn" onClick={() => act("/api/v1/backups/resume", "Backups resume on schedule").catch((e) => toast(describe(e), "bad"))}><Play />Resume</button>
-              : <button className="btn" onClick={() => act("/api/v1/backups/pause", "Scheduled backups paused").catch((e) => toast(describe(e), "bad"))}><Pause />Pause</button>}
-            <button className="btn primary" disabled={running} onClick={() => act("/api/v1/backups/run", "Backup started").catch((e) => toast(describe(e), "bad"))}>
-              {running ? <LoaderCircle className="spin" /> : <DatabaseBackup />}Back up now
-            </button>
-          </div>
-        )}
-      </div>
+      {s && (
+        <SideActions>
+          <button className="btn primary" disabled={running} onClick={() => act("/api/v1/backups/run", "Backup started").catch((e) => toast(describe(e), "bad"))}>
+            {running ? <LoaderCircle className="spin" /> : <DatabaseBackup />}Back up now
+          </button>
+          {s.paused
+            ? <button className="btn" onClick={() => act("/api/v1/backups/resume", "Backups resume on schedule").catch((e) => toast(describe(e), "bad"))}><Play />Resume</button>
+            : <button className="btn" onClick={() => act("/api/v1/backups/pause", "Scheduled backups paused").catch((e) => toast(describe(e), "bad"))}><Pause />Pause</button>}
+          <button className="btn" onClick={() => setEditing(true)}><Settings2 />Schedule and retention</button>
+        </SideActions>
+      )}
 
       {notBuilt ? (
         <div className="card"><EmptyState icon={<DatabaseBackup />} title="Backups aren't connected yet"
@@ -132,7 +129,7 @@ export default function BackupsPage() {
           <div className="split-2-3 backup-split">
             <div className="card">
               <div className="card-head"><h2>Backup files</h2><span className="count">{view.items.length}</span></div>
-              <DataTable table={files} label="Backup files" rowKey={(b) => String(b.id)} errorTitle="Couldn't load the backups"
+              <DataTable count={["backup", "backups"]} table={files} label="Backup files" rowKey={(b) => String(b.id)} errorTitle="Couldn't load the backups"
                 filters={<SelectField className={`filter ${files.filters.ok ? "on" : ""}`} aria-label="Status" value={files.filters.ok ?? ""} onChange={(e) => files.setFilter("ok", e.target.value)}>
                   <option value="">Status: All</option>
                   <option value="ok">Status: OK</option>

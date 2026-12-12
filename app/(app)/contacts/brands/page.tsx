@@ -1,5 +1,6 @@
 "use client"
 
+import { SideActions } from "@/components/md/side-actions"
 import { Archive, ArchiveRestore, Pencil, Plus, Search, Tags } from "lucide-react"
 import { useCallback, useEffect, useState } from "react"
 
@@ -33,14 +34,13 @@ const BRAND_SORT: Record<string, (a: Brand, b: Brand) => number> = {
  * contacts and lists keep the link. Needs BRANDS:VIEW; the API checks again.
  */
 export default function BrandsPage() {
-  const { me, can } = useSession()
+  const { can } = useSession()
   const toast = useToast()
   const [archived, setArchived] = useState(false)
   const [editing, setEditing] = useState<Brand | "new" | null>(null)
   const [archiving, setArchiving] = useState<Brand | null>(null)
   const load = useCallback(() => api<Brand[]>(`${PATH}?archived=${archived}`), [archived])
   const t = useLocalTable<Brand>({ load, enabled: can("BRANDS:VIEW"), match: matchBrand, sorters: BRAND_SORT })
-  const items = t.all
 
   useEffect(() => { document.title = "Brands · MasterDB" }, [])
 
@@ -73,22 +73,13 @@ export default function BrandsPage() {
     </span> },
   ]
 
-  const active = items?.filter((b) => !b.archived).length ?? 0
   return (
     <div className="page">
-      <div className="page-head">
-        <h1>{items ? `${count(items.length)} Brand${items.length === 1 ? "" : "s"}` : "Brands"}</h1>
-        {items && <span className="meta">{count(active)} active in {me.workspace?.name ?? "this workspace"}</span>}
-        <div className="actions">
-          {can("BRANDS:CREATE") && <button className="btn primary" onClick={() => setEditing("new")}><Plus />Add brand</button>}
-        </div>
-      </div>
-      <p className="muted" style={{ margin: "-0.375rem 0 1.125rem", maxWidth: "45rem" }}>
-        The brands of this business. A list added with a brand links its contacts to it, and each brand remembers where it
-        first got a contact. A domain can be used by one brand only, across every business.
-      </p>
+      <SideActions>
+        {can("BRANDS:CREATE") && <button className="btn primary" onClick={() => setEditing("new")}><Plus />Add brand</button>}
+      </SideActions>
 
-      <DataTable table={t} label="Brands" columns={columns} rowKey={(b) => b.publicId}
+      <DataTable count={["brand", "brands"]} table={t} label="Brands" columns={columns} rowKey={(b) => b.publicId}
         rowClassName={(b) => (b.archived ? "muted" : undefined)}
         search={{ placeholder: "Search by name or domain", label: "Search brands" }}
         filters={<SelectField className={`filter ${archived ? "on" : ""}`} aria-label="Show" value={archived ? "all" : ""}

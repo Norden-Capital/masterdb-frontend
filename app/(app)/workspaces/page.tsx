@@ -1,5 +1,6 @@
 "use client"
 
+import { SideActions } from "@/components/md/side-actions"
 import { Building2, Pencil, Plus, Search, Trash2 } from "lucide-react"
 import { useEffect, useState } from "react"
 
@@ -38,7 +39,6 @@ export default function WorkspacesPage() {
   const [editing, setEditing] = useState<WorkspaceView | "new" | null>(null)
   const [removing, setRemoving] = useState<WorkspaceView | null>(null)
   const t = useLocalTable<WorkspaceView>({ load: loadWorkspaces, enabled: can("OWNER"), match: matchWorkspace, sorters: WS_SORT })
-  const items = t.all
 
   useEffect(() => { document.title = "Workspaces · MasterDB" }, [])
 
@@ -66,19 +66,11 @@ export default function WorkspacesPage() {
   ]
   return (
     <div className="page">
-      <div className="page-head">
-        <h1>{items ? `${count(items.length)} Workspace${items.length === 1 ? "" : "s"}` : "Workspaces"}</h1>
-        {items && <span className="meta">one per business</span>}
-        <div className="actions">
-          <button className="btn primary" onClick={() => setEditing("new")}><Plus />Add workspace</button>
-        </div>
-      </div>
-      <p className="muted" style={{ margin: "-0.375rem 0 1.125rem", maxWidth: "45rem" }}>
-        One workspace per business. Brands, lists and validation are kept apart per workspace; the contact record,
-        servers, DNS and users are shared (each business sees only the contacts linked to its brands). You see every workspace; choose which ones each Admin can use on their user page.
-      </p>
+      <SideActions>
+        <button className="btn primary" onClick={() => setEditing("new")}><Plus />Add workspace</button>
+      </SideActions>
 
-      <DataTable table={t} label="Workspaces" columns={columns} rowKey={(w) => w.publicId}
+      <DataTable count={["workspace", "workspaces"]} table={t} label="Workspaces" columns={columns} rowKey={(w) => w.publicId}
         search={{ placeholder: "Search workspaces", label: "Search workspaces" }}
         errorTitle="Couldn't load the workspaces"
         empty={(d) => {

@@ -2,6 +2,7 @@
 
 import { Check } from "lucide-react"
 
+import { SideActions } from "@/components/md/side-actions"
 import { STEPS } from "@/lib/imports"
 
 /** Files chosen on the upload page, handed to the import's page (same tab) so the upload can start there. */
@@ -23,13 +24,8 @@ export function ImportSteps({ step, done }: { step: number; done?: boolean }) {
   )
 }
 
-/** The page's title row: "Import contacts" and a short line next to it. */
-export function ImportHead({ meta, actions }: { meta?: React.ReactNode; actions?: React.ReactNode }) {
-  return (
-    <div className="page-head">
-      <h1>Import contacts</h1>
-      {meta && <span className="meta">{meta}</span>}
-      {actions && <div className="actions">{actions}</div>}
-    </div>
-  )
+/** What the import page adds next to its steps: the file's name (and brand) in the second sidebar. No title row. */
+export function ImportHead({ meta }: { meta?: React.ReactNode }) {
+  if (!meta) return null
+  return <SideActions><div className="side-note">{meta}</div></SideActions>
 }

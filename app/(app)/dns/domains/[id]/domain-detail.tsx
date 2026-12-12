@@ -1,5 +1,7 @@
 "use client"
 
+import { useCrumbs } from "@/components/md/crumbs"
+import { SideActions } from "@/components/md/side-actions"
 import { ArrowLeft, Trash2 } from "lucide-react"
 import Link from "next/link"
 import { useParams, useRouter } from "next/navigation"
@@ -42,6 +44,7 @@ export function DomainDetailView() {
     if (can("DNS:VIEW")) load()
   }, [can, load])
   useEffect(() => { if (domain) document.title = `${domain.name} · MasterDB` }, [domain])
+  useCrumbs([domain?.name])
 
   if (!can("DNS:VIEW")) return <Forbidden module="DNS management" />
   if (error) return <div className="page"><ErrorState title="Couldn't load this domain" error={error} onRetry={load} /></div>
@@ -60,14 +63,10 @@ export function DomainDetailView() {
       <Link href="/dns/domains" className="muted small" style={{ display: "inline-flex", gap: "0.375rem", marginBottom: "0.5rem" }}>
         <ArrowLeft size={14} />Domain list
       </Link>
-      <div className="page-head">
-        <h1 className="mono">{domain.name}</h1>
-        <span className={`pill ${nc ? "blue" : "grey"}`}>{nc ? "Namecheap" : "Manual"}</span>
-        <HealthPill status={domain.healthStatus} />
-        <div className="actions">
-          {can("DNS:DELETE") && <button className="btn text-danger" onClick={() => setRemoving(true)}><Trash2 />Delete</button>}
-        </div>
-      </div>
+      <SideActions>
+        <div className="side-note"><span className={`pill ${nc ? "blue" : "grey"}`}>{nc ? "Namecheap" : "Manual"}</span> <HealthPill status={domain.healthStatus} /></div>
+        {can("DNS:DELETE") && <button className="btn text-danger" onClick={() => setRemoving(true)}><Trash2 />Delete</button>}
+      </SideActions>
       <div className="card">
         <div className="card-head"><h2>Domain</h2></div>
         <div className="card-pad">

@@ -1,5 +1,6 @@
 "use client"
 
+import { SideActions } from "@/components/md/side-actions"
 import { ArrowLeft, CircleAlert, Download, Pencil, SearchX, Trash2 } from "lucide-react"
 import Link from "next/link"
 import { useParams, useRouter } from "next/navigation"
@@ -81,19 +82,16 @@ export function ListDetailView() {
     <div className="page">
       <Link href="/lists/emails" className="small muted" style={{ display: "inline-flex", gap: "0.375rem", alignItems: "center", marginBottom: "0.75rem" }}>
         <ArrowLeft size={14} />List emails</Link>
-      <div className="page-head">
-        <h1 style={{ wordBreak: "break-word" }}>{list.name}</h1>
-        <span className={`pill ${st.tone}`}>{st.label}</span>
-        <div className="actions" style={{ flexWrap: "wrap" }}>
-          {ready && <ValidateListButton list={list} />}
+      <SideActions>
+        <div className="side-note"><span className={`pill ${st.tone}`}>{st.label}</span></div>
+        {ready && <ValidateListButton list={list} />}
           {ready && can("LISTS:EXPORT") && <a className="btn" href={`/api/v1/lists/${id}/export`} download><Download />Export CSV</a>}
           {ready && can("LISTS:EXPORT") && !!list.report?.blocked && <a className="btn" href={`/api/v1/lists/${id}/export?excludeBlocked=true`} download
             title="The same CSV without the addresses on Do Not Email"><Download />Export without blocked</a>}
           {can("LISTS:EDIT") && <button className="btn" onClick={() => setEditing(true)}><Pencil />Edit</button>}
-          {can("LISTS:DELETE") && <button className="btn text-danger" onClick={() => setDeleting(true)} aria-label="Delete list"><Trash2 /></button>}
-        </div>
-      </div>
-      <p className="small muted" style={{ marginTop: "-0.875rem", marginBottom: "1.125rem" }}>
+          {can("LISTS:DELETE") && <button className="btn text-danger" onClick={() => setDeleting(true)} aria-label="Delete list"><Trash2 />Delete</button>}
+      </SideActions>
+      <p className="small muted" style={{ marginTop: 0, marginBottom: "1.125rem" }}>
         {ready ? `${count(list.records)} addresses in ${count(list.parts)} part${list.parts === 1 ? "" : "s"} · ` : ""}
         Added {when(list.createdAt)}{list.createdBy ? ` by ${list.createdBy}` : ""}
       </p>
@@ -197,7 +195,7 @@ function Members({ list, parts }: { list: ListItem; parts: ListPart[] }) {
   return (
     <>
       <h2 style={{ margin: "0.5rem 0 0.75rem" }}>Addresses</h2>
-      <DataTable
+      <DataTable count={["address", "addresses"]}
         table={t}
         label="Addresses"
         filters={parts.length > 1 ? <>

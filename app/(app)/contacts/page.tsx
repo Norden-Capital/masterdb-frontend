@@ -1,6 +1,7 @@
 "use client"
 
-import { Plus, Search, Tag as TagIcon, UserRound } from "lucide-react"
+import { SideActions } from "@/components/md/side-actions"
+import { Plus, Search, Tag as TagIcon, Upload, UserRound } from "lucide-react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import { Suspense, useEffect, useState } from "react"
@@ -32,7 +33,7 @@ export default function ContactsPage() {
 }
 
 function ContactsView() {
-  const { me, can } = useSession()
+  const { can } = useSession()
   const params = useSearchParams()
   const router = useRouter()
   const toast = useToast()
@@ -87,18 +88,15 @@ function ContactsView() {
   const f = t.filters
   return (
     <div className="page">
-      <div className="page-head">
-        <h1>{t.data ? `${count(t.data.totalItems)} Contact${t.data.totalItems === 1 ? "" : "s"}` : "Contacts"}</h1>
-        {t.data && <span className="meta">{t.filtered ? "matching" : `in ${me.workspace?.name ?? "this workspace"}`}</span>}
-        <div className="actions">
-          {can("TAGS:EDIT") && (!!t.query || Object.values(f).some(Boolean)) && t.data && t.data.totalItems > 0 && tags.length > 0 && (
-            <button className="btn" onClick={() => setBulk({ kind: "filter", filter: { ...t.filters, q: t.query }, total: t.data!.totalItems })}>
-              <TagIcon />Tag all {count(t.data.totalItems)} matching</button>
-          )}
-          {can("CONTACTS:CREATE") && <button className="btn primary" onClick={() => setAdding(true)}><Plus />Add contact</button>}
-        </div>
-      </div>
-      <DataTable
+      <SideActions>
+        {can("CONTACTS:CREATE") && <button className="btn primary" onClick={() => setAdding(true)}><Plus />Add contact</button>}
+        {can("CONTACTS:IMPORT") && <Link className="btn" href="/contacts/import"><Upload />Import</Link>}
+        {can("TAGS:EDIT") && (!!t.query || Object.values(f).some(Boolean)) && t.data && t.data.totalItems > 0 && tags.length > 0 && (
+          <button className="btn" onClick={() => setBulk({ kind: "filter", filter: { ...t.filters, q: t.query }, total: t.data!.totalItems })}>
+            <TagIcon />Tag all {count(t.data.totalItems)} matching</button>
+        )}
+      </SideActions>
+      <DataTable count={["contact", "contacts"]}
         filters={<>
           <SelectField className={`filter ${f.brand ? "on" : ""}`} aria-label="Brand" value={f.brand ?? ""} onChange={(e) => t.setFilter("brand", e.target.value)}>
             <option value="">Brand: All</option>

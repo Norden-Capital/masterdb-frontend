@@ -1,5 +1,6 @@
 "use client"
 
+import { SideActions } from "@/components/md/side-actions"
 import { FileDown, Info, LoaderCircle, Users } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useState } from "react"
@@ -79,16 +80,13 @@ export default function AudienceBuilderPage() {
 
   return (
     <div className="page">
-      <div className="page-head">
-        <h1>Audience builder</h1>
-        <div className="actions">
-          {can("AUDIENCES:EXPORT") && (
+      <SideActions>
+        {can("AUDIENCES:EXPORT") && (
             <button className="btn primary" disabled={!p || exporting || p.eligible === 0} onClick={exportCsv}>
               {exporting ? <LoaderCircle className="spin" /> : <FileDown />}Export CSV{p ? ` (${count(p.eligible)})` : ""}
             </button>
           )}
-        </div>
-      </div>
+      </SideActions>
       <Banner tone="blue" icon={<Info />} title="This only makes a file">
         Nothing is sent and nothing goes to any sending software. Each export is logged (who, when, counts, segment versions)
         and can be downloaded again for 7 days from <Link href="/audiences/exports">Exports</Link>.

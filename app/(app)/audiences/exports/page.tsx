@@ -64,12 +64,7 @@ export default function ExportsPage() {
 
   return (
     <div className="page">
-      <div className="page-head"><h1>{items ? `${count(items.length)} Export${items.length === 1 ? "" : "s"}` : "Exports"}</h1>{items && <span className="meta">newest first</span>}</div>
-      <p className="muted" style={{ margin: "-0.375rem 0 1.125rem", maxWidth: "47.5rem" }}>
-        Every audience exported here. A file can be downloaded again for 7 days; a new download leaves out addresses put on
-        Do Not Email or erased since. Nothing was ever sent from MasterDB.
-      </p>
-      <DataTable table={t} label="Exports" columns={columns} rowKey={(e) => e.publicId}
+      <DataTable count={["export", "exports"]} table={t} label="Exports" columns={columns} rowKey={(e) => e.publicId}
         filters={<>
           <SelectField className={`filter ${t.filters.brand ? "on" : ""}`} aria-label="Brand" value={t.filters.brand ?? ""} onChange={(e) => t.setFilter("brand", e.target.value)}>
             <option value="">Brand: All</option>

@@ -1,5 +1,6 @@
 "use client"
 
+import { SideActions } from "@/components/md/side-actions"
 import { Globe, KeyRound, Pencil, PlugZap, Plus, Search, Trash2 } from "lucide-react"
 import { useEffect, useState } from "react"
 
@@ -94,14 +95,11 @@ export default function NamecheapAccountsPage() {
   ]
   return (
     <div className="page">
-      <div className="page-head">
-        <h1>{accounts ? `${accounts.length} Namecheap account${accounts.length === 1 ? "" : "s"}` : "Namecheap accounts"}</h1>
-        <div className="actions">
-          {can("DNS:EDIT") && <button className="btn primary" onClick={() => setEditing("new")}><Plus />Add account</button>}
-        </div>
-      </div>
+      <SideActions>
+        {can("DNS:EDIT") && <button className="btn primary" onClick={() => setEditing("new")}><Plus />Add account</button>}
+      </SideActions>
 
-      <DataTable table={t} label="Namecheap accounts" columns={columns} rowKey={(a) => a.publicId}
+      <DataTable count={["account", "accounts"]} table={t} label="Namecheap accounts" columns={columns} rowKey={(a) => a.publicId}
         rowBusy={(a) => (testing === a.publicId ? { label: "Testing…" } : null)}
         filters={<SelectField className={`filter ${t.filters.env ? "on" : ""}`} aria-label="Environment" value={t.filters.env ?? ""} onChange={(e) => t.setFilter("env", e.target.value)}>
           <option value="">Environment: All</option>

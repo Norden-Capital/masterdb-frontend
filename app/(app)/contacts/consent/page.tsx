@@ -1,5 +1,6 @@
 "use client"
 
+import { SideActions } from "@/components/md/side-actions"
 import { FileText, Plus, Search } from "lucide-react"
 import { useEffect, useState } from "react"
 
@@ -35,13 +36,12 @@ const WORDING_SORT: Record<string, (a: Wording, b: Wording) => number> = {
  * change, so every opt-in keeps the words the person really saw.
  */
 export default function ConsentPage() {
-  const { me, can } = useSession()
+  const { can } = useSession()
   const toast = useToast()
   const [brands, setBrands] = useState<BrandOption[]>([])
   const [adding, setAdding] = useState<Wording | "new" | null>(null)
   const t = useLocalTable<Wording>({ load: loadWordings, enabled: can("CONSENT:VIEW"), match: matchWording,
     filters: { brand: "", version: "", type: "" }, sorters: WORDING_SORT })
-  const items = t.all
   useEffect(() => { document.title = "Consent · MasterDB" }, [])
   useEffect(() => {
     if (can("CONSENT:VIEW")) api<BrandOption[]>("/api/v1/brands/options").then(setBrands, () => setBrands([]))
@@ -49,7 +49,6 @@ export default function ConsentPage() {
 
   if (!can("CONSENT:VIEW")) return <Forbidden module="Consent" />
 
-  const brandCount = new Set((items ?? []).map((w) => w.brand.publicId)).size
   const f = t.filters
   const columns: Column<Wording>[] = [
     { key: "brand", header: "Brand", sortField: "brand", render: (w) => <b>{w.brand.name}</b> },
@@ -65,19 +64,11 @@ export default function ConsentPage() {
 
   return (
     <div className="page">
-      <div className="page-head">
-        <h1>{items ? `${count(items.length)} Consent wording${items.length === 1 ? "" : "s"}` : "Consent wordings"}</h1>
-        {items && <span className="meta">{count(brandCount)} brand{brandCount === 1 ? "" : "s"} in {me.workspace?.name ?? "this workspace"}</span>}
-        <div className="actions">
-          {can("CONSENT:CREATE") && <button className="btn primary" onClick={() => setAdding("new")}><Plus />Add wording</button>}
-        </div>
-      </div>
-      <p className="muted" style={{ margin: "-0.375rem 0 1.125rem", maxWidth: "47.5rem" }}>
-        The exact words a person agrees to, per brand. Editing a wording makes a new version: older versions stay exactly as
-        they were, and every opt-in points at the version the person saw. Consent for one brand never covers another.
-      </p>
+      <SideActions>
+        {can("CONSENT:CREATE") && <button className="btn primary" onClick={() => setAdding("new")}><Plus />Add wording</button>}
+      </SideActions>
 
-      <DataTable table={t} label="Consent wordings" columns={columns} rowKey={(w) => w.publicId}
+      <DataTable count={["wording", "wordings"]} table={t} label="Consent wordings" columns={columns} rowKey={(w) => w.publicId}
         rowClassName={(w) => (w.latest ? undefined : "muted")}
         filters={<>
           <SelectField className={`filter ${f.brand ? "on" : ""}`} aria-label="Brand" value={f.brand ?? ""} onChange={(e) => t.setFilter("brand", e.target.value)}>

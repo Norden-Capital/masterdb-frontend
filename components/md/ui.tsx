@@ -295,7 +295,7 @@ export function Banner(props: { tone: "red" | "amber" | "blue" | "green"; icon?:
 }
 
 /**
- * A page's warning, placed anywhere inside `.page-head`. Open, it shows
+ * A page's warning, placed anywhere in the page. Open, it shows
  * full width at the end of the page (after the table, which it pushes up);
  * closed, a bare amber warning icon at the right end of the title row
  * brings it back.
@@ -305,8 +305,9 @@ export function PageWarning(props: { title: string; children?: React.ReactNode }
   const anchor = useRef<HTMLSpanElement>(null)
   const [hosts, setHosts] = useState<{ page: Element; head: Element } | null>(null)
   useEffect(() => {
-    const head = anchor.current?.closest(".page-head")
     const page = anchor.current?.closest(".page")
+    // Pages have no header row any more: the closed warning's icon then sits at the end of the page.
+    const head = anchor.current?.closest(".page-head") ?? page
     if (head && page) setHosts({ page, head })
   }, [])
   return (

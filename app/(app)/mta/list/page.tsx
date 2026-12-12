@@ -1,5 +1,6 @@
 "use client"
 
+import { SideActions } from "@/components/md/side-actions"
 import { Mails, PackagePlus, RefreshCw, Search, ServerCog, Trash2 } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useState } from "react"
@@ -88,14 +89,11 @@ export default function MtaListPage() {
 
   return (
     <div className="page">
-      <div className="page-head">
-        <h1>{list ? `${list.length} MTA${list.length === 1 ? "" : "s"}` : "MTA list"}</h1>
-        <div className="actions">
-          {list && list.length > 0 && <button className="btn" disabled={!!busy} onClick={() => refresh(list)}><RefreshCw />Refresh all</button>}
-          {can("MTA:CREATE") && <Link className="btn primary" href="/mta/install"><PackagePlus />Install MTA</Link>}
-        </div>
-      </div>
-      <DataTable table={t} label="MTAs" columns={columns(fresh)} rowKey={(m) => m.serverId}
+      <SideActions>
+        {can("MTA:CREATE") && <Link className="btn primary" href="/mta/install"><PackagePlus />Install MTA</Link>}
+        {list && list.length > 0 && <button className="btn" disabled={!!busy} onClick={() => refresh(list)}><RefreshCw />Refresh all</button>}
+      </SideActions>
+      <DataTable count={["MTA", "MTAs"]} table={t} label="MTAs" columns={columns(fresh)} rowKey={(m) => m.serverId}
         rowBusy={(m) => (busy === m.serverId ? { label: "Reading over SSH…" } : null)}
         filters={<SelectField className={`filter ${t.filters.state ? "on" : ""}`} aria-label="State" value={t.filters.state ?? ""} onChange={(e) => t.setFilter("state", e.target.value)}>
           <option value="">State: All</option>

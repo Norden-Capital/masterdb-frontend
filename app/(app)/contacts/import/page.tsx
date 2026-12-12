@@ -15,7 +15,7 @@ import { when } from "@/lib/format"
 import { type ImportItem, stepCrumb } from "@/lib/imports"
 import { bytes, driveLinkProblem, isListFile, listStatus, type ListSource } from "@/lib/lists"
 import { count } from "@/lib/table"
-import { chosenFiles, ImportHead, ImportSteps } from "./parts"
+import { chosenFiles, ImportSteps } from "./parts"
 
 /** Most the server takes in one file (APP_LISTS_MAX_FILE_SIZE); the server checks it again. */
 const MAX_FILE = 2 * 1024 ** 3
@@ -93,7 +93,6 @@ export default function ImportPage() {
 
   return (
     <div className="page">
-      <ImportHead meta="Contacts are added only here. Lists are for bounce checks and never add contacts." />
       <ImportSteps step={0} />
 
       <div className="card" style={{ marginBottom: "1.25rem" }}>
@@ -137,7 +136,7 @@ export default function ImportPage() {
 
       <div className="card">
         <div className="card-head"><h2>Earlier imports</h2></div>
-        <DataTable table={t} label="Earlier imports" columns={columns} rowKey={(i) => i.publicId} rowLabel={(i) => i.fileName}
+        <DataTable count={["import", "imports"]} table={t} label="Earlier imports" columns={columns} rowKey={(i) => i.publicId} rowLabel={(i) => i.fileName}
           sizes={[10, 25, 50]} errorTitle="Couldn't load the imports"
           empty={(d) => d.totalItems > 0 ? null : <EmptyState icon={<Upload />} title="No import yet" text="The files you import show here." />} />
       </div>

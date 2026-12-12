@@ -1,5 +1,6 @@
 "use client"
 
+import { SideActions } from "@/components/md/side-actions"
 import { List, Search, Trash2, Upload } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useState } from "react"
@@ -23,7 +24,7 @@ import { AddListSheet } from "../add-list-sheet"
 
 /** List emails: every list with its records and details, search, filters, delete. */
 export default function ListsPage() {
-  const { me, can } = useSession()
+  const { can } = useSession()
   const [adding, setAdding] = useAddSheet()
   const toast = useToast()
   const t = useTableQuery<ListItem>({
@@ -87,12 +88,10 @@ export default function ListsPage() {
   )
   return (
     <div className="page">
-      <div className="page-head">
-        <h1>{t.data ? `${count(t.data.totalItems)} List${t.data.totalItems === 1 ? "" : "s"}` : "Lists"}</h1>
-        {t.data && <span className="meta">{t.filtered ? "matching" : `in ${me.workspace?.name ?? "this workspace"}`}</span>}
-        <div className="actions">{can("LISTS:CREATE") && <button className="btn primary" onClick={() => setAdding(true)}><Upload />Upload list to check</button>}</div>
-      </div>
-      <DataTable
+      <SideActions>
+        {can("LISTS:CREATE") && <button className="btn primary" onClick={() => setAdding(true)}><Upload />Upload list to check</button>}
+      </SideActions>
+      <DataTable count={["list", "lists"]}
         rowBusy={(l) => l.status === "IMPORTING" && l.progress?.total
           ? { label: "Importing…", progress: Math.round((l.progress.done / l.progress.total) * 100) }
           : l.status === "DOWNLOADING" || l.status === "QUEUED" ? { label: l.status === "QUEUED" ? "Waiting…" : "Downloading…" } : null}

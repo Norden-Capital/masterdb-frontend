@@ -1,7 +1,6 @@
 "use client"
 
 import { FileText, Inbox, LoaderCircle, Play, RefreshCw, RotateCcw, RotateCw, Send, Square } from "lucide-react"
-import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import { useCallback, useEffect, useState } from "react"
 
@@ -39,10 +38,6 @@ export function ManagerView() {
 
   return (
     <div className="page">
-      <div className="page-head">
-        <h1>MTA manager</h1>
-        <div className="actions"><Link className="btn" href="/mta/list">MTA list</Link></div>
-      </div>
       {error ? <ErrorState title="Couldn't load the MTAs" error={error} /> : null}
       {!list && !error && <LoadingState />}
       {list && list.length === 0 && (

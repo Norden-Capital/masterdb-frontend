@@ -1,5 +1,6 @@
 "use client"
 
+import { SideActions } from "@/components/md/side-actions"
 import { Ban, Download, Plus, Search, Undo2 } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useState } from "react"
@@ -14,7 +15,6 @@ import { api } from "@/lib/api"
 import type { BrandOption } from "@/lib/contacts"
 import { type Block, canRemove, REASON_LABELS, scopeText, SOURCE_LABELS } from "@/lib/donotemail"
 import { when } from "@/lib/format"
-import { count } from "@/lib/table"
 import { AddBlockSheet, RemoveBlockDialog } from "./block-forms"
 
 /**
@@ -24,7 +24,7 @@ import { AddBlockSheet, RemoveBlockDialog } from "./block-forms"
  * and export need their own grants; a global block only the Owner removes.
  */
 export default function DoNotEmailPage() {
-  const { me, can } = useSession()
+  const { can } = useSession()
   const toast = useToast()
   const [brands, setBrands] = useState<BrandOption[]>([])
   const [adding, setAdding] = useState(false)
@@ -79,20 +79,11 @@ export default function DoNotEmailPage() {
 
   return (
     <div className="page">
-      <div className="page-head">
-        <h1>Do Not Email</h1>
-        {t.data && <span className="meta">{count(t.data.totalItems)} {t.filtered ? "matching" : `blocked in ${me.workspace?.name ?? "this workspace"}`}</span>}
-        <div className="actions">
-          {can("DO_NOT_EMAIL:EXPORT") && <a className="btn" href={exportHref} download><Download />Export CSV</a>}
-          {can("DO_NOT_EMAIL:CREATE") && <button className="btn primary" onClick={() => setAdding(true)}><Plus />Block an address</button>}
-        </div>
-      </div>
-      <p className="muted" style={{ margin: "-0.375rem 0 1.125rem", maxWidth: "47.5rem" }}>
-        Addresses that must never be emailed. Hard bounces, complaints and spam traps block an address in every business
-        (our own SMTP check adds hard bounces when a mailbox doesn&apos;t exist); an unsubscribe blocks one brand or this
-        business only. Removing a block needs a reason; only the Owner removes a global one.
-      </p>
-      <DataTable
+      <SideActions>
+        {can("DO_NOT_EMAIL:CREATE") && <button className="btn primary" onClick={() => setAdding(true)}><Plus />Block an address</button>}
+        {can("DO_NOT_EMAIL:EXPORT") && <a className="btn" href={exportHref} download><Download />Export CSV</a>}
+      </SideActions>
+      <DataTable count={["blocked address", "blocked addresses"]}
         filters={<>
           <SelectField className={`filter ${f.scope ? "on" : ""}`} aria-label="Applies to" value={f.scope ?? ""} onChange={(e) => t.setFilter("scope", e.target.value)}>
             <option value="">Applies to: All</option>

@@ -1,0 +1,34 @@
+import { render, screen } from "@testing-library/react"
+import { afterEach, describe, expect, it, vi } from "vitest"
+
+import { storageText } from "./storage-line"
+
+describe("storage line", () => {
+  afterEach(() => { vi.unstubAllGlobals(); vi.resetModules() })
+
+  it("says what is used out of the disk, and nothing when the numbers are not usable", () => {
+    expect(storageText({ usedBytes: 3.2 * 1024 ** 3, totalBytes: 80 * 1024 ** 3, databaseBytes: 0, filesBytes: 0, countedAt: "" }))
+      .toEqual({ text: "3.2 GB of 80 GB", pct: 4 })
+    expect(storageText(null)).toBeNull()
+    expect(storageText({ usedBytes: 1, totalBytes: 0, databaseBytes: 0, filesBytes: 0, countedAt: "" })).toBeNull()
+  })
+
+  it("shows the bar and the text from the server", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({
+      usedBytes: 3.2 * 1024 ** 3, totalBytes: 80 * 1024 ** 3, databaseBytes: 3 * 1024 ** 3, filesBytes: 0.2 * 1024 ** 3, countedAt: "2026-12-12T10:00:00Z",
+    }))))
+    const { StorageLine } = await import("./storage-line")
+    render(<StorageLine />)
+    expect(await screen.findByText("Storage: 3.2 GB of 80 GB")).toBeTruthy()
+    expect(screen.getByRole("meter", { name: "Storage used" }).getAttribute("aria-valuenow")).toBe("4")
+  })
+
+  it("hides itself when the server can't say (204)", async () => {
+    const f = vi.fn(async () => new Response(null, { status: 204 }))
+    vi.stubGlobal("fetch", f)
+    const { StorageLine } = await import("./storage-line")
+    const { container } = render(<StorageLine />)
+    await vi.waitFor(() => expect(f).toHaveBeenCalled())
+    expect(container.textContent).toBe("")
+  })
+})

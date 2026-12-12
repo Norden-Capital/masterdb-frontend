@@ -1,5 +1,6 @@
 "use client"
 
+import { SideActions } from "@/components/md/side-actions"
 import { Check, Download, SearchX, X } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useState } from "react"
@@ -12,7 +13,6 @@ import { type Filters, useTableQuery } from "@/components/md/use-table-query"
 import { ACTIONS, actionMeta, detailLine } from "@/lib/activity"
 import { api } from "@/lib/api"
 import { dayLabel, timeWithSeconds } from "@/lib/format"
-import { count } from "@/lib/table"
 import type { ActivityEntry, Page, UserItem } from "@/lib/types"
 import { SelectField } from "@/components/md/select-field"
 
@@ -104,16 +104,12 @@ export default function ActivityPage() {
   return (
     <>
       <div className="page">
-        <div className="page-head">
-          <h1>{t.data ? `${count(t.data.totalItems)} Event${t.data.totalItems === 1 ? "" : "s"}` : "Events"}</h1>
-          <span className="meta">Kept for 365 days · can&apos;t be edited</span>
-          <div className="actions">
-            {can("ACTIVITY_LOG:EXPORT") && (
+        <SideActions>
+          {can("ACTIVITY_LOG:EXPORT") && (
               <a className="btn" href={`/api/v1/activity/export?${exportParams}`} download><Download />Export CSV</a>
             )}
-          </div>
-        </div>
-        <DataTable
+        </SideActions>
+        <DataTable count={["event", "events"]}
           filters={<>
           {people.length > 0 && (
             <SelectField className={`filter ${user ? "on" : ""}`} aria-label="User" value={user} onChange={(e) => t.setFilter("user", e.target.value)}>

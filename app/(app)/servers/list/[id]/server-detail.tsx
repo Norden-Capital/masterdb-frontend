@@ -1,5 +1,7 @@
 "use client"
 
+import { useCrumbs } from "@/components/md/crumbs"
+import { SideActions } from "@/components/md/side-actions"
 import { ArrowLeft, Pencil, Trash2 } from "lucide-react"
 import Link from "next/link"
 import { useParams, useRouter } from "next/navigation"
@@ -39,6 +41,7 @@ export function ServerDetailView() {
     if (can("SERVERS:VIEW")) load()
   }, [can, load])
   useEffect(() => { if (server) document.title = `${server.name} · MasterDB` }, [server])
+  useCrumbs([server?.name])
 
   if (!can("SERVERS:VIEW")) return <Forbidden module="Server management" />
   if (error) return <div className="page"><ErrorState title="Couldn't load this server" error={error} onRetry={load} /></div>
@@ -75,15 +78,11 @@ export function ServerDetailView() {
       <Link href="/servers/list" className="muted small" style={{ display: "inline-flex", gap: "0.375rem", marginBottom: "0.5rem" }}>
         <ArrowLeft size={14} />Server list
       </Link>
-      <div className="page-head">
-        <h1>{s.name}</h1>
-        <ConnectionPill status={s.connectionStatus} />
-        <ServerHealthPill status={s.healthStatus} />
-        <div className="actions">
-          {can("SERVERS:EDIT") && <button className="btn" onClick={() => { setErrors({}); setEditing(formOf(s)) }}><Pencil />Edit</button>}
+      <SideActions>
+        <div className="side-note"><ConnectionPill status={s.connectionStatus} /> <ServerHealthPill status={s.healthStatus} /></div>
+        {can("SERVERS:EDIT") && <button className="btn" onClick={() => { setErrors({}); setEditing(formOf(s)) }}><Pencil />Edit</button>}
           {can("SERVERS:DELETE") && <button className="btn text-danger" onClick={() => setRemoving(true)}><Trash2 />Delete</button>}
-        </div>
-      </div>
+      </SideActions>
       <div className="grid-2" style={{ alignItems: "start" }}>
         <div className="card">
           <div className="card-head"><h2>Server</h2></div>

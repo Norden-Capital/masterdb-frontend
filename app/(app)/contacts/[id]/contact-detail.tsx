@@ -1,5 +1,6 @@
 "use client"
 
+import { SideActions } from "@/components/md/side-actions"
 import { ArrowLeft, Eraser, GitMerge, Link2, Pencil, Search, UserRound } from "lucide-react"
 import Link from "next/link"
 import { useParams, useRouter } from "next/navigation"
@@ -68,16 +69,13 @@ export function ContactDetailView() {
     <div className="page">
       <Link href="/contacts" className="small muted" style={{ display: "inline-flex", gap: "0.375rem", alignItems: "center", marginBottom: "0.75rem" }}>
         <ArrowLeft size={14} />Contacts</Link>
-      <div className="page-head">
-        <h1 className="mono" style={{ wordBreak: "break-all" }}>{c.email}</h1>
-        <div className="actions" style={{ flexWrap: "wrap" }}>
-          {can("CONTACTS:EDIT") && <button className="btn" onClick={() => setDialog("edit")}><Pencil />Edit</button>}
+      <SideActions>
+        {can("CONTACTS:EDIT") && <button className="btn" onClick={() => setDialog("edit")}><Pencil />Edit</button>}
           {can("CONTACTS:EDIT") && <button className="btn" onClick={() => setDialog("link")}><Link2 />Link a brand</button>}
           {can("CONTACTS:DELETE") && <button className="btn" onClick={() => setDialog("merge")}><GitMerge />Merge a duplicate</button>}
           {can("OWNER") && <button className="btn text-danger" onClick={() => setDialog("erase")}><Eraser />Erase</button>}
-        </div>
-      </div>
-      <p className="small muted" style={{ marginTop: "-0.875rem", marginBottom: "1.125rem" }}>
+      </SideActions>
+      <p className="small muted" style={{ marginTop: 0, marginBottom: "1.125rem" }}>
         {name ? `${name} · ` : ""}In MasterDB since {when(c.createdAt)}
         {c.blocks.length > 0 && <span className="pill red" style={{ marginLeft: "0.5rem" }}>Do not email</span>}
       </p>

@@ -41,7 +41,8 @@ describe("JobView", () => {
   it("shows the server's numbers, what each server does, and only the actions that fit", async () => {
     backend(["VALIDATION:VIEW", "VALIDATION:RUN", "VALIDATION:EXPORT"], job({}))
     render(<SessionProvider><JobView /></SessionProvider>)
-    expect(await screen.findByRole("heading", { name: "March leads" })).toBeTruthy()
+    // No title row any more (the breadcrumb names the job): the status pill shows once it is loaded.
+    expect(await screen.findByText("Running", { selector: ".pill" })).toBeTruthy()
     expect(screen.getByRole("progressbar", { name: "Addresses checked" }).getAttribute("aria-valuetext")).toBe("10 of 20 checked (50%)")
     expect(value("To check")).toBe("10")
     expect(value("Duplicates dropped")).toBe("3")

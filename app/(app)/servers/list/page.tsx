@@ -1,5 +1,6 @@
 "use client"
 
+import { SideActions } from "@/components/md/side-actions"
 import { Plus, RefreshCw, Search, Server, Trash2 } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useState } from "react"
@@ -13,7 +14,6 @@ import { useAddSheet } from "@/components/md/use-add-sheet"
 import { useTableQuery } from "@/components/md/use-table-query"
 import { api, describe } from "@/lib/api"
 import { when } from "@/lib/format"
-import { count } from "@/lib/table"
 import type { ServerItem } from "@/lib/types"
 import { SelectField } from "@/components/md/select-field"
 import { ServerHealthPill } from "../server-health-pill"
@@ -83,14 +83,10 @@ export default function ServerListPage() {
   const f = t.filters
   return (
     <div className="page">
-      <div className="page-head">
-        <h1>{t.data ? `${count(t.data.totalItems)} Server${t.data.totalItems === 1 ? "" : "s"}` : "Servers"}</h1>
-        {t.data && <span className="meta">{t.filtered ? "matching" : "in MasterDB"}</span>}
-        <div className="actions">
-          {can("SERVERS:CREATE") && <button className="btn primary" onClick={() => setAdding(true)}><Plus />Add VPS server</button>}
-        </div>
-      </div>
-      <DataTable
+      <SideActions>
+        {can("SERVERS:CREATE") && <button className="btn primary" onClick={() => setAdding(true)}><Plus />Add VPS server</button>}
+      </SideActions>
+      <DataTable count={["server", "servers"]}
         filters={<>
         <SelectField className={`filter ${f.connection ? "on" : ""}`} aria-label="SSH" value={f.connection ?? ""}
           onChange={(e) => t.setFilter("connection", e.target.value)}>

@@ -46,9 +46,7 @@ export function ImportView({ id }: { id: string }) {
   }
   const { step, done } = stepOf(item)
   const live = <LiveStatus status={poll.status} updatedAt={poll.updatedAt} failures={poll.failures} />
-  const meta = item.status === "REVIEW" || item.status === "READY"
-    ? <>{item.fileName}{item.mapping?.defaultBrand ? ` · ${item.mapping.defaultBrand.name}` : ""}</>
-    : "Contacts are added only here. Lists are for bounce checks and never add contacts."
+  const meta = <>{item.fileName}{item.mapping?.defaultBrand ? ` · ${item.mapping.defaultBrand.name}` : ""}</>
 
   return (
     <div className="page">
@@ -393,7 +391,7 @@ function HeldRows({ item, onChanged }: { item: ImportItem; onChanged: () => void
           </button>
         )}
       </div>
-      <DataTable table={t} label="Held rows" columns={columns} rowKey={(h) => String(h.seq)} rowLabel={(h) => h.email}
+      <DataTable count={["held row", "held rows"]} table={t} label="Held rows" columns={columns} rowKey={(h) => String(h.seq)} rowLabel={(h) => h.email}
         selectable={(h) => h.status === "HELD" && !h.locked}
         bulkActions={(chosen) => <>
           <button className="btn sm" onClick={() => setPending({ action: "release", rows: chosen })}><Undo2 />Import anyway</button>

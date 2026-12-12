@@ -18,6 +18,7 @@ vi.mock("next/navigation", () => ({ usePathname: () => nav.pathname, useRouter: 
 
 import { AppFrame } from "./app-frame"
 import { useCrumbs } from "./crumbs"
+import { SideActions } from "./side-actions"
 
 function setWidth(narrow: boolean) {
   vi.stubGlobal("matchMedia", (q: string) => ({
@@ -55,12 +56,11 @@ describe("app frame: icon rail + second sidebar", () => {
     expect(within(rail()).getByRole("link", { name: "Settings" }).getAttribute("href")).toBe("/settings/general")
   })
 
-  it("puts Import first in Contacts, but Contacts stays the section's landing page", () => {
+  it("Import is an action (and the top bar's button), not a page in the list; Contacts stays the landing page", () => {
     owner()
     nav.pathname = "/contacts/brands"
     render(<AppFrame><div className="page">x</div></AppFrame>)
-    const sub = subnav()
-    expect(within(sub).getAllByRole("link")[0].textContent).toBe("Import")
+    expect(within(subnav()).getAllByRole("link").map((a) => a.textContent)).toEqual(["Contacts", "Brands", "Consent", "Do Not Email", "Tags"])
     expect(within(rail()).getByRole("link", { name: "Contacts" }).getAttribute("href")).toBe("/contacts")
     expect(screen.getByRole("link", { name: "Import contacts" }).getAttribute("href")).toBe("/contacts/import")
   })
@@ -74,19 +74,28 @@ describe("app frame: icon rail + second sidebar", () => {
     expect(screen.queryByRole("link", { name: "Import contacts" })).toBeNull()
   })
 
-  it("shows no second sidebar for a section with one page", () => {
+  it("keeps the second sidebar for a one-page section: its actions and the storage line live there", () => {
     admin(["USERS:VIEW"])
     nav.pathname = "/users"
     render(<AppFrame><div className="page">x</div></AppFrame>)
-    expect(document.querySelector("nav.subnav")).toBeNull()
+    expect(within(subnav()).getAllByRole("link").map((a) => a.textContent)).toEqual(["Users & permissions"])
+    expect(document.querySelector("nav.subnav-chips")).toBeNull()
   })
 
-  it("lists the add pages under the section's pages", () => {
+  it("lists the section's pages; add pages open from their page's action, not from the list", () => {
     owner()
     nav.pathname = "/servers/list"
     render(<AppFrame><div className="page">x</div></AppFrame>)
-    const sub = subnav()
-    expect(within(sub).getAllByRole("link").map((a) => a.textContent)).toEqual(["Servers", "MTA list", "MTA manager", "Add VPS server", "Install MTA"])
+    expect(within(subnav()).getAllByRole("link").map((a) => a.textContent)).toEqual(["Servers", "MTA list", "MTA manager"])
+  })
+
+  it("shows the page's actions at the top of the second sidebar", () => {
+    owner()
+    nav.pathname = "/contacts/brands"
+    render(<AppFrame><div className="page"><SideActions><button className="btn primary">Add brand</button></SideActions>x</div></AppFrame>)
+    const slot = subnav().querySelector(".side-actions")!
+    expect(within(slot as HTMLElement).getByRole("button", { name: "Add brand" })).toBeTruthy()
+    expect(document.querySelector("main div.page")!.textContent).toBe("x")
   })
 
   it("folds to icons with its button or the [ key, and remembers it", () => {

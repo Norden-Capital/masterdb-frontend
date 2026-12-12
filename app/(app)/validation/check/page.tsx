@@ -11,7 +11,6 @@ import { FieldError, PageWarning } from "@/components/md/ui"
 import { useTableQuery } from "@/components/md/use-table-query"
 import { api, ApiError, describe } from "@/lib/api"
 import { dayLabel, timeWithSeconds } from "@/lib/format"
-import { count } from "@/lib/table"
 import type { CheckResult, ValidationServer } from "@/lib/types"
 import { CATEGORIES, categoryMeta, looksLikeEmail } from "@/lib/validation"
 import { SelectField } from "@/components/md/select-field"
@@ -92,16 +91,10 @@ export default function EmailValidationPage() {
 
   return (
     <div className="page">
-      <div className="page-head">
-        <h1>Email validation</h1>
-        {servers && ready.length === 0 && (
-          <PageWarning title="No server can validate yet">
+      <PageWarning title="No server can validate yet">
           <p>A server needs to be connected over SSH and linked to a domain (that gives it its greeting name and sender
             address). {can("SERVERS:VIEW") && <Link href="/servers/list">Open the server list</Link>}</p>
           </PageWarning>
-        )}
-        <span className="meta">Check one address now, through one server. No email is sent.</span>
-      </div>
 
       {serversError ? <ErrorState title="Couldn't load the servers" error={serversError} onRetry={loadServers} /> : null}
       {!servers && !serversError && <LoadingState />}
@@ -141,11 +134,8 @@ export default function EmailValidationPage() {
         </div>
       )}
 
-      <div className="page-head" style={{ marginBottom: "0.75rem" }}>
-        <h2 style={{ fontSize: "1.125rem", fontWeight: 600 }}>History</h2>
-        <span className="meta">{history.data ? `${count(history.data.totalItems)} checks · kept 90 days` : "Kept 90 days"}</span>
-      </div>
-      <DataTable
+      <h2 className="section-title">History <span className="small muted">· kept 90 days</span></h2>
+      <DataTable count={["check", "checks"]}
         filters={<>
         <SelectField className={`filter ${category ? "on" : ""}`} aria-label="Result" value={category}
           onChange={(e) => history.setFilter("category", e.target.value)}>

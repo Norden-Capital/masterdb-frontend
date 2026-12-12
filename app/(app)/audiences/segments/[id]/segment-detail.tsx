@@ -1,5 +1,7 @@
 "use client"
 
+import { useCrumbs } from "@/components/md/crumbs"
+import { SideActions } from "@/components/md/side-actions"
 import { ArrowLeft, Eye, Filter, Pencil, Trash2 } from "lucide-react"
 import Link from "next/link"
 import { useParams, useRouter } from "next/navigation"
@@ -35,6 +37,7 @@ export function SegmentDetailView() {
   }, [id])
   useEffect(() => { if (can("SEGMENTS:VIEW")) load() }, [can, load])
   useEffect(() => { document.title = `${s?.name ?? "Segment"} · MasterDB` }, [s?.name])
+  useCrumbs([s?.name])
 
   if (!can("SEGMENTS:VIEW")) return <Forbidden module="Segments" />
   if (!s) {
@@ -53,15 +56,12 @@ export function SegmentDetailView() {
     <div className="page">
       <Link href="/audiences/segments" className="small muted" style={{ display: "inline-flex", gap: "0.375rem", alignItems: "center", marginBottom: "0.75rem" }}>
         <ArrowLeft size={14} />Segments</Link>
-      <div className="page-head">
-        <h1>{s.name}</h1>
-        <span className="pill grey">Version {s.version}</span>
-        <div className="actions">
-          {can("SEGMENTS:EDIT") && <button className="btn" onClick={() => setEditing(true)}><Pencil />Edit</button>}
-          {can("SEGMENTS:DELETE") && <button className="btn" onClick={() => setDeleting(true)} title="Delete" aria-label={`Delete ${s.name}`}><Trash2 /></button>}
-        </div>
-      </div>
-      {s.description && <p className="muted" style={{ marginTop: "-0.875rem", marginBottom: "1.125rem" }}>{s.description}</p>}
+      <SideActions>
+        <div className="side-note"><span className="pill grey">Version {s.version}</span></div>
+        {can("SEGMENTS:EDIT") && <button className="btn" onClick={() => setEditing(true)}><Pencil />Edit</button>}
+          {can("SEGMENTS:DELETE") && <button className="btn" onClick={() => setDeleting(true)} title="Delete" aria-label={`Delete ${s.name}`}><Trash2 />Delete</button>}
+      </SideActions>
+      {s.description && <p className="muted" style={{ marginTop: 0, marginBottom: "1.125rem" }}>{s.description}</p>}
 
       <div className="grid-2" style={{ gap: "1rem", alignItems: "start", marginBottom: "1rem" }}>
         <div className="card">

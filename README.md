@@ -34,7 +34,19 @@ npm run build
   a section with fewer than two pages has no second sidebar. **Fold**: the button next to the section name or
   the `[` key folds it to a 60px icon column (names in tooltips), remembered in `localStorage` (`md.subnav`);
   from 768 to 1279px it folds by itself unless the user unfolded it. Phones keep the bottom bar, and the
-  section's pages become a row of chips under the top bar. **Top bar**: the workspace switcher first, then a
+  section's pages become a row of chips under the top bar.
+- **No page headers** (owner, 2026-12-12): pages have no title row (the breadcrumb names the page). A table page
+  starts with its filter bar, whose left side begins with the count ("1,234 contacts", DataTable's `count` /
+  `countOf`); empty, error and no-results states still show centred with their action. **Page actions** sit at the
+  top of the second sidebar, under the section's name, and change with the page: a page wraps its buttons in
+  `<SideActions>` (`components/md/side-actions.tsx`, a portal into the sidebar; on a phone a row under the chips;
+  outside the sections at the top of the page). Permission checks stay in the page. Contacts → Add contact + Import,
+  Brands → Add brand, Consent → Add wording, Lists → Upload list to check, Users → Invite user, Domains → Add domain,
+  Servers → Add VPS server, MTA list → Install MTA, Do Not Email → Block an address + Export CSV, detail pages → their
+  Edit / Delete / … and status pills. Every section now has a second sidebar (even with one page), and "Add …" pages
+  are reached from their page's action instead of the list. **Storage line** at its bottom
+  (`components/md/storage-line.tsx`): a thin bar and "Storage: 3.2 GB of 80 GB" from `GET /api/v1/storage`
+  (database + stored files out of the server's disk; asked at most every 5 minutes; hidden when the server can't say). **Top bar**: the workspace switcher first, then a
   small breadcrumb (Section / Page / what the page adds, e.g. "Contacts / Import / Review": pages call
   `useCrumbs([...])` from `components/md/crumbs.tsx`; every part but the last links back), the orange
   **Import** button (only with `CONTACTS:IMPORT`) and the user. No logo. `.squircle` gives smooth

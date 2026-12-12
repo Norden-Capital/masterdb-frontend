@@ -1,5 +1,6 @@
 "use client"
 
+import { SideActions } from "@/components/md/side-actions"
 import {
   CircleSlash, Crown, Ellipsis, KeyRound, LogOut, RotateCcw, Search, Send, SlidersHorizontal, Trash2, UserPlus,
   UserRound, Users,
@@ -20,7 +21,6 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { api, describe } from "@/lib/api"
 import { relative, when } from "@/lib/format"
-import { count } from "@/lib/table"
 import type { Catalogue, UserItem } from "@/lib/types"
 import { SelectField } from "@/components/md/select-field"
 import { InviteModal } from "./invite-modal"
@@ -156,24 +156,18 @@ export default function UsersPage() {
     },
   ]
 
-  const data = t.data
   // You don't see yourself in the list (your account is under My account).
   const isMe = (u: UserItem) => u.publicId === me.publicId
-  const others = data ? data.totalItems - (!t.filtered || data.items.some(isMe) ? 1 : 0) : 0
   const status = t.filters.status ?? ""
   return (
     <>
       <div className="page">
-        <div className="page-head">
-          <h1>{data ? `${count(others)} User${others === 1 ? "" : "s"}` : "Users"}</h1>
-          {data && <span className="meta">{t.filtered ? "matching" : "in MasterDB"}</span>}
-          <div className="actions">
-            {can("USERS:CREATE") && (
+        <SideActions>
+          {can("USERS:CREATE") && (
               <button className="btn primary" onClick={() => setInviting(true)}><UserPlus />Invite user</button>
             )}
-          </div>
-        </div>
-        <DataTable
+        </SideActions>
+        <DataTable count={["user", "users"]} countOf={(d) => d.totalItems - (!t.filtered || d.items.some(isMe) ? 1 : 0)}
           filters={<>
           <SelectField className={`filter ${status ? "on" : ""}`} aria-label="Status" value={status}
             onChange={(e) => t.setFilter("status", e.target.value)}>

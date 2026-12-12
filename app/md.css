@@ -1290,3 +1290,7 @@ body:has(.am) .toast{border:1px solid #27272A}
 .card>.filter-bar{padding:0.625rem 1rem 0}
 .card>.table-card{border:0;border-radius:0;border-top:1px solid var(--border)}
 .card>.state-page{min-height:auto;padding:0.5rem 0}
+/* Shared table: the last row keeps its bottom line (owner); the footer sits 1px higher so its top line
+   covers the row's line when they touch (no double line), and a short table still shows it. */
+.table-card .t tbody tr:last-child td{border-bottom:1px solid var(--row)}
+.table-card>.pager{position:relative;top:-1px;margin-bottom:-1px;background:var(--card)}

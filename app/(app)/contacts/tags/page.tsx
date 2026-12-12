@@ -1,12 +1,14 @@
 "use client"
 
-import { Pencil, Plus, Tag as TagIcon, Trash2 } from "lucide-react"
+import { Pencil, Plus, Search, Tag as TagIcon, Trash2 } from "lucide-react"
 import Link from "next/link"
-import { useCallback, useEffect, useState } from "react"
+import { useEffect, useState } from "react"
 
 import { ConfirmDialog, SheetForm } from "@/components/md/dialogs"
 import { useSession } from "@/components/md/session"
-import { EmptyState, ErrorState, Forbidden, LoadingState } from "@/components/md/states"
+import { type Column, DataTable } from "@/components/md/data-table"
+import { EmptyState, Forbidden } from "@/components/md/states"
+import { hasText, useLocalTable } from "@/components/md/use-local-table"
 import { useToast } from "@/components/md/toast"
 import { FieldError } from "@/components/md/ui"
 import { api, ApiError } from "@/lib/api"
@@ -15,6 +17,13 @@ import { date } from "@/lib/format"
 import { count } from "@/lib/table"
 
 const PATH = "/api/v1/tags"
+const loadTags = () => api<Tag[]>(PATH)
+const matchTag = (g: Tag, q: string) => hasText(q, g.name, g.description)
+const TAG_SORT: Record<string, (a: Tag, b: Tag) => number> = {
+  name: (a, b) => a.name.localeCompare(b.name),
+  contacts: (a, b) => a.contacts - b.contacts,
+  createdAt: (a, b) => a.createdAt.localeCompare(b.createdAt),
+}
 
 /**
  * Tags of this business: only these can be put on contacts. Add, rename,
@@ -25,22 +34,31 @@ const PATH = "/api/v1/tags"
 export default function TagsPage() {
   const { me, can } = useSession()
   const toast = useToast()
-  const [items, setItems] = useState<Tag[] | null>(null)
-  const [error, setError] = useState<unknown>(null)
   const [editing, setEditing] = useState<Tag | "new" | null>(null)
   const [deleting, setDeleting] = useState<Tag | null>(null)
-
-  const load = useCallback(() => { api<Tag[]>(PATH).then((t) => { setItems(t); setError(null) }, setError) }, [])
+  const t = useLocalTable<Tag>({ load: loadTags, enabled: can("TAGS:VIEW"), match: matchTag, sorters: TAG_SORT })
+  const items = t.all
   useEffect(() => { document.title = "Tags · MasterDB" }, [])
-  useEffect(() => { if (can("TAGS:VIEW")) load() }, [can, load])
 
   if (!can("TAGS:VIEW")) return <Forbidden module="Tags" />
+
+  const columns: Column<Tag>[] = [
+    { key: "name", header: "Tag", sortField: "name", skel: "badge", render: (g) => <span className="pill blue">{g.name}</span> },
+    { key: "desc", header: "Description", className: "small", render: (g) => g.description ?? <span className="muted">—</span> },
+    { key: "contacts", header: "Contacts", sortField: "contacts", className: "num", render: (g) => can("CONTACTS:VIEW") && g.contacts > 0
+      ? <Link href={`/contacts?tag=${g.publicId}`}>{count(g.contacts)}</Link> : count(g.contacts) },
+    { key: "added", header: "Added", sortField: "createdAt", className: "small", skel: "date", render: (g) => date(g.createdAt) },
+    { key: "actions", header: "", render: (g) => <span className="row-actions">
+      {can("TAGS:EDIT") && <button className="btn sm" onClick={() => setEditing(g)} aria-label={`Rename ${g.name}`}><Pencil />Rename</button>}
+      {can("TAGS:DELETE") && <button className="btn sm icon-only" onClick={() => setDeleting(g)} aria-label={`Delete ${g.name}`} title="Delete"><Trash2 /></button>}
+    </span> },
+  ]
 
   return (
     <div className="page">
       <div className="page-head">
-        <h1>Tags</h1>
-        {items && <span className="meta">{count(items.length)} in {me.workspace?.name ?? "this workspace"}</span>}
+        <h1>{items ? `${count(items.length)} Tag${items.length === 1 ? "" : "s"}` : "Tags"}</h1>
+        {items && <span className="meta">in {me.workspace?.name ?? "this workspace"}</span>}
         <div className="actions">
           {can("TAGS:CREATE") && <button className="btn primary" onClick={() => setEditing("new")}><Plus />Add tag</button>}
         </div>
@@ -50,41 +68,19 @@ export default function TagsPage() {
         contacts one by one on their page, or many at once from the Contacts page (tick rows, or tag everyone a filter shows).
       </p>
 
-      {error ? <ErrorState title="Couldn't load the tags" error={error} onRetry={load} /> : null}
-      {!items && !error && <LoadingState />}
-      {items && items.length === 0 && (
-        <div className="card">
-          <EmptyState icon={<TagIcon />} title="No tag yet" text="Add the labels you want to target, e.g. “Applied online” or “VIP”."
+      <DataTable table={t} label="Tags" columns={columns} rowKey={(g) => g.publicId}
+        search={{ placeholder: "Search tags", label: "Search tags" }}
+        errorTitle="Couldn't load the tags"
+        empty={(d) => {
+          if (d.totalItems > 0) return null
+          if (t.filtered) return <EmptyState icon={<Search />} title="No tags match" text="Try another search."
+            action={<button className="btn" onClick={t.clearFilters}>Clear filters</button>} />
+          return <EmptyState icon={<TagIcon />} title="No tag yet" text="Add the labels you want to target, e.g. “Applied online” or “VIP”."
             action={can("TAGS:CREATE") && <button className="btn primary" onClick={() => setEditing("new")}><Plus />Add tag</button>} />
-        </div>
-      )}
-      {items && items.length > 0 && (
-        <div className="table-card">
-          <div className="tbl-scroll">
-            <table className="t" aria-label="Tags">
-              <thead><tr><th>Tag</th><th>Description</th><th className="num">Contacts</th><th>Added</th><th><span className="sr-only">Actions</span></th></tr></thead>
-              <tbody>
-                {items.map((t) => (
-                  <tr key={t.publicId}>
-                    <td><span className="pill blue">{t.name}</span></td>
-                    <td className="small">{t.description ?? <span className="muted">—</span>}</td>
-                    <td className="num">{can("CONTACTS:VIEW") && t.contacts > 0
-                      ? <Link href={`/contacts?tag=${t.publicId}`}>{count(t.contacts)}</Link> : count(t.contacts)}</td>
-                    <td className="small">{date(t.createdAt)}</td>
-                    <td className="actions-cell" style={{ whiteSpace: "nowrap" }}>
-                      {can("TAGS:EDIT") && <button className="btn" onClick={() => setEditing(t)} aria-label={`Rename ${t.name}`}><Pencil />Rename</button>}
-                      {can("TAGS:DELETE") && <button className="btn" onClick={() => setDeleting(t)} aria-label={`Delete ${t.name}`} title="Delete"><Trash2 /></button>}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
+        }} />
 
       {editing && <TagForm tag={editing === "new" ? null : editing} onClose={() => setEditing(null)}
-        onSaved={(t, added) => { load(); toast(added ? `${t.name} added` : `${t.name} saved`) }} />}
+        onSaved={(g, added) => { t.refresh(); toast(added ? `${g.name} added` : `${g.name} saved`) }} />}
       <ConfirmDialog open={!!deleting} onClose={() => setDeleting(null)} danger icon={<Trash2 />}
         title={`Delete ${deleting?.name ?? ""}?`}
         text={deleting?.contacts ? `It comes off ${count(deleting.contacts)} contact${deleting.contacts === 1 ? "" : "s"}. This can't be undone.` : "No contact carries it."}
@@ -93,7 +89,7 @@ export default function TagsPage() {
           if (!deleting) return
           await api(`${PATH}/${deleting.publicId}`, { method: "DELETE" })
           toast(`${deleting.name} deleted`)
-          load()
+          t.refresh()
         }} />
     </div>
   )

@@ -1,12 +1,14 @@
 "use client"
 
-import { Archive, ArchiveRestore, Pencil, Plus, Tags } from "lucide-react"
+import { Archive, ArchiveRestore, Pencil, Plus, Search, Tags } from "lucide-react"
 import { useCallback, useEffect, useState } from "react"
 
 import { ConfirmDialog, SheetForm } from "@/components/md/dialogs"
 import { SelectField } from "@/components/md/select-field"
 import { useSession } from "@/components/md/session"
-import { EmptyState, ErrorState, Forbidden, LoadingState } from "@/components/md/states"
+import { type Column, DataTable } from "@/components/md/data-table"
+import { EmptyState, Forbidden } from "@/components/md/states"
+import { hasText, useLocalTable } from "@/components/md/use-local-table"
 import { useToast } from "@/components/md/toast"
 import { FieldError } from "@/components/md/ui"
 import { api, ApiError } from "@/lib/api"
@@ -16,6 +18,15 @@ import { count } from "@/lib/table"
 
 const PATH = "/api/v1/brands"
 
+const matchBrand = (b: Brand, q: string) => hasText(q, b.name, b.domain, b.sendingDomain)
+const BRAND_SORT: Record<string, (a: Brand, b: Brand) => number> = {
+  name: (a, b) => a.name.localeCompare(b.name),
+  domain: (a, b) => (a.domain ?? "").localeCompare(b.domain ?? ""),
+  contacts: (a, b) => a.contacts - b.contacts,
+  lists: (a, b) => a.lists - b.lists,
+  createdAt: (a, b) => a.createdAt.localeCompare(b.createdAt),
+}
+
 /**
  * Brands of the current workspace (business): add, edit (rename, domains,
  * time zone, language), archive and restore. Brands are never deleted: their
@@ -24,37 +35,51 @@ const PATH = "/api/v1/brands"
 export default function BrandsPage() {
   const { me, can } = useSession()
   const toast = useToast()
-  const [items, setItems] = useState<Brand[] | null>(null)
-  const [error, setError] = useState<unknown>(null)
   const [archived, setArchived] = useState(false)
   const [editing, setEditing] = useState<Brand | "new" | null>(null)
   const [archiving, setArchiving] = useState<Brand | null>(null)
-
-  const load = useCallback(() => {
-    api<Brand[]>(`${PATH}?archived=${archived}`).then((b) => { setError(null); setItems(b) }, setError)
-  }, [archived])
+  const load = useCallback(() => api<Brand[]>(`${PATH}?archived=${archived}`), [archived])
+  const t = useLocalTable<Brand>({ load, enabled: can("BRANDS:VIEW"), match: matchBrand, sorters: BRAND_SORT })
+  const items = t.all
 
   useEffect(() => { document.title = "Brands · MasterDB" }, [])
-  useEffect(() => { if (can("BRANDS:VIEW")) load() }, [can, load])
 
   if (!can("BRANDS:VIEW")) return <Forbidden module="Brands" />
 
   async function setArchive(b: Brand, archive: boolean) {
     await api(`${PATH}/${b.publicId}/${archive ? "archive" : "restore"}`, { method: "POST" })
     toast(archive ? `${b.name} archived` : `${b.name} restored`)
-    load()
+    t.refresh()
   }
+
+  const columns: Column<Brand>[] = [
+    { key: "name", header: "Brand", sortField: "name", skel: "two", render: (b) => <span className="cell2"><b>{b.name}</b>{b.archived && <span>Archived {date(b.archivedAt)}</span>}</span> },
+    { key: "domain", header: "Domain", sortField: "domain", className: "mono small", render: (b) => b.domain ?? <span className="muted">—</span> },
+    { key: "sending", header: "Sending domain", className: "mono small", render: (b) => b.sendingDomain ?? <span className="muted">—</span> },
+    { key: "zone", header: "Time zone", className: "small", render: (b) => b.timeZone },
+    { key: "lang", header: "Language", render: (b) => LANGUAGES.find((l) => l.value === b.language)?.label ?? b.language },
+    { key: "imports", header: "Imports", className: "small", skel: "badge", render: (b) => b.consentRequired
+      ? <span className="pill amber" title="Rows without valid consent for this brand are held for review">Consent required</span>
+      : <span className="muted">Blocks only</span> },
+    { key: "contacts", header: "Contacts", sortField: "contacts", className: "num", render: (b) => count(b.contacts) },
+    { key: "lists", header: "Lists", sortField: "lists", className: "num", render: (b) => count(b.lists) },
+    { key: "added", header: "Added", sortField: "createdAt", className: "small", skel: "date", render: (b) => date(b.createdAt) },
+    { key: "actions", header: "", render: (b) => can("BRANDS:EDIT") && <span className="row-actions">
+      <button className="btn sm" onClick={() => setEditing(b)} aria-label={`Edit ${b.name}`}><Pencil />Edit</button>
+      {b.archived
+        ? <button className="btn sm" onClick={() => setArchive(b, false).catch(() => toast("Couldn't restore it", "bad"))}
+            aria-label={`Restore ${b.name}`}><ArchiveRestore />Restore</button>
+        : <button className="btn sm icon-only" onClick={() => setArchiving(b)} aria-label={`Archive ${b.name}`} title="Archive"><Archive /></button>}
+    </span> },
+  ]
 
   const active = items?.filter((b) => !b.archived).length ?? 0
   return (
     <div className="page">
       <div className="page-head">
-        <h1>Brands</h1>
+        <h1>{items ? `${count(items.length)} Brand${items.length === 1 ? "" : "s"}` : "Brands"}</h1>
         {items && <span className="meta">{count(active)} active in {me.workspace?.name ?? "this workspace"}</span>}
         <div className="actions">
-          <label className="small muted" style={{ display: "inline-flex", gap: "0.375rem", alignItems: "center" }}>
-            <input type="checkbox" aria-label="Show archived brands" checked={archived} onChange={(e) => setArchived(e.target.checked)} />Show archived
-          </label>
           {can("BRANDS:CREATE") && <button className="btn primary" onClick={() => setEditing("new")}><Plus />Add brand</button>}
         </div>
       </div>
@@ -63,58 +88,27 @@ export default function BrandsPage() {
         first got a contact. A domain can be used by one brand only, across every business.
       </p>
 
-      {error ? <ErrorState title="Couldn't load the brands" error={error} onRetry={load} /> : null}
-      {!items && !error && <LoadingState />}
-      {items && items.length === 0 && (
-        <div className="card">
-          <EmptyState icon={<Tags />} title={archived ? "No brand yet" : "No active brand"}
+      <DataTable table={t} label="Brands" columns={columns} rowKey={(b) => b.publicId}
+        rowClassName={(b) => (b.archived ? "muted" : undefined)}
+        search={{ placeholder: "Search by name or domain", label: "Search brands" }}
+        filters={<SelectField className={`filter ${archived ? "on" : ""}`} aria-label="Show" value={archived ? "all" : ""}
+          onChange={(e) => setArchived(e.target.value === "all")}>
+          <option value="">Status: Active</option>
+          <option value="all">Status: All (with archived)</option>
+        </SelectField>}
+        errorTitle="Couldn't load the brands"
+        empty={(d) => {
+          if (d.totalItems > 0) return null
+          if (t.filtered) return <EmptyState icon={<Search />} title="No brands match" text="Try another search."
+            action={<button className="btn" onClick={t.clearFilters}>Clear filters</button>} />
+          return <EmptyState icon={<Tags />} title={archived ? "No brand yet" : "No active brand"}
             text="Add the brands this business sends from."
             action={can("BRANDS:CREATE") && <button className="btn primary" onClick={() => setEditing("new")}><Plus />Add brand</button>} />
-        </div>
-      )}
-      {items && items.length > 0 && (
-        <div className="table-card">
-          <div className="tbl-scroll">
-            <table className="t" aria-label="Brands">
-              <thead>
-                <tr><th>Brand</th><th>Domain</th><th>Sending domain</th><th>Time zone</th><th>Language</th><th>Imports</th>
-                  <th className="num">Contacts</th><th className="num">Lists</th><th>Added</th>
-                  <th><span className="sr-only">Actions</span></th></tr>
-              </thead>
-              <tbody>
-                {items.map((b) => (
-                  <tr key={b.publicId} className={b.archived ? "muted" : undefined}>
-                    <td className="cell2"><b>{b.name}</b>{b.archived && <span>Archived {date(b.archivedAt)}</span>}</td>
-                    <td className="mono small">{b.domain ?? <span className="muted">—</span>}</td>
-                    <td className="mono small">{b.sendingDomain ?? <span className="muted">—</span>}</td>
-                    <td className="small">{b.timeZone}</td>
-                    <td>{LANGUAGES.find((l) => l.value === b.language)?.label ?? b.language}</td>
-                    <td className="small">{b.consentRequired
-                      ? <span className="pill amber" title="Rows without valid consent for this brand are held for review">Consent required</span>
-                      : <span className="muted">Blocks only</span>}</td>
-                    <td className="num">{count(b.contacts)}</td>
-                    <td className="num">{count(b.lists)}</td>
-                    <td className="small">{date(b.createdAt)}</td>
-                    <td className="actions-cell" style={{ whiteSpace: "nowrap" }}>
-                      {can("BRANDS:EDIT") && <>
-                        <button className="btn" onClick={() => setEditing(b)} aria-label={`Edit ${b.name}`}><Pencil />Edit</button>
-                        {b.archived
-                          ? <button className="btn" onClick={() => setArchive(b, false).catch(() => toast("Couldn't restore it", "bad"))}
-                              aria-label={`Restore ${b.name}`}><ArchiveRestore />Restore</button>
-                          : <button className="btn" onClick={() => setArchiving(b)} aria-label={`Archive ${b.name}`} title="Archive"><Archive /></button>}
-                      </>}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
+        }} />
 
       {editing && (
         <BrandForm brand={editing === "new" ? null : editing} onClose={() => setEditing(null)}
-          onSaved={(name, added) => { load(); toast(added ? `${name} added` : `${name} saved`) }} />
+          onSaved={(name, added) => { t.refresh(); toast(added ? `${name} added` : `${name} saved`) }} />
       )}
       <ConfirmDialog open={!!archiving} onClose={() => setArchiving(null)} icon={<Archive />}
         title={`Archive ${archiving?.name ?? ""}?`}

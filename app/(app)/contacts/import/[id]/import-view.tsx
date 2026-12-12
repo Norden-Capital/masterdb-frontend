@@ -347,7 +347,7 @@ function HeldRows({ item, onChanged }: { item: ImportItem; onChanged: () => void
   const r = item.review!
   const done = item.status === "READY"
   const t = useTableQuery<ImportHeldRow>({ path: `${BASE}/${item.publicId}/held`, size: 25, filters: { reason: "", status: "HELD" } })
-  const reload = t.reload
+  const reload = t.refresh
   useEffect(() => { reload() }, [key, reload])
   const all = stillHeld(r)
   const noConsent = heldOf(r, "NO_CONSENT")

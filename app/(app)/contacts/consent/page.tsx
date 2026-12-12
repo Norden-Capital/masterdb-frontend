@@ -1,12 +1,14 @@
 "use client"
 
-import { FileText, Plus } from "lucide-react"
-import { useCallback, useEffect, useState } from "react"
+import { FileText, Plus, Search } from "lucide-react"
+import { useEffect, useState } from "react"
 
 import { SheetForm } from "@/components/md/dialogs"
 import { SelectField } from "@/components/md/select-field"
 import { useSession } from "@/components/md/session"
-import { EmptyState, ErrorState, Forbidden, LoadingState } from "@/components/md/states"
+import { type Column, DataTable } from "@/components/md/data-table"
+import { EmptyState, Forbidden } from "@/components/md/states"
+import { hasText, useLocalTable } from "@/components/md/use-local-table"
 import { useToast } from "@/components/md/toast"
 import { FieldError } from "@/components/md/ui"
 import { api, ApiError } from "@/lib/api"
@@ -16,6 +18,16 @@ import { when } from "@/lib/format"
 import { count } from "@/lib/table"
 
 const PATH = "/api/v1/consent/wordings"
+const loadWordings = () => api<Wording[]>(PATH)
+const matchWording = (w: Wording, q: string, f: Record<string, string>) =>
+  (!f.brand || w.brand.publicId === f.brand) && (!f.version || (f.version === "current") === w.latest)
+  && (!f.type || w.consentType === f.type) && hasText(q, w.title, w.text, w.brand.name)
+const WORDING_SORT: Record<string, (a: Wording, b: Wording) => number> = {
+  brand: (a, b) => a.brand.name.localeCompare(b.brand.name) || a.version - b.version,
+  version: (a, b) => a.version - b.version,
+  optIns: (a, b) => a.optIns - b.optIns,
+  createdAt: (a, b) => a.createdAt.localeCompare(b.createdAt),
+}
 
 /**
  * Consent wordings of this workspace's brands: the exact words shown on each
@@ -25,35 +37,38 @@ const PATH = "/api/v1/consent/wordings"
 export default function ConsentPage() {
   const { me, can } = useSession()
   const toast = useToast()
-  const [items, setItems] = useState<Wording[] | null>(null)
-  const [error, setError] = useState<unknown>(null)
-  const [brand, setBrand] = useState("")
   const [brands, setBrands] = useState<BrandOption[]>([])
   const [adding, setAdding] = useState<Wording | "new" | null>(null)
-
-  const load = useCallback(() => {
-    api<Wording[]>(`${PATH}${brand ? `?brand=${brand}` : ""}`).then((w) => { setItems(w); setError(null) }, setError)
-  }, [brand])
+  const t = useLocalTable<Wording>({ load: loadWordings, enabled: can("CONSENT:VIEW"), match: matchWording,
+    filters: { brand: "", version: "", type: "" }, sorters: WORDING_SORT })
+  const items = t.all
   useEffect(() => { document.title = "Consent · MasterDB" }, [])
-  useEffect(() => { if (can("CONSENT:VIEW")) load() }, [can, load])
   useEffect(() => {
     if (can("CONSENT:VIEW")) api<BrandOption[]>("/api/v1/brands/options").then(setBrands, () => setBrands([]))
   }, [can])
 
   if (!can("CONSENT:VIEW")) return <Forbidden module="Consent" />
 
-  const groups = new Map<string, Wording[]>()
-  for (const w of items ?? []) groups.set(w.brand.publicId, [...(groups.get(w.brand.publicId) ?? []), w])
+  const brandCount = new Set((items ?? []).map((w) => w.brand.publicId)).size
+  const f = t.filters
+  const columns: Column<Wording>[] = [
+    { key: "brand", header: "Brand", sortField: "brand", render: (w) => <b>{w.brand.name}</b> },
+    { key: "version", header: "Version", sortField: "version", skel: "badges", render: (w) => <span className="row-actions">
+      <span className="pill grey">v{w.version}</span>{w.latest && <span className="pill green">Current</span>}</span> },
+    { key: "wording", header: "Wording", skel: "two", width: "34%", render: (w) => <span className="cell2"><b>{w.title}</b><span>{w.text}</span></span> },
+    { key: "type", header: "Type", skel: "badge", render: (w) => <span className="pill blue">{CONSENT_TYPE_LABELS[w.consentType]}{w.impliedMonths ? `, ${w.impliedMonths} months` : ""}</span> },
+    { key: "optIns", header: "Opt-ins", sortField: "optIns", className: "num", render: (w) => count(w.optIns) },
+    { key: "added", header: "Added", sortField: "createdAt", skel: "two", render: (w) => <span className="cell2">{when(w.createdAt)}{w.createdBy && <span>{w.createdBy}</span>}</span> },
+    { key: "actions", header: "", render: (w) => can("CONSENT:CREATE") && w.latest && !w.brand.archived &&
+      <button className="btn sm" onClick={() => setAdding(w)}><Plus />New version</button> },
+  ]
+
   return (
     <div className="page">
       <div className="page-head">
-        <h1>Consent wordings</h1>
-        {items && <span className="meta">{count(groups.size)} brand{groups.size === 1 ? "" : "s"} in {me.workspace?.name ?? "this workspace"}</span>}
+        <h1>{items ? `${count(items.length)} Consent wording${items.length === 1 ? "" : "s"}` : "Consent wordings"}</h1>
+        {items && <span className="meta">{count(brandCount)} brand{brandCount === 1 ? "" : "s"} in {me.workspace?.name ?? "this workspace"}</span>}
         <div className="actions">
-          <SelectField className={`filter ${brand ? "on" : ""}`} aria-label="Brand" value={brand} onChange={(e) => setBrand(e.target.value)}>
-            <option value="">Brand: All</option>
-            {brands.map((b) => <option key={b.publicId} value={b.publicId}>Brand: {b.name}</option>)}
-          </SelectField>
           {can("CONSENT:CREATE") && <button className="btn primary" onClick={() => setAdding("new")}><Plus />Add wording</button>}
         </div>
       </div>
@@ -62,42 +77,35 @@ export default function ConsentPage() {
         they were, and every opt-in points at the version the person saw. Consent for one brand never covers another.
       </p>
 
-      {error ? <ErrorState title="Couldn't load the wordings" error={error} onRetry={load} /> : null}
-      {!items && !error && <LoadingState />}
-      {items && items.length === 0 && (
-        <div className="card">
-          <EmptyState icon={<FileText />} title="No wording yet"
+      <DataTable table={t} label="Consent wordings" columns={columns} rowKey={(w) => w.publicId}
+        rowClassName={(w) => (w.latest ? undefined : "muted")}
+        filters={<>
+          <SelectField className={`filter ${f.brand ? "on" : ""}`} aria-label="Brand" value={f.brand ?? ""} onChange={(e) => t.setFilter("brand", e.target.value)}>
+            <option value="">Brand: All</option>
+            {brands.map((b) => <option key={b.publicId} value={b.publicId}>Brand: {b.name}</option>)}
+          </SelectField>
+          <SelectField className={`filter ${f.version ? "on" : ""}`} aria-label="Version" value={f.version ?? ""} onChange={(e) => t.setFilter("version", e.target.value)}>
+            <option value="">Version: All</option>
+            <option value="current">Version: Current only</option>
+            <option value="old">Version: Older ones</option>
+          </SelectField>
+          <SelectField className={`filter ${f.type ? "on" : ""}`} aria-label="Type" value={f.type ?? ""} onChange={(e) => t.setFilter("type", e.target.value)}>
+            <option value="">Type: All</option>
+            {(Object.keys(CONSENT_TYPE_LABELS) as ConsentType[]).map((k) => <option key={k} value={k}>Type: {CONSENT_TYPE_LABELS[k]}</option>)}
+          </SelectField>
+        </>}
+        search={{ placeholder: "Search the wordings", label: "Search wordings" }}
+        errorTitle="Couldn't load the wordings"
+        empty={(d) => {
+          if (d.totalItems > 0) return null
+          if (t.filtered) return <EmptyState icon={<Search />} title="No wordings match" text="Try another search or clear the filters."
+            action={<button className="btn" onClick={t.clearFilters}>Clear filters</button>} />
+          return <EmptyState icon={<FileText />} title="No wording yet"
             text="Add the consent text of each brand's sign-up form before recording opt-ins."
             action={can("CONSENT:CREATE") && <button className="btn primary" onClick={() => setAdding("new")}><Plus />Add wording</button>} />
-        </div>
-      )}
-      <div style={{ display: "grid", gap: "1rem" }}>
-        {[...groups.values()].map((versions) => (
-          <div className="card" key={versions[0].brand.publicId}>
-            <div className="card-head">
-              <h2>{versions[0].brand.name}</h2>
-              <span className="right small muted">{count(versions.length)} version{versions.length === 1 ? "" : "s"}</span>
-              {can("CONSENT:CREATE") && !versions[0].brand.archived &&
-                <button className="btn sm" style={{ marginLeft: "0.75rem" }} onClick={() => setAdding(versions[0])}><Plus />New version</button>}
-            </div>
-            <ol className="card-pad" style={{ listStyle: "none", margin: 0, display: "grid", gap: "0.875rem" }} aria-label={`Wordings of ${versions[0].brand.name}`}>
-              {versions.map((w) => (
-                <li key={w.publicId} className={w.latest ? undefined : "muted"}>
-                  <div style={{ display: "flex", gap: "0.5rem", alignItems: "center", flexWrap: "wrap" }}>
-                    <b>v{w.version} · {w.title}</b>
-                    {w.latest && <span className="pill green">Current</span>}
-                    <span className="pill grey">{CONSENT_TYPE_LABELS[w.consentType]}{w.impliedMonths ? `, ends after ${w.impliedMonths} months` : ""}</span>
-                    <span className="small muted">{count(w.optIns)} opt-in{w.optIns === 1 ? "" : "s"} · {when(w.createdAt)}{w.createdBy ? ` by ${w.createdBy}` : ""}</span>
-                  </div>
-                  <blockquote style={{ margin: "0.375rem 0 0", padding: "0.5rem 0.75rem", borderLeft: "0.1875rem solid var(--border)", whiteSpace: "pre-wrap" }}>{w.text}</blockquote>
-                </li>
-              ))}
-            </ol>
-          </div>
-        ))}
-      </div>
+        }} />
       {adding && <AddWording base={adding === "new" ? null : adding} brands={brands.filter((b) => !b.archived)}
-        onClose={() => setAdding(null)} onAdded={(w) => { toast(`${w.brand.name}: version ${w.version} added`); load() }} />}
+        onClose={() => setAdding(null)} onAdded={(w) => { toast(`${w.brand.name}: version ${w.version} added`); t.refresh() }} />}
     </div>
   )
 }

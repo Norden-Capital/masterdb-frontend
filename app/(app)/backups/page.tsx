@@ -2,14 +2,16 @@
 
 import {
   ArchiveRestore, CalendarClock, CircleCheck, CloudUpload, DatabaseBackup, Ellipsis, FlaskConical, LoaderCircle, Pause,
-  Play, Settings2, Trash2, TriangleAlert,
+  Play, Search, Settings2, Trash2, TriangleAlert,
 } from "lucide-react"
 import { useCallback, useEffect, useState } from "react"
 
 import { ConfirmDialog, SheetForm } from "@/components/md/dialogs"
 import { SelectField } from "@/components/md/select-field"
 import { useSession } from "@/components/md/session"
+import { DataTable } from "@/components/md/data-table"
 import { EmptyState, ErrorState, Forbidden, LoadingState } from "@/components/md/states"
+import { useLocalTable } from "@/components/md/use-local-table"
 import { useToast } from "@/components/md/toast"
 import { FieldError, Modal, OtpInput } from "@/components/md/ui"
 import {
@@ -21,6 +23,12 @@ import {
 } from "@/lib/backups"
 import { when } from "@/lib/format"
 import { bytes } from "@/lib/lists"
+
+const matchFile = (b: BackupItem, _q: string, f: Record<string, string>) => !f.ok || (f.ok === "ok") === b.ok
+const FILE_SORT: Record<string, (a: BackupItem, b: BackupItem) => number> = {
+  createdAt: (a, b) => a.createdAt.localeCompare(b.createdAt),
+  sizeBytes: (a, b) => (a.sizeBytes ?? 0) - (b.sizeBytes ?? 0),
+}
 
 /**
  * Backups (plan M10.3–M10.6), owner only: what the nightly backups did, the
@@ -43,6 +51,8 @@ export default function BackupsPage() {
   }, [])
   useEffect(() => { document.title = "Backups · MasterDB" }, [])
   useEffect(() => { if (can("OWNER")) load() }, [can, load])
+  const files = useLocalTable<BackupItem>({ rows: view?.items ?? null, onReload: load, match: matchFile, filters: { ok: "" }, sorters: FILE_SORT,
+    sort: { field: "createdAt", dir: "desc" }, size: 10 })
   // Keep refreshing while an action waits or runs on the server.
   const running = view ? busy(view.requests) : false
   useEffect(() => {
@@ -122,37 +132,40 @@ export default function BackupsPage() {
           <div className="split-2-3 backup-split">
             <div className="card">
               <div className="card-head"><h2>Backup files</h2><span className="count">{view.items.length}</span></div>
-              {view.items.length === 0 ? (
-                <EmptyState icon={<DatabaseBackup />} title="No backup yet" text="Press Back up now, or wait for the next scheduled one." />
-              ) : (
-                <div className="tbl-scroll">
-                  <table className="t" aria-label="Backup files">
-                    <thead><tr><th>Made</th><th>Size</th><th>Status</th><th style={{ width: "3.5rem" }}><span className="sr-only">Actions</span></th></tr></thead>
-                    <tbody>
-                      {view.items.map((b) => (
-                        <tr key={b.id}>
-                          <td className="cell2"><b>{when(b.createdAt)}</b><span>{KIND_LABEL[b.kind]}{b.offsiteCopied ? " · copied off-site" : ""}</span></td>
-                          <td className="num">{bytes(b.sizeBytes)}</td>
-                          <td>{b.ok ? <span className="pill green">OK</span> : <span className="pill red">Failed</span>}</td>
-                          <td>
-                            <DropdownMenu>
-                              <DropdownMenuTrigger render={<button className="round" style={{ width: "2rem", height: "2rem" }} aria-label={`Actions for the backup of ${when(b.createdAt)}`} />}>
-                                <Ellipsis />
-                              </DropdownMenuTrigger>
-                              <DropdownMenuContent align="end" className="md-menu">
-                                <DropdownMenuItem disabled={!b.ok} onClick={() => setTesting(b)}><FlaskConical />Test restore</DropdownMenuItem>
-                                <DropdownMenuItem disabled={!b.ok} variant="destructive" onClick={() => setRestoring(b)}><ArchiveRestore />Restore over live data</DropdownMenuItem>
-                                <DropdownMenuSeparator />
-                                <DropdownMenuItem variant="destructive" onClick={() => setDeleting(b)}><Trash2 />Delete</DropdownMenuItem>
-                              </DropdownMenuContent>
-                            </DropdownMenu>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
+              <DataTable table={files} label="Backup files" rowKey={(b) => String(b.id)} errorTitle="Couldn't load the backups"
+                filters={<SelectField className={`filter ${files.filters.ok ? "on" : ""}`} aria-label="Status" value={files.filters.ok ?? ""} onChange={(e) => files.setFilter("ok", e.target.value)}>
+                  <option value="">Status: All</option>
+                  <option value="ok">Status: OK</option>
+                  <option value="failed">Status: Failed</option>
+                </SelectField>}
+                columns={[
+                  { key: "made", header: "Made", sortField: "createdAt", skel: "two", render: (b) => <span className="cell2"><b>{when(b.createdAt)}</b><span>{KIND_LABEL[b.kind]}{b.offsiteCopied ? " · copied off-site" : ""}</span></span> },
+                  { key: "size", header: "Size", sortField: "sizeBytes", className: "num", render: (b) => bytes(b.sizeBytes) },
+                  { key: "status", header: "Status", skel: "badge", render: (b) => b.ok ? <span className="pill green">OK</span> : <span className="pill red">Failed</span> },
+                  { key: "actions", header: "", width: "3.5rem", render: (b) => (
+                    <DropdownMenu>
+                      <DropdownMenuTrigger render={<button className="btn sm icon-only" aria-label={`Actions for the backup of ${when(b.createdAt)}`} />}>
+                        <Ellipsis />
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end" className="md-menu">
+                        <DropdownMenuItem disabled={!b.ok} onClick={() => setTesting(b)}><FlaskConical />Test restore</DropdownMenuItem>
+                        <DropdownMenuItem disabled={!b.ok} variant="destructive" onClick={() => setRestoring(b)}><ArchiveRestore />Restore over live data</DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem variant="destructive" onClick={() => setDeleting(b)}><Trash2 />Delete</DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  ) },
+                ]}
+                rowBusy={(b) => {
+                  const r = view.requests.find((x) => x.backupId === b.id && (x.status === "QUEUED" || x.status === "RUNNING"))
+                  return r ? { label: `${ACTION_LABEL[r.action]}…` } : null
+                }}
+                empty={(d) => {
+                  if (d.totalItems > 0) return null
+                  if (files.filtered) return <EmptyState icon={<Search />} title="No backups match" text="Try another status."
+                    action={<button className="btn" onClick={files.clearFilters}>Clear filters</button>} />
+                  return <EmptyState icon={<DatabaseBackup />} title="No backup yet" text="Press Back up now, or wait for the next scheduled one." />
+                }} />
             </div>
 
             <div className="card">

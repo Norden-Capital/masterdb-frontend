@@ -45,7 +45,8 @@ describe("Validation results page", () => {
     fireEvent.change(screen.getByLabelText("Search jobs"), { target: { value: "march" } })
     await waitFor(() => expect(calls.some((c) => c.url.includes("q=march"))).toBe(true))
 
-    fireEvent.click(screen.getByLabelText("Select March leads"))
+    // A new search shows skeleton rows until its answer is here.
+    fireEvent.click(await screen.findByLabelText("Select March leads"))
     fireEvent.click(screen.getByLabelText("Select Busy one"))
     fireEvent.click(screen.getByRole("button", { name: "Delete selected (2)" }))
     fireEvent.click(await screen.findByRole("button", { name: "Delete 2 jobs" }))

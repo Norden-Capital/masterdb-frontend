@@ -1,11 +1,13 @@
 "use client"
 
-import { Building2, Pencil, Plus, Trash2 } from "lucide-react"
-import { useCallback, useEffect, useState } from "react"
+import { Building2, Pencil, Plus, Search, Trash2 } from "lucide-react"
+import { useEffect, useState } from "react"
 
 import { ConfirmDialog, SheetForm } from "@/components/md/dialogs"
 import { useSession } from "@/components/md/session"
-import { EmptyState, ErrorState, Forbidden, LoadingState } from "@/components/md/states"
+import { type Column, DataTable } from "@/components/md/data-table"
+import { EmptyState, Forbidden } from "@/components/md/states"
+import { hasText, useLocalTable } from "@/components/md/use-local-table"
 import { useToast } from "@/components/md/toast"
 import { FieldError } from "@/components/md/ui"
 import { api, ApiError } from "@/lib/api"
@@ -13,6 +15,16 @@ import { count } from "@/lib/table"
 import type { WorkspaceView } from "@/lib/types"
 
 const PATH = "/api/v1/workspaces"
+const loadWorkspaces = () => api<WorkspaceView[]>(PATH)
+const matchWorkspace = (w: WorkspaceView, q: string) => hasText(q, w.name)
+const inUse = (w: WorkspaceView) => w.lists + w.validationJobs + w.singleChecks + (w.brands ?? 0) > 0
+const WS_SORT: Record<string, (a: WorkspaceView, b: WorkspaceView) => number> = {
+  name: (a, b) => a.name.localeCompare(b.name),
+  brands: (a, b) => (a.brands ?? 0) - (b.brands ?? 0),
+  lists: (a, b) => a.lists - b.lists,
+  validationJobs: (a, b) => a.validationJobs - b.validationJobs,
+  singleChecks: (a, b) => a.singleChecks - b.singleChecks,
+}
 
 /**
  * Owner only (Administration): the businesses, one workspace each. Rename,
@@ -23,19 +35,12 @@ const PATH = "/api/v1/workspaces"
 export default function WorkspacesPage() {
   const { can, refresh } = useSession()
   const toast = useToast()
-  const [items, setItems] = useState<WorkspaceView[] | null>(null)
-  const [error, setError] = useState<unknown>(null)
   const [editing, setEditing] = useState<WorkspaceView | "new" | null>(null)
   const [removing, setRemoving] = useState<WorkspaceView | null>(null)
+  const t = useLocalTable<WorkspaceView>({ load: loadWorkspaces, enabled: can("OWNER"), match: matchWorkspace, sorters: WS_SORT })
+  const items = t.all
 
-  const load = useCallback(() => {
-    api<WorkspaceView[]>(PATH).then((w) => { setError(null); setItems(w) }, setError)
-  }, [])
-
-  useEffect(() => {
-    document.title = "Workspaces · MasterDB"
-    if (can("OWNER")) load()
-  }, [can, load])
+  useEffect(() => { document.title = "Workspaces · MasterDB" }, [])
 
   if (!can("OWNER")) return <Forbidden module="workspaces" />
 
@@ -43,16 +48,27 @@ export default function WorkspacesPage() {
     // A 409 (it still holds data, or it is the last one) stays in the dialog with the backend's reason.
     await api(`${PATH}/${w.publicId}`, { method: "DELETE" })
     toast(`${w.name} deleted`)
-    load()
+    t.refresh()
     await refresh()
   }
 
-  const inUse = (w: WorkspaceView) => w.lists + w.validationJobs + w.singleChecks + (w.brands ?? 0) > 0
+  const columns: Column<WorkspaceView>[] = [
+    { key: "name", header: "Name", sortField: "name", skel: "two", render: (w) => <span className="cell2"><b>{w.name}</b>{w.current && <span>You are working here</span>}</span> },
+    { key: "brands", header: "Brands", sortField: "brands", className: "num", render: (w) => count(w.brands ?? 0) },
+    { key: "lists", header: "Lists", sortField: "lists", className: "num", render: (w) => count(w.lists) },
+    { key: "jobs", header: "Validation jobs", sortField: "validationJobs", className: "num", render: (w) => count(w.validationJobs) },
+    { key: "checks", header: "Single checks", sortField: "singleChecks", className: "num", render: (w) => count(w.singleChecks) },
+    { key: "actions", header: "", render: (w) => <span className="row-actions">
+      <button className="btn sm" onClick={() => setEditing(w)} aria-label={`Rename ${w.name}`}><Pencil />Rename</button>
+      <button className="btn sm icon-only text-danger" onClick={() => setRemoving(w)} aria-label={`Delete ${w.name}`}
+        title={inUse(w) ? "Holds data: only an empty workspace can be deleted" : "Delete"}><Trash2 /></button>
+    </span> },
+  ]
   return (
     <div className="page">
       <div className="page-head">
-        <h1>Workspaces</h1>
-        {items && <span className="meta">{items.length} business{items.length === 1 ? "" : "es"}</span>}
+        <h1>{items ? `${count(items.length)} Workspace${items.length === 1 ? "" : "s"}` : "Workspaces"}</h1>
+        {items && <span className="meta">one per business</span>}
         <div className="actions">
           <button className="btn primary" onClick={() => setEditing("new")}><Plus />Add workspace</button>
         </div>
@@ -62,46 +78,20 @@ export default function WorkspacesPage() {
         servers, DNS and users are shared (each business sees only the contacts linked to its brands). You see every workspace; choose which ones each Admin can use on their user page.
       </p>
 
-      {error ? <ErrorState title="Couldn't load the workspaces" error={error} onRetry={load} /> : null}
-      {!items && !error && <LoadingState />}
-      {items && items.length === 0 && (
-        <div className="card">
-          <EmptyState icon={<Building2 />} title="No workspace yet" text="Add one for each business."
+      <DataTable table={t} label="Workspaces" columns={columns} rowKey={(w) => w.publicId}
+        search={{ placeholder: "Search workspaces", label: "Search workspaces" }}
+        errorTitle="Couldn't load the workspaces"
+        empty={(d) => {
+          if (d.totalItems > 0) return null
+          if (t.filtered) return <EmptyState icon={<Search />} title="No workspaces match" text="Try another search."
+            action={<button className="btn" onClick={t.clearFilters}>Clear filters</button>} />
+          return <EmptyState icon={<Building2 />} title="No workspace yet" text="Add one for each business."
             action={<button className="btn primary" onClick={() => setEditing("new")}><Plus />Add workspace</button>} />
-        </div>
-      )}
-      {items && items.length > 0 && (
-        <div className="table-card">
-          <div className="tbl-scroll">
-            <table className="t" aria-label="Workspaces">
-              <thead>
-                <tr><th>Name</th><th>Brands</th><th>Lists</th><th>Validation jobs</th><th>Single checks</th>
-                  <th><span className="sr-only">Actions</span></th></tr>
-              </thead>
-              <tbody>
-                {items.map((w) => (
-                  <tr key={w.publicId}>
-                    <td className="cell2"><b>{w.name}</b>{w.current && <span>You are working here</span>}</td>
-                    <td className="num">{count(w.brands ?? 0)}</td>
-                    <td className="num">{count(w.lists)}</td>
-                    <td className="num">{count(w.validationJobs)}</td>
-                    <td className="num">{count(w.singleChecks)}</td>
-                    <td className="actions-cell" style={{ whiteSpace: "nowrap" }}>
-                      <button className="btn" onClick={() => setEditing(w)} aria-label={`Rename ${w.name}`}><Pencil />Rename</button>
-                      <button className="btn text-danger" onClick={() => setRemoving(w)} aria-label={`Delete ${w.name}`}
-                        title={inUse(w) ? "Holds data: only an empty workspace can be deleted" : "Delete"}><Trash2 /></button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
+        }} />
 
       {editing && (
         <NameForm workspace={editing === "new" ? null : editing} onClose={() => setEditing(null)}
-          onSaved={(name, added) => { load(); refresh(); toast(added ? `${name} added` : `Renamed to ${name}`) }} />
+          onSaved={(name, added) => { t.refresh(); refresh(); toast(added ? `${name} added` : `Renamed to ${name}`) }} />
       )}
       <ConfirmDialog open={!!removing} onClose={() => setRemoving(null)} danger icon={<Trash2 />}
         title={`Delete ${removing?.name ?? ""}?`}

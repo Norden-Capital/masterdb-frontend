@@ -44,7 +44,7 @@ export function JobView() {
   const emails = useTableQuery<EmailResult>({
     path: `/api/v1/validation/jobs/${id}/emails`, enabled: can("VALIDATION:VIEW"), size: 25, filters: { category: "" },
   })
-  const reloadEmails = emails.reload
+  const reloadEmails = emails.refresh
   const checked = job?.checked
   useEffect(() => {
     if (checked !== undefined) reloadEmails()

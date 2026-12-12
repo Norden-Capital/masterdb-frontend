@@ -39,12 +39,12 @@ export default function ListsPage() {
   }, [can, reloadKey])
   // Lists still uploading, importing or being validated: refresh their numbers.
   const busy = t.data?.items.some((l) => ["DOWNLOADING", "QUEUED", "IMPORTING"].includes(l.status) || l.validation?.running)
-  const reload = t.reload
+  const refresh = t.refresh
   useEffect(() => {
     if (!busy) return
-    const timer = setInterval(reload, 5000)
+    const timer = setInterval(refresh, 5000)
     return () => clearInterval(timer)
-  }, [busy, reload])
+  }, [busy, refresh])
 
   if (!can("LISTS:VIEW")) return <Forbidden module="Lists" />
 
@@ -93,6 +93,9 @@ export default function ListsPage() {
         <div className="actions">{can("LISTS:CREATE") && <button className="btn primary" onClick={() => setAdding(true)}><Upload />Upload list to check</button>}</div>
       </div>
       <DataTable
+        rowBusy={(l) => l.status === "IMPORTING" && l.progress?.total
+          ? { label: "Importing…", progress: Math.round((l.progress.done / l.progress.total) * 100) }
+          : l.status === "DOWNLOADING" || l.status === "QUEUED" ? { label: l.status === "QUEUED" ? "Waiting…" : "Downloading…" } : null}
         filters={<>
         {facet("esp", "ESP")}
         {facet("country", "Country")}

@@ -396,7 +396,7 @@ function AccentPicker({ value, saved, template, onChange }: {
             <div className="st-pop" role="dialog" aria-label="Add a colour">
               <div className="st-pop-row">
                 <span className="st-pop-input">
-                  <span className={`st-pop-swatch${typed ? "" : " empty"}`} style={typed ? { background: typed } : undefined} />
+                  <span className={`st-pop-swatch${typed ? "" : " is-blank"}`} style={typed ? { background: typed } : undefined} />
                   <input ref={field} className="input mono" aria-label="Hex code" aria-invalid={error || undefined}
                     placeholder="#ff6b45" maxLength={7} spellCheck={false} autoComplete="off" value={text}
                     onChange={(e) => { setText(e.target.value); setError(false) }}

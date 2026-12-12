@@ -150,6 +150,7 @@ function HeldRows({ list, canDecide, onDecide }: { list: ListItem; canDecide: bo
         label="Held rows"
         columns={columns}
         rowKey={(r) => String(r.seq)}
+        rowLabel={(r) => r.email}
         search={{ placeholder: "Search by email", label: "Search held rows" }}
         filters={<>
           <SelectField className={`filter ${t.filters.reason ? "on" : ""}`} aria-label="Why held" value={t.filters.reason ?? ""} onChange={(e) => t.setFilter("reason", e.target.value)}>

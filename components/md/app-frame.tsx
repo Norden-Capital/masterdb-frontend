@@ -2,7 +2,7 @@
 
 import {
   Activity, Building2, ClipboardList, DatabaseBackup, Download, Ellipsis, FileDown, Filter, Globe, History, KeyRound, Layers,
-  List, LogOut, MailCheck, Mails, MailX, Palette, PanelLeftClose, PanelLeftOpen, Plus, Scale, Server, ShieldCheck, SlidersHorizontal,
+  List, MailCheck, Mails, MailX, Palette, PanelLeftClose, PanelLeftOpen, Plus, Scale, Server, ShieldCheck, SlidersHorizontal,
   SlidersVertical, Store, Tag, Upload, UserCog, UserRound, UsersRound,
 } from "lucide-react"
 import Link from "next/link"
@@ -10,14 +10,11 @@ import { usePathname } from "next/navigation"
 import { Fragment, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react"
 
 import {
-  AdminIcon, AudiencesIcon, ContactsIcon, DashboardIcon, DnsIcon, HelpIcon, ListsIcon, LogoutIcon, ServersIcon, SettingsIcon, ValidationIcon,
+  AdminIcon, AudiencesIcon, ContactsIcon, DashboardIcon, DnsIcon, HelpIcon, ListsIcon, ServersIcon, SettingsIcon, ValidationIcon,
 } from "@/components/md/rail-icons"
 import { CrumbProvider, usePageCrumbs } from "@/components/md/crumbs"
 import { useSession } from "@/components/md/session"
-import {
-  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter,
-  AlertDialogHeader, AlertDialogTitle,
-} from "@/components/ui/alert-dialog"
+import { LogoutDialog, LogoutIcon } from "@/components/md/logout"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { initials } from "@/lib/format"
 import {
@@ -143,7 +140,7 @@ export function AppFrame({ children }: { children: React.ReactNode }) {
 }
 
 function Frame({ children }: { children: React.ReactNode }) {
-  const { me, can, logout } = useSession()
+  const { me, can } = useSession()
   const pathname = usePathname()
   const pageCrumbs = usePageCrumbs()
   const [more, setMore] = useState(false)
@@ -326,29 +323,14 @@ function Frame({ children }: { children: React.ReactNode }) {
               <hr />
               <Link role="menuitem" href="/settings/general" onClick={() => setMore(false)}><UserRound />Settings</Link>
               <button role="menuitem" className="more-logout" onClick={() => { setMore(false); setConfirmLogout(true) }}>
-                <LogOut />Log out
+                <LogoutIcon />Log out
               </button>
             </div>
           )}
         </div>
       </nav>
 
-      <AlertDialog open={confirmLogout} onOpenChange={setConfirmLogout}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Log out of MasterDB?</AlertDialogTitle>
-            <AlertDialogDescription>
-              You&apos;ll need your password and a two-factor code to log in again. Running jobs keep going.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction className="bg-destructive text-white hover:bg-destructive/90" onClick={() => { setConfirmLogout(false); logout() }}>
-              Log out
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <LogoutDialog open={confirmLogout} onOpenChange={setConfirmLogout} />
     </div>
   )
 }

@@ -142,7 +142,8 @@ export function SegmentEditor({ segment, onClose, onSaved }: {
           <SelectField id="s-source" className="input" value={d.firstSource ?? ""}
             onChange={(e) => set("firstSource", (e.target.value || null) as SegmentDefinition["firstSource"])}>
             <option value="">Any</option>
-            <option value="LIST_IMPORT">List import</option>
+            <option value="CONTACT_IMPORT">Import</option>
+            <option value="LIST_IMPORT">List (before imports)</option>
             <option value="MANUAL">Added by hand</option>
           </SelectField>
         </div>

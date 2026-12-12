@@ -146,7 +146,8 @@ function AllBusinesses({ all, current }: { all: NonNullable<DashboardOverview["a
 
 function ContactsCard({ c, canOpen }: { c: NonNullable<DashboardOverview["contacts"]>; canOpen: boolean }) {
   const max = Math.max(1, ...c.byBrand.map((b) => b.contacts))
-  const imported = c.bySourceType.find((t) => t.type === "LIST_IMPORT")?.contacts ?? 0
+  const imported = c.bySourceType.find((t) => t.type === "CONTACT_IMPORT")?.contacts ?? 0
+  const fromLists = c.bySourceType.find((t) => t.type === "LIST_IMPORT")?.contacts ?? 0
   const manual = c.bySourceType.find((t) => t.type === "MANUAL")?.contacts ?? 0
   return (
     <Card id="dash-contacts" icon={<Users />} title="Contacts" link={canOpen ? { href: "/contacts", label: "Open contacts" } : undefined}>
@@ -169,7 +170,8 @@ function ContactsCard({ c, canOpen }: { c: NonNullable<DashboardOverview["contac
       )}
       <h3 className="dash-sub">By first source</h3>
       <Split label="First source" parts={[
-        { label: "List import", value: imported, color: "var(--series-contacts)" },
+        { label: "Import", value: imported, color: "var(--series-contacts)" },
+        ...(fromLists ? [{ label: "List (before imports)", value: fromLists, color: "var(--amber-bd)" }] : []),
         { label: "Added by hand", value: manual, color: "var(--grey-bd)" },
       ]} />
       {c.topSources.length > 0 && (
@@ -267,9 +269,9 @@ const LIST_STATUS: Record<string, string> = { READY: "green", REVIEW: "amber", F
 
 function ImportsCard({ i }: { i: NonNullable<DashboardOverview["imports"]> }) {
   return (
-    <Card id="dash-imports" icon={<FileUp />} title="Imports" link={{ href: "/lists/emails", label: "Open lists" }}>
+    <Card id="dash-imports" icon={<FileUp />} title="Contacts imports" link={{ href: "/contacts/import", label: "Open Import" }}>
       <div className="dash-numbers">
-        <Num label="Held rows waiting" value={i.heldRows} meta={`${count(i.listsInReview)} lists in review`} />
+        <Num label="Held rows waiting" value={i.heldRows} meta={`${count(i.listsInReview)} file${i.listsInReview === 1 ? "" : "s"} in review`} />
         <Num label="Duplicate files refused" value={i.duplicatesRefused30Days} meta={`Last 30 days · ${count(i.duplicatesRefused)} in all`} />
       </div>
       {i.reviewLists.length > 0 && (
@@ -278,20 +280,20 @@ function ImportsCard({ i }: { i: NonNullable<DashboardOverview["imports"]> }) {
           <ul className="dash-list">
             {i.reviewLists.map((l) => (
               <li key={l.publicId}>
-                {i.canReview ? <Link className="link truncate" href={`/lists/emails/${l.publicId}`}>{l.name}</Link> : <span className="truncate">{l.name}</span>}
+                <Link className="link truncate" href={`/contacts/import/${l.publicId}`}>{l.name}</Link>
                 <span className="muted small num">{count(l.held)} held{l.status === "REVIEW" ? " · not imported yet" : ""}</span>
               </li>
             ))}
           </ul>
         </>
       )}
-      <h3 className="dash-sub">Recent lists</h3>
-      {i.recent.length === 0 ? <p className="muted small">No lists yet.</p> : (
+      <h3 className="dash-sub">Recent imports</h3>
+      {i.recent.length === 0 ? <p className="muted small">No import yet.</p> : (
         <ul className="dash-list">
           {i.recent.map((l) => (
             <li key={l.publicId}>
-              <Link className="link truncate" href={`/lists/emails/${l.publicId}`}>{l.name}</Link>
-              <span className="muted small num">{count(l.records)} rows · {relative(l.createdAt)}</span>
+              <Link className="link truncate" href={`/contacts/import/${l.publicId}`}>{l.name}</Link>
+              <span className="muted small num">{count(l.records)} contacts · {relative(l.createdAt)}</span>
               <span className={`pill ${LIST_STATUS[l.status] ?? "grey"}`}>{l.status.charAt(0) + l.status.slice(1).toLowerCase()}</span>
             </li>
           ))}

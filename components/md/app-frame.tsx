@@ -1,13 +1,18 @@
 "use client"
 
-import { Building2, Ellipsis, LogOut, UserRound } from "lucide-react"
+import {
+  Activity, Building2, ClipboardList, DatabaseBackup, Download, Ellipsis, FileDown, Filter, Globe, History, KeyRound, Layers,
+  List, LogOut, MailCheck, Mails, MailX, PanelLeftClose, PanelLeftOpen, Plus, Scale, Server, ShieldCheck, SlidersHorizontal,
+  SlidersVertical, Store, Tag, Upload, UserCog, UserRound, UsersRound,
+} from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Fragment, useEffect, useRef, useState } from "react"
+import { Fragment, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react"
 
 import {
-  AdminIcon, AudiencesIcon, ContactsIcon, DashboardIcon, DnsIcon, HelpIcon, ListsIcon, LogoutIcon, ServersIcon, SettingsIcon, UsersIcon, ValidationIcon,
+  AdminIcon, AudiencesIcon, ContactsIcon, DashboardIcon, DnsIcon, HelpIcon, ListsIcon, LogoutIcon, ServersIcon, SettingsIcon, ValidationIcon,
 } from "@/components/md/rail-icons"
+import { CrumbProvider, usePageCrumbs } from "@/components/md/crumbs"
 import { useSession } from "@/components/md/session"
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter,
@@ -15,76 +20,147 @@ import {
 } from "@/components/ui/alert-dialog"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { initials } from "@/lib/format"
-import { activeTab, moduleFor, moduleHref, type NavModule, visibleModules, visibleTabs } from "@/lib/nav"
+import {
+  activeTab, crumbs, moduleFor, moduleHref, type NavModule, type NavPage, visibleExtra, visibleModules, visibleTabs,
+} from "@/lib/nav"
 import { CHOOSE_PATH, isWorkspacePage } from "@/lib/workspaces"
 import { WorkspaceSwitcher } from "@/components/md/workspace-switcher"
 import { EmptyState } from "@/components/md/states"
 
-type Module = NavModule & { icon: React.ComponentType<React.SVGProps<SVGSVGElement>> }
+type Icon = React.ComponentType<React.SVGProps<SVGSVGElement>>
+type Page = NavPage & { icon: Icon }
+type Module = NavModule & { icon: Icon; tabs: Page[]; extra?: Page[] }
 
 /**
- * The menu: modules in the icon rail, each module's pages as tabs under the
- * top bar. Pages the user may not open are hidden (the API checks again).
- * "Add …" pages are reached from the button on the module's list page.
+ * The menu (design/dual-sidebar, variant A): sections in the icon rail; the
+ * section's pages in the second sidebar next to it, "Add …" pages under a
+ * divider at its bottom. Pages the user may not open are hidden (the API
+ * checks again); a section with fewer than two pages has no second sidebar.
  */
 const MODULES: Module[] = [
-  { key: "dashboard", label: "Dashboard", icon: DashboardIcon, tabs: [{ label: "Dashboard", href: "/" }] },
+  { key: "dashboard", label: "Dashboard", icon: DashboardIcon, tabs: [{ label: "Dashboard", href: "/", icon: DashboardIcon }] },
   { key: "contacts", label: "Contacts", icon: ContactsIcon,
     tabs: [
-      { label: "Contacts", href: "/contacts", perm: "CONTACTS:VIEW" },
-      { label: "Brands", href: "/contacts/brands", perm: "BRANDS:VIEW" },
-      { label: "Consent", href: "/contacts/consent", perm: "CONSENT:VIEW" },
-      { label: "Do Not Email", href: "/contacts/do-not-email", perm: "DO_NOT_EMAIL:VIEW" },
-      { label: "Tags", href: "/contacts/tags", perm: "TAGS:VIEW" },
+      { label: "Import", href: "/contacts/import", perm: "CONTACTS:IMPORT", cta: true, icon: Upload },
+      { label: "Contacts", href: "/contacts", perm: "CONTACTS:VIEW", icon: UsersRound },
+      { label: "Brands", href: "/contacts/brands", perm: "BRANDS:VIEW", icon: Store },
+      { label: "Consent", href: "/contacts/consent", perm: "CONSENT:VIEW", icon: ShieldCheck },
+      { label: "Do Not Email", href: "/contacts/do-not-email", perm: "DO_NOT_EMAIL:VIEW", icon: MailX },
+      { label: "Tags", href: "/contacts/tags", perm: "TAGS:VIEW", icon: Tag },
     ] },
   { key: "audiences", label: "Audiences", icon: AudiencesIcon,
     tabs: [
-      { label: "Audience builder", href: "/audiences", perm: "AUDIENCES:VIEW" },
-      { label: "Exports", href: "/audiences/exports", perm: "AUDIENCES:VIEW" },
-      { label: "Segments", href: "/audiences/segments", perm: "SEGMENTS:VIEW" },
-      { label: "Sending rules", href: "/audiences/rules", perm: "SENDING_RULES:VIEW" },
+      { label: "Segments", href: "/audiences/segments", perm: "SEGMENTS:VIEW", icon: Filter },
+      { label: "Audience builder", href: "/audiences", perm: "AUDIENCES:VIEW", icon: SlidersHorizontal },
+      { label: "Exports", href: "/audiences/exports", perm: "AUDIENCES:VIEW", icon: FileDown },
+      { label: "Sending rules", href: "/audiences/rules", perm: "SENDING_RULES:VIEW", icon: Scale },
     ] },
   { key: "lists", label: "Lists", icon: ListsIcon,
-    tabs: [{ label: "Lists", href: "/lists/emails", perm: "LISTS:VIEW" }],
-    extra: [{ label: "Add list", href: "/lists/add", perm: "LISTS:CREATE" }] },
+    tabs: [{ label: "Lists", href: "/lists/emails", perm: "LISTS:VIEW", icon: List }],
+    extra: [{ label: "Upload list to check", href: "/lists/add", perm: "LISTS:CREATE", icon: Upload }] },
   { key: "validation", label: "Validation", icon: ValidationIcon, tabs: [
-    { label: "Check one email", href: "/validation/check", perm: "VALIDATION:VIEW" },
-    { label: "Bulk validation", href: "/validation/bulk", perm: "VALIDATION:VIEW" },
-    { label: "Results", href: "/validation/results", perm: "VALIDATION:VIEW" },
-    { label: "List status", href: "/validation/status", perm: "VALIDATION:VIEW" },
+    { label: "Check one email", href: "/validation/check", perm: "VALIDATION:VIEW", icon: MailCheck },
+    { label: "Bulk validation", href: "/validation/bulk", perm: "VALIDATION:VIEW", icon: Layers },
+    { label: "Results", href: "/validation/results", perm: "VALIDATION:VIEW", icon: ClipboardList },
+    { label: "List status", href: "/validation/status", perm: "VALIDATION:VIEW", icon: Activity },
   ] },
   { key: "dns", label: "DNS", icon: DnsIcon,
-    tabs: [{ label: "Domains", href: "/dns/domains", perm: "DNS:VIEW" }, { label: "Namecheap accounts", href: "/dns/namecheap", perm: "DNS:VIEW" }],
-    extra: [{ label: "Add domain", href: "/dns/add-domain", perm: "DNS:CREATE" }] },
+    tabs: [
+      { label: "Domains", href: "/dns/domains", perm: "DNS:VIEW", icon: Globe },
+      { label: "Namecheap accounts", href: "/dns/namecheap", perm: "DNS:VIEW", icon: KeyRound },
+    ],
+    extra: [{ label: "Add domain", href: "/dns/add-domain", perm: "DNS:CREATE", icon: Plus }] },
   { key: "servers", label: "Servers", icon: ServersIcon,
     tabs: [
-      { label: "Servers", href: "/servers/list", perm: "SERVERS:VIEW" },
-      { label: "MTA list", href: "/mta/list", perm: "MTA:VIEW" },
-      { label: "MTA manager", href: "/mta/manager", perm: "MTA:VIEW" },
+      { label: "Servers", href: "/servers/list", perm: "SERVERS:VIEW", icon: Server },
+      { label: "MTA list", href: "/mta/list", perm: "MTA:VIEW", icon: Mails },
+      { label: "MTA manager", href: "/mta/manager", perm: "MTA:VIEW", icon: SlidersVertical },
     ],
-    extra: [{ label: "Add VPS server", href: "/servers/add", perm: "SERVERS:CREATE" }, { label: "Install MTA", href: "/mta/install", perm: "MTA:CREATE" }] },
-  { key: "users", label: "Users", icon: UsersIcon,
-    tabs: [{ label: "Users & permissions", href: "/users", perm: "USERS:VIEW" }] },
-  // Owner only ("OWNER" is no real permission: only the owner passes `can`); the API checks again.
+    extra: [
+      { label: "Add VPS server", href: "/servers/add", perm: "SERVERS:CREATE", icon: Plus },
+      { label: "Install MTA", href: "/mta/install", perm: "MTA:CREATE", icon: Download },
+    ] },
+  // "OWNER" is no real permission: only the owner passes `can`; the API checks again.
   { key: "admin", label: "Administration", icon: AdminIcon,
     tabs: [
-      { label: "Activity log", href: "/activity", perm: "OWNER" },
-      { label: "Backups", href: "/backups", perm: "OWNER" },
-      { label: "Workspaces", href: "/workspaces", perm: "OWNER" },
+      { label: "Users & permissions", href: "/users", perm: "USERS:VIEW", icon: UserCog },
+      { label: "Activity log", href: "/activity", perm: "OWNER", icon: History },
+      { label: "Backups", href: "/backups", perm: "OWNER", icon: DatabaseBackup },
+      { label: "Workspaces", href: "/workspaces", perm: "OWNER", icon: Building2 },
     ] },
-  { key: "account", label: "My account", icon: UserRound, hidden: true, tabs: [{ label: "My account", href: "/account" }] },
-  { key: "dev", label: "Components", icon: DashboardIcon, hidden: true, tabs: [{ label: "Components", href: "/dev/components" }] },
+  { key: "account", label: "Settings", icon: UserRound, hidden: true, tabs: [{ label: "Settings", href: "/account", icon: UserRound }] },
+  { key: "dev", label: "Components", icon: DashboardIcon, hidden: true, tabs: [{ label: "Components", href: "/dev/components", icon: DashboardIcon }] },
 ]
 
 /** Phone bottom bar: these four, then "More" for the rest. */
 const BOTTOM = ["dashboard", "lists", "validation", "servers"]
 
+/** The second sidebar's fold choice (remembered for every section); none = open, folded by itself under 1280 px. */
+const FOLD_KEY = "md.subnav"
+type Fold = "open" | "folded" | null
+
+const NARROW = "(max-width: 1279px)"
+
+function subscribeNarrow(cb: () => void) {
+  const mq = window.matchMedia(NARROW)
+  mq.addEventListener("change", cb)
+  return () => mq.removeEventListener("change", cb)
+}
+
+/** Under 1280 px the second sidebar folds by itself (unless the user unfolded it). */
+function useNarrow(): boolean {
+  return useSyncExternalStore(subscribeNarrow, () => window.matchMedia(NARROW).matches, () => false)
+}
+
+const foldListeners = new Set<() => void>()
+
+function subscribeFold(cb: () => void) {
+  foldListeners.add(cb)
+  window.addEventListener("storage", cb)
+  return () => {
+    foldListeners.delete(cb)
+    window.removeEventListener("storage", cb)
+  }
+}
+
+function readFold(): Fold {
+  const v = window.localStorage.getItem(FOLD_KEY)
+  return v === "open" || v === "folded" ? v : null
+}
+
+function saveFold(v: Fold) {
+  if (v) window.localStorage.setItem(FOLD_KEY, v)
+  foldListeners.forEach((cb) => cb())
+}
+
 export function AppFrame({ children }: { children: React.ReactNode }) {
+  return <CrumbProvider><Frame>{children}</Frame></CrumbProvider>
+}
+
+function Frame({ children }: { children: React.ReactNode }) {
   const { me, can, logout } = useSession()
   const pathname = usePathname()
+  const pageCrumbs = usePageCrumbs()
   const [more, setMore] = useState(false)
   const [confirmLogout, setConfirmLogout] = useState(false)
+  const fold = useSyncExternalStore(subscribeFold, readFold, () => null)
+  const narrow = useNarrow()
   const moreRef = useRef<HTMLDivElement>(null)
+
+  const folded = fold === "folded" || (fold === null && narrow)
+  const toggleFold = useCallback(() => saveFold(folded ? "open" : "folded"), [folded])
+
+  // "[" folds or unfolds the second sidebar (not while typing).
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== "[" || e.ctrlKey || e.metaKey || e.altKey) return
+      const t = e.target as HTMLElement | null
+      if (t && (t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName))) return
+      toggleFold()
+    }
+    document.addEventListener("keydown", key)
+    return () => document.removeEventListener("keydown", key)
+  }, [toggleFold])
 
   useEffect(() => {
     if (!more) return
@@ -100,22 +176,51 @@ export function AppFrame({ children }: { children: React.ReactNode }) {
 
   const modules = visibleModules(MODULES, can)
   const current = moduleFor(MODULES, pathname)
-  const tabs = current ? visibleTabs(current, can) : []
+  const tabs = (current ? visibleTabs(current, can) : []) as Page[]
+  const extra = (current ? visibleExtra(current, can) : []) as Page[]
   const tab = current ? activeTab(current, pathname) : undefined
+  const onExtra = extra.find((p) => pathname === p.href || pathname.startsWith(`${p.href}/`))
+  const showSubnav = !!current && !current.hidden && tabs.length > 1
+  const trail = crumbs(current, pathname, can, pageCrumbs)
   const bottom = BOTTOM.map((k) => modules.find((m) => m.key === k)).filter((m): m is Module => !!m)
   const rest = modules.filter((m) => !BOTTOM.includes(m.key))
+  const ctas = tabs.filter((t) => t.cta)
+  const pages = tabs.filter((t) => !t.cta)
+
+  const item = (p: Page, kind: "page" | "cta" | "add") => {
+    const Icon = p.icon
+    const active = kind === "add" ? onExtra?.href === p.href : tab?.href === p.href
+    const link = (
+      <Link key={p.href} href={p.href} className={`sub-item ${kind} ${active ? "active" : ""}`}
+        aria-current={active ? "page" : undefined} aria-label={folded ? p.label : undefined}>
+        <Icon /><span className="lbl">{p.label}</span>
+      </Link>
+    )
+    return folded ? <RailTip key={p.href} label={p.label}>{link}</RailTip> : link
+  }
 
   return (
-    <div className="app collapsed">
+    <div className={`app collapsed ${showSubnav ? "has-subnav" : ""}`}>
       <header className="topbar">
-        <Link className="logo" href="/"><span className="logo-mark">M</span>MasterDB</Link>
-        <span className="tb-div" />
         <WorkspaceSwitcher />
         <span className="tb-div hide-sm" />
-        <span className="tb-title">{current?.label ?? ""}</span>
+        <nav className="tb-crumbs" aria-label="Breadcrumb">
+          <ol>
+            {trail.map((c, i) => (
+              <li key={i}>
+                {c.href ? <Link href={c.href}>{c.label}</Link> : <span aria-current="page">{c.label}</span>}
+              </li>
+            ))}
+          </ol>
+        </nav>
         <span className="tb-spacer" />
-        <Link className="tb-user" href="/account" title="My account">
-          <span className="avatar">{initials(me.fullName)}</span>
+        {can("CONTACTS:IMPORT") && (
+          <Link className="btn primary tb-import squircle" href="/contacts/import" aria-label="Import contacts">
+            <Upload /><span>Import</span>
+          </Link>
+        )}
+        <Link className="tb-user squircle" href="/account" title="My account">
+          <span className="avatar squircle">{initials(me.fullName)}</span>
           <div><b>{me.fullName}</b><span>{me.isOwner ? "Owner" : "Admin"}</span></div>
         </Link>
       </header>
@@ -139,7 +244,8 @@ export function AppFrame({ children }: { children: React.ReactNode }) {
         {/* What Help does is still to be decided by the owner; it does nothing yet. */}
         <RailTip label="Help"><button type="button" className="nav-item" aria-label="Help"><HelpIcon /><span>Help</span></button></RailTip>
         <RailTip label="Settings">
-          <Link className={`nav-item ${current?.key === "account" ? "active" : ""}`} href="/account" aria-label="Settings">
+          <Link className={`nav-item ${current?.key === "account" ? "active" : ""}`} href="/account" aria-label="Settings"
+            aria-current={current?.key === "account" ? "page" : undefined}>
             <SettingsIcon /><span>Settings</span>
           </Link>
         </RailTip>
@@ -150,16 +256,39 @@ export function AppFrame({ children }: { children: React.ReactNode }) {
           </button>
         </RailTip>
       </nav>
+
+      {showSubnav && current && (
+        <nav className={`subnav ${folded ? "mini" : ""}`} aria-label={`${current.label} pages`}>
+          <div className="subnav-head">
+            <h2>{current.label}</h2>
+            <RailTip label={folded ? "Show page names ( [ )" : "Fold to icons ( [ )"}>
+              <button type="button" className="subnav-fold" onClick={toggleFold} aria-expanded={!folded}
+                aria-label={folded ? `Show the ${current.label} page names` : `Fold the ${current.label} pages to icons`}>
+                {folded ? <PanelLeftOpen /> : <PanelLeftClose />}
+              </button>
+            </RailTip>
+          </div>
+          {ctas.map((p) => item(p, "cta"))}
+          {ctas.length > 0 && <hr className="sub-sep" />}
+          {pages.map((p) => item(p, "page"))}
+          {extra.length > 0 && <hr className="sub-sep" />}
+          {extra.map((p) => item(p, "add"))}
+        </nav>
+      )}
       </TooltipProvider>
 
       <main className="main">
-        {tabs.length > 1 && (
-          <nav className="subtabs" aria-label={`${current?.label} pages`}>
-            {tabs.map((t) => (
-              <Link key={t.href} href={t.href} className={tab?.href === t.href ? "active" : ""} aria-current={tab?.href === t.href ? "page" : undefined}>
-                {t.label}
-              </Link>
-            ))}
+        {showSubnav && (
+          <nav className="subnav-chips" aria-label={`${current?.label} pages`}>
+            {tabs.map((p) => {
+              const Icon = p.icon
+              const on = tab?.href === p.href
+              return (
+                <Link key={p.href} href={p.href} className={`${p.cta ? "cta" : ""} ${on ? "on" : ""}`} aria-current={on ? "page" : undefined}>
+                  <Icon />{p.label}
+                </Link>
+              )
+            })}
           </nav>
         )}
         {/* A new workspace remounts the page, so every list and number is fetched again for it. */}
@@ -167,7 +296,6 @@ export function AppFrame({ children }: { children: React.ReactNode }) {
           {!me.workspace && isWorkspacePage(pathname) ? <NoWorkspace hasAny={me.workspaces.length > 0} /> : children}
         </Fragment>
       </main>
-
       <nav className="bottombar" aria-label="Main">
         {bottom.map((m) => {
           const Icon = m.icon

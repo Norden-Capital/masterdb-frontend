@@ -14,7 +14,6 @@ import {
 } from "@/lib/lists"
 import { count } from "@/lib/table"
 import { SelectField } from "@/components/md/select-field"
-import { ImportReviewCard } from "./import-review"
 
 function apiError(status: number, body: Record<string, unknown>, requestId: string | null): Error {
   return new ApiError(status, String(body.code ?? (status >= 500 ? "INTERNAL_ERROR" : "BAD_REQUEST")),
@@ -45,7 +44,7 @@ export function ImportFlow({ listId, file, onChange }: { listId: string; file?: 
   }
   switch (list.status) {
     case "UPLOADING":
-      return <UploadStage list={list} file={file} onDone={refresh} />
+      return <UploadStage upload={{ id: list.publicId, name: list.sourceName, size: list.upload.size, received: list.upload.received }} file={file} onDone={refresh} />
     case "DOWNLOADING":
       return (
         <div className="card card-pad" style={{ display: "flex", gap: "1.5rem", alignItems: "center", flexWrap: "wrap" }}>
@@ -65,8 +64,6 @@ export function ImportFlow({ listId, file, onChange }: { listId: string; file?: 
     case "QUEUED":
     case "IMPORTING":
       return <ImportProgress list={list} poll={<LiveStatus status={poll.status} updatedAt={poll.updatedAt} failures={poll.failures} />} />
-    case "REVIEW":
-      return <ImportReviewCard list={list} onChanged={refresh} />
     case "FAILED":
       return (
         <Banner tone="red" icon={<CircleAlert />} title="This list couldn't be imported">
@@ -74,17 +71,21 @@ export function ImportFlow({ listId, file, onChange }: { listId: string; file?: 
         </Banner>
       )
     default:
-      return <>
-        <ImportReport list={list} link />
-        {list.review && list.review.holds.some((h) => h.held + h.released + h.dropped > 0) && (
-          <div style={{ marginTop: "1rem" }}><ImportReviewCard list={list} onChanged={refresh} /></div>
-        )}
-      </>
+      return <ImportReport list={list} link />
   }
 }
 
-function UploadStage({ list, file, onDone }: { list: ListItem; file?: File | null; onDone: () => void }) {
-  const [chosen, setChosen] = useState<File | null>(file && file.name === list.sourceName && file.size === list.upload.size ? file : null)
+/** What the upload stage needs: the list's (or contacts import's) id, file name, size and bytes the server has. */
+export type UploadTarget = { id: string; name: string; size?: number; received: number }
+
+/**
+ * The upload of a file in chunks (the bar shows only bytes the server saved), and going on later by choosing the
+ * same file again. `base`: /api/v1/lists (a list to check) or /api/v1/contacts/imports (a contacts import).
+ */
+export function UploadStage({ upload: list, file, onDone, base = "/api/v1/lists" }: {
+  upload: UploadTarget; file?: File | null; onDone: () => void; base?: string
+}) {
+  const [chosen, setChosen] = useState<File | null>(file && file.name === list.name && file.size === list.size ? file : null)
   const [state, setState] = useState<UploadState | null>(null)
   const [error, setError] = useState<unknown>(null)
   const [running, setRunning] = useState(false)
@@ -98,10 +99,10 @@ function UploadStage({ list, file, onDone }: { list: ListItem; file?: File | nul
     const ctl = new AbortController()
     try {
       // Always ask the server where it stands: only bytes it has saved count.
-      const now = await api<UploadState>(`/api/v1/lists/${list.publicId}/upload`)
+      const now = await api<UploadState>(`${base}/${list.id}/upload`)
       setState(now)
       if (now.status === "UPLOADING") {
-        await sendFile({ file: f, from: now.received, put: putChunkFor(list.publicId, apiError), onProgress: setState, signal: ctl.signal })
+        await sendFile({ file: f, from: now.received, put: putChunkFor(list.id, apiError, base), onProgress: setState, signal: ctl.signal })
       }
       onDone()
     } catch (e) {
@@ -109,7 +110,7 @@ function UploadStage({ list, file, onDone }: { list: ListItem; file?: File | nul
     } finally {
       setRunning(false)
     }
-  }, [list.publicId, onDone])
+  }, [list.id, onDone, base])
 
   useEffect(() => {
     if (chosen && !started.current) {
@@ -126,8 +127,8 @@ function UploadStage({ list, file, onDone }: { list: ListItem; file?: File | nul
     return () => window.removeEventListener("beforeunload", warn)
   }, [running])
 
-  const received = state?.received ?? list.upload.received
-  const size = list.upload.size ?? null
+  const received = state?.received ?? list.received
+  const size = list.size ?? null
   return (
     <div className="card card-pad">
       <div style={{ display: "flex", gap: "1.5rem", alignItems: "center", flexWrap: "wrap" }}>
@@ -135,7 +136,7 @@ function UploadStage({ list, file, onDone }: { list: ListItem; file?: File | nul
         <div style={{ minWidth: 0, flex: 1 }}>
           <h2 style={{ margin: "0 0 0.375rem" }}>{running ? "Uploading" : chosen ? "Upload stopped" : "Upload not finished"}</h2>
           <p className="muted" style={{ margin: 0, wordBreak: "break-word" }}>
-            <span className="mono">{list.sourceName}</span>: the server has saved {bytes(received)} of {bytes(size)}.
+            <span className="mono">{list.name}</span>: the server has saved {bytes(received)} of {bytes(size)}.
           </p>
           {running && <p className="small muted" style={{ margin: "0.375rem 0 0" }}>Keep this page open until the upload is done. If it stops, you can go on later from where it stood.</p>}
           {error ? (
@@ -150,8 +151,8 @@ function UploadStage({ list, file, onDone }: { list: ListItem; file?: File | nul
                 const f = e.target.files?.[0]
                 e.target.value = ""
                 if (!f) return
-                if (f.name !== list.sourceName || f.size !== list.upload.size) {
-                  setMismatch(`That's not the same file: choose ${list.sourceName} (${bytes(list.upload.size)}).`)
+                if (f.name !== list.name || f.size !== list.size) {
+                  setMismatch(`That's not the same file: choose ${list.name} (${bytes(list.size)}).`)
                   return
                 }
                 setMismatch(null)
@@ -243,21 +244,18 @@ function MappingStage({ list, onStarted }: { list: ListItem; onStarted: () => vo
 function ImportProgress({ list, poll }: { list: ListItem; poll: React.ReactNode }) {
   const p = list.progress
   const reading = p?.phase === "READING"
-  const checking = p?.phase === "CHECKING"
   const saving = p?.phase === "SAVING"
   return (
     <div className="card card-pad" style={{ display: "flex", gap: "1.5rem", alignItems: "center", flexWrap: "wrap" }}>
       <ProgressRing done={p && (reading || saving) ? p.done : null} total={p && (reading || saving) ? p.total : null}
-        label={reading ? "File read" : saving ? "Addresses saved" : checking ? "Checking" : "Waiting"} />
+        label={reading ? "File read" : saving ? "Addresses saved" : "Waiting"} />
       <div style={{ minWidth: 0, flex: 1 }}>
         <h2 style={{ margin: "0 0 0.375rem" }}>
-          {list.status === "QUEUED" ? "Waiting to import" : reading ? "Step 1 of 3: reading the file"
-            : checking ? "Step 2 of 3: checking every row" : "Step 3 of 3: saving the addresses"}
+          {list.status === "QUEUED" ? "Waiting to import" : reading ? "Step 1 of 2: reading the file" : "Step 2 of 2: saving the addresses"}
         </h2>
         <p className="muted" style={{ margin: 0 }}>
           {list.status === "QUEUED" && "Another list is being imported; this one starts right after it."}
           {reading && p && `${bytes(p.done)} of ${bytes(p.total)} read; each address is checked as it is read.`}
-          {checking && p && `${count(p.total)} valid rows: checking Do Not Email, erasures and consent before anything is saved.`}
           {saving && p && `${count(p.done)} of ${count(p.total)} valid addresses saved to the list.`}
           {" "}It runs on the server: you can leave this page.
         </p>
@@ -285,7 +283,7 @@ export function ImportReport({ list, link }: { list: ListItem; link?: boolean })
           <Counter label="Already in other lists" value={r.inOtherLists} hint="counted, not removed" />
           {!!r.erased && <Counter label="Erased, skipped" value={r.erased} tone="amber" hint="erased on request: never imported again" />}
           {r.blocked != null && list.status === "READY" && <Counter label="Do Not Email" value={r.blocked} tone={r.blocked ? "red" : undefined}
-            hint={`blocked for ${list.brand ? "this brand" : "this business"}: never emailed`} />}
+            hint="blocked everywhere or for this business: never emailed" />}
           {r.usable != null && list.status === "READY" && <Counter label="Usable" value={r.usable} tone="green" hint="imported, not blocked" />}
         </div>
         {link && list.status === "READY" && (

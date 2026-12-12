@@ -106,7 +106,8 @@ function ContactsView() {
           </SelectField>
           <SelectField className={`filter ${f.source ? "on" : ""}`} aria-label="First source" value={f.source ?? ""} onChange={(e) => t.setFilter("source", e.target.value)}>
             <option value="">Source: All</option>
-            <option value="LIST_IMPORT">Source: List import</option>
+            <option value="CONTACT_IMPORT">Source: Import</option>
+            <option value="LIST_IMPORT">Source: List (before imports)</option>
             <option value="MANUAL">Source: Added by hand</option>
           </SelectField>
           <SelectField className={`filter ${f.blocked ? "on" : ""}`} aria-label="Do Not Email" value={f.blocked ?? ""} onChange={(e) => t.setFilter("blocked", e.target.value)}>

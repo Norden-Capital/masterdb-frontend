@@ -1,6 +1,6 @@
 "use client"
 
-import { List, Plus, Search, Trash2 } from "lucide-react"
+import { List, Search, Trash2, Upload } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useState } from "react"
 
@@ -90,7 +90,7 @@ export default function ListsPage() {
       <div className="page-head">
         <h1>{t.data ? `${count(t.data.totalItems)} List${t.data.totalItems === 1 ? "" : "s"}` : "Lists"}</h1>
         {t.data && <span className="meta">{t.filtered ? "matching" : `in ${me.workspace?.name ?? "this workspace"}`}</span>}
-        <div className="actions">{can("LISTS:CREATE") && <button className="btn primary" onClick={() => setAdding(true)}><Plus />Add list</button>}</div>
+        <div className="actions">{can("LISTS:CREATE") && <button className="btn primary" onClick={() => setAdding(true)}><Upload />Upload list to check</button>}</div>
       </div>
       <DataTable
         filters={<>
@@ -121,14 +121,14 @@ export default function ListsPage() {
             return <EmptyState icon={<Search />} title="No lists match" text="Try another name or clear the filters."
               action={<button className="btn" onClick={t.clearFilters}>Clear filters</button>} />
           }
-          return <EmptyState icon={<List />} title="No lists yet" text="Upload a .txt or .csv file, or add one from a Google Drive link."
-            action={can("LISTS:CREATE") && <button className="btn primary" onClick={() => setAdding(true)}><Plus />Add list</button>} />
+          return <EmptyState icon={<List />} title="No lists yet" text="Upload a .txt or .csv file (or a Google Drive link) to check its addresses for bounces. Lists never add contacts: use Contacts → Import for that."
+            action={can("LISTS:CREATE") && <button className="btn primary" onClick={() => setAdding(true)}><Upload />Upload list to check</button>} />
         }}
         bulkActions={(chosen) => can("LISTS:DELETE") && <button className="btn text-danger" onClick={() => setConfirm(chosen)}><Trash2 />Delete</button>}
       />
       <ConfirmDialog open={!!confirm} onClose={() => setConfirm(null)} danger icon={<Trash2 />}
         title={confirm?.length === 1 ? `Delete ${confirm[0].name}?` : `Delete ${confirm?.length ?? 0} lists?`}
-        text={<>Their addresses and parts are removed from the lists (the contacts and past validation results stay). A list with a validation job running can&apos;t be deleted. This can&apos;t be undone.</>}
+        text={<>Their addresses and parts are removed (contacts and past validation results are not touched). A list with a validation job running can&apos;t be deleted. This can&apos;t be undone.</>}
         typed={confirm?.length === 1 ? confirm[0].name : undefined}
         confirmLabel={confirm?.length === 1 ? "Delete list" : `Delete ${confirm?.length ?? 0} lists`}
         onConfirm={() => confirm ? remove(confirm) : undefined} />

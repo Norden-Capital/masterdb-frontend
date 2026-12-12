@@ -21,10 +21,25 @@ npm run build
 - **`proxy.ts`** (Next 16's name for middleware): pages behind the login without the
   `md_session` cookie go to `/login?next=...`. Only an optimistic check; the backend decides.
 - **Design**: `app/md.css` holds the tokens and component classes (plan/design-direction.md); its last
-  section ("Design pass") is the 2026-11-09 look: light theme only (dark tokens kept for later), a 64px
-  icon rail with one item per module, the module's pages as tabs under the top bar, a bottom tab bar
+  section ("Design pass") is the 2026-11-09 look: light theme only (dark tokens kept for later), a bottom tab bar
   on phones, the user's name linking to My account and a log-out icon with a confirm (shadcn
-  AlertDialog, `components/ui/alert-dialog.tsx`). The sign-in pages, 403 and 404 use a near-black
+  AlertDialog, `components/ui/alert-dialog.tsx`). The whole UI is sized in rem at 90% (`html{font-size:90%}`).
+- **Menu: dual sidebar** (`components/md/app-frame.tsx`, `lib/nav.ts`, design/dual-sidebar variant A): a 64px
+  icon rail with one item per section (Dashboard, Contacts, Audiences, Lists, Validation, DNS, Servers,
+  Administration; Help, Settings, Log out at the bottom), and next to it the **second sidebar** with the
+  section's pages (lucide icon + name; the open page is a white raised row). Contacts starts with **Import**
+  (tinted, set apart by a line; never the section's landing page); Audiences lists Segments first; Users &
+  permissions moved into Administration; "Add …" pages (Upload list to check, Add domain, Add VPS server,
+  Install MTA) sit under a line at the bottom. Pages the user may not open are hidden (the API checks again);
+  a section with fewer than two pages has no second sidebar. **Fold**: the button next to the section name or
+  the `[` key folds it to a 60px icon column (names in tooltips), remembered in `localStorage` (`md.subnav`);
+  from 768 to 1279px it folds by itself unless the user unfolded it. Phones keep the bottom bar, and the
+  section's pages become a row of chips under the top bar. **Top bar**: the workspace switcher first, then a
+  small breadcrumb (Section / Page / what the page adds, e.g. "Contacts / Import / Review": pages call
+  `useCrumbs([...])` from `components/md/crumbs.tsx`; every part but the last links back), the orange
+  **Import** button (only with `CONTACTS:IMPORT`) and the user. No logo. `.squircle` gives smooth
+  superellipse corners (`corner-shape: squircle`, plain 14px rounded corners where unsupported); the
+  switcher, Import and the user use it, focus rings follow the shape. The sign-in pages, 403 and 404 use a near-black
   look with orange buttons (`.am`); their errors show as toasts. Tables: drag a header to move a
   column (kept per table in the browser), chevrons for sorting, the card fills the page height.
   `app/globals.css` maps the shadcn colour names to the same palette. Font: Plus Jakarta Sans.
@@ -68,9 +83,11 @@ npm run build
   | Audiences: Exports (who, when, brand, segment versions, counts; download again for 7 days) | `/audiences/exports` |
   | Audiences: Segments (saved filters, live preview while editing) and one segment with its versions | `/audiences/segments`, `/audiences/segments/[id]` |
   | Audiences: Sending rules (always-applied checks, business rules, per-brand rules, versions) | `/audiences/rules` |
-  | Lists: Add list (name, ESP, country, brand (preselected when the business has one), remove duplicates, vertical, split by; a .txt/.csv from the PC or a Google Drive link; then the real upload progress, the email column, the import progress and the report) | `/lists/add` |
+  | Contacts: Import, step 1 (a .txt/.csv from the PC or a Google Drive link; earlier imports below) | `/contacts/import` |
+  | Contacts: one import: upload progress, **Map columns** (each column → Email (required), first / last name, phone, brand, source, consent given / date / proof, or Don't import; defaults when a cell is empty: brand, source, consent proof; "Already a contact?": fill empty fields only or overwrite with history), checking, **Review** (ready new / updates, held, dropped, total; held rows: Do Not Email locked "Never imported", no consent "Import anyway" / "Drop" with a reason, one by one, chosen rows or all), "Import N contacts", the result; "Back to matching", "Choose another file" | `/contacts/import/[id]` |
+  | Lists: Upload list to check (name, ESP, country; a .txt/.csv from the PC or a Google Drive link; then the real upload progress, the email column, the import progress and the report). Only for the bounce check: no brand, no consent, no held rows, no contacts | `/lists/add` → `/lists/emails?add` |
   | Lists: List emails (search, ESP / country / vertical / source / status filters, latest validation, delete with typed confirm) | `/lists/emails` |
-  | Lists: one list (details with its brand and "Set brand", edit, import report with "erased, skipped", latest validation, parts, addresses page by page with the file's own columns, export CSV; an unfinished upload goes on here with the same file) | `/lists/emails/[id]` |
+  | Lists: one list (details, edit, import report with "erased, skipped", Do Not Email and Usable, latest validation, parts, addresses page by page with the file's own columns, export CSV; an unfinished upload goes on here with the same file) | `/lists/emails/[id]` |
   | Validation: Email validation (one address through one server: category, reason, the provider's reply, SMTP conversation; history 90 days) | `/validation/check` |
   | Validation: Bulk validation (a list or one part, no size limit, read on the server; or paste / open a .txt/.csv for a quick test; choose servers, start; pacing per provider and pauses running now). "Validate" on a list or part opens it with the list chosen | `/validation/bulk?list=&part=` |
   | Validation: Results (one row per job) and one job live (round chart of the six categories, counters, servers, stop / resume / retry unknown / delete, exports per category + detailed CSV, addresses; a job on a list links to it, shows "Preparing" while its addresses are copied, and adds CSVs with the list's own columns) | `/validation/results`, `/validation/results/[id]` |
@@ -115,8 +132,8 @@ npm run build
   (`isWorkspacePage`): a switch remounts them, and a contact page goes back to `/contacts`.
   Permissions: `CONTACTS:VIEW` (pages), `CREATE` (add), `EDIT` (edit, link a brand), `DELETE`
   (merge), Owner only (erase); `BRANDS:VIEW/CREATE/EDIT` for the Brands tab. The brand pickers
-  read `GET /api/v1/brands/options`, open to anyone working in the workspace. A list's brand
-  links its imported contacts; a list without one can get it later from the list page.
+  read `GET /api/v1/brands/options`, open to anyone working in the workspace. Contacts come from
+  Contacts → Import (or one by one); lists never add contacts.
 - **Consent and Do Not Email** (`lib/donotemail.ts`; backend README "Consent" and "Do Not Email"):
   the contact page has a **Consent** card (status per brand: valid, expired, withdrawn, none; the
   latest proof; all opt-ins; "Record opt-in" with the wording version, source, IP and/or form) and a
@@ -128,15 +145,12 @@ npm run build
   `DO_NOT_EMAIL:VIEW` (the page, read-only), `CREATE` (block), `DELETE` (remove a business or brand
   block), `EXPORT` (CSV); a **global** block's Remove only shows for the Owner (`canRemove`). The
   consent card itself needs only `CONTACTS:VIEW`.
-- **Consent-checked imports** (`lists/import-review.tsx`, `lib/lists.ts`; backend README "Consent-checked
-  imports"): the import shows a third step, "checking every row". When rows are held (on Do Not Email,
-  or no valid consent where the brand's "Imports need consent" is on) the list waits in **Waiting
-  for review**: counts per reason (held / released / dropped), erased rows counted, "Release all" /
-  "Drop all" per reason or chosen rows in the held-rows table (a note is required), then "Import N
-  rows". On a ready list the card stays while rows are held, and a release adds them at once. A file
-  already imported into this business fails with the server's message. Permissions:
-  `IMPORT_REVIEW:VIEW` (held addresses), `IMPORT_REVIEW:EDIT` (release / drop), `LISTS:CREATE` (commit).
-  Add list is unchanged (no remove-duplicates, split or vertical options).
+- **Contacts → Import** (`app/(app)/contacts/import/`, `lib/imports.ts`; backend README "Contacts import"): the
+  only way to add contacts in bulk; it replaces the held-row review that lists had. The upload reuses the lists'
+  chunked upload (`UploadStage` in `lists/import-flow.tsx`, `putChunkFor(…, base)`); a file chosen on step 1 is
+  handed to the import's page in memory (`chosenFiles`) so the upload starts there. Every import stops in
+  Review: nothing is saved before "Import N contacts". Permission `CONTACTS:IMPORT` (pages, Import button,
+  every decision); it replaced Import review. Lists ("Upload list to check") are only for the bounce check.
 - **Validation freshness** (`lib/validation.ts`): contacts show Fresh / Stale / Never checked (column,
   filter `freshness=`, contact detail); a list's "Latest validation" card shows the members by
   freshness. Validation → Bulk has the **Nightly re-check** card (on/off, daily cap; OFF by default;

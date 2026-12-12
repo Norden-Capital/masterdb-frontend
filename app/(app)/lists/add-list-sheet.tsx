@@ -1,8 +1,8 @@
 "use client"
 
-import { CloudDownload, FileUp, LoaderCircle, Plus, X } from "lucide-react"
+import { CloudDownload, FileUp, LoaderCircle, Plus, Upload, X } from "lucide-react"
 import Link from "next/link"
-import { useEffect, useRef, useState } from "react"
+import { useRef, useState } from "react"
 
 import { FieldError, Sheet } from "@/components/md/ui"
 import { api, ApiError, describe } from "@/lib/api"
@@ -10,25 +10,24 @@ import { bytes, driveLinkProblem, isListFile, type ListItem, type ListSource } f
 import { Flag } from "@/components/md/flag"
 import { SelectField } from "@/components/md/select-field"
 import { COUNTRIES } from "@/lib/countries"
-import type { BrandOption } from "@/lib/contacts"
 import { ImportFlow } from "./import-flow"
 
 /** Most the server takes in one list (APP_LISTS_MAX_FILE_SIZE); the server checks it again. */
 const MAX_FILE = 2 * 1024 ** 3
 
-type Form = { name: string; esp: string; otherEsp: string; country: string; driveUrl: string; brandId: string }
+type Form = { name: string; esp: string; otherEsp: string; country: string; driveUrl: string }
 
-const EMPTY: Form = { name: "", esp: "", otherEsp: "", country: "", driveUrl: "", brandId: "" }
+const EMPTY: Form = { name: "", esp: "", otherEsp: "", country: "", driveUrl: "" }
 
 /** ESP choices; "Other" asks for the name. */
 const ESPS = ["Gmail", "Outlook", "Mixed"]
 const OTHER = "Other"
 
 /**
- * Add list as a side sheet over the lists: name, ESP (a choice, or "Other"
- * with a name), country (with its flag), the brand its contacts belong to
- * (preselected when the business has one brand); then the file from the PC or a
- * Google Drive link. Duplicates are not removed and lists are not split: the
+ * Upload list to check, as a side sheet over the lists: name, ESP (a choice,
+ * or "Other" with a name), country (with its flag); then the file from the PC
+ * or a Google Drive link. A list is only for the bounce check: it adds no
+ * contacts, has no brand and holds no rows (Contacts → Import adds contacts). Duplicates are not removed and lists are not split: the
  * owner sends lists that are already clean. After "Add list" the same sheet shows the real upload
  * progress, the email column, the import progress and the report. Closing it
  * mid-upload stops the upload; it can be finished later from the list's page.
@@ -42,16 +41,6 @@ export function AddListSheet(props: { open: boolean; onClose: () => void; onAdde
   const [error, setError] = useState<unknown>(null)
   const [busy, setBusy] = useState(false)
   const [created, setCreated] = useState<ListItem | null>(null)
-  const [brands, setBrands] = useState<BrandOption[]>([])
-
-  useEffect(() => {
-    if (!props.open) return
-    api<BrandOption[]>("/api/v1/brands/options").then((all) => {
-      const active = all.filter((b) => !b.archived)
-      setBrands(active)
-      if (active.length === 1) setForm((f) => (f.brandId ? f : { ...f, brandId: active[0].publicId }))
-    }, () => setBrands([]))
-  }, [props.open])
 
   function close() {
     if (busy) return
@@ -108,7 +97,7 @@ export function AddListSheet(props: { open: boolean; onClose: () => void; onAdde
       const list = await api<ListItem>("/api/v1/lists", {
         body: {
           name: form.name.trim(), esp: form.esp === OTHER ? form.otherEsp.trim() : form.esp, country: form.country,
-          vertical: "", removeDuplicates: false, splitBy: 0, source, ...(form.brandId ? { brandId: form.brandId } : {}),
+          vertical: "", removeDuplicates: false, splitBy: 0, source,
           ...(source === "FILE" ? { fileName: file!.name, fileSize: file!.size } : { driveUrl: form.driveUrl.trim() }),
         },
       })
@@ -128,7 +117,7 @@ export function AddListSheet(props: { open: boolean; onClose: () => void; onAdde
     return (
       <Sheet open={props.open} onClose={close} title={created.name}
         footer={<>
-          <button className="btn" type="button" onClick={() => { props.onAdded(); setCreated(null); setFile(null); setForm(EMPTY) }}><Plus />Add another list</button>
+          <button className="btn" type="button" onClick={() => { props.onAdded(); setCreated(null); setFile(null); setForm(EMPTY) }}><Plus />Upload another list</button>
           <Link className="btn primary" href={`/lists/emails/${created.publicId}`}>Open the list</Link>
         </>}>
         <ImportFlow listId={created.publicId} file={file} />
@@ -137,11 +126,11 @@ export function AddListSheet(props: { open: boolean; onClose: () => void; onAdde
   }
 
   return (
-    <Sheet open={props.open} onClose={close} title="Add list"
+    <Sheet open={props.open} onClose={close} title="Upload list to check"
       footer={<>
         <button className="btn" type="button" onClick={close} disabled={busy}>Cancel</button>
         <button className="btn primary" type="submit" form="add-list" disabled={busy}>
-          {busy ? <LoaderCircle className="spin" /> : <Plus />}{busy ? "Adding…" : "Add list"}
+          {busy ? <LoaderCircle className="spin" /> : <Upload />}{busy ? "Uploading…" : "Upload list to check"}
         </button>
       </>}>
       <form id="add-list" onSubmit={submit} noValidate>
@@ -176,16 +165,6 @@ export function AddListSheet(props: { open: boolean; onClose: () => void; onAdde
           </div>
         )}
 
-        <div className="field">
-          <label className="label" htmlFor="l-brand">Brand <span className="muted">(optional)</span></label>
-          <SelectField id="l-brand" className={`input ${errors.brandId ? "invalid" : ""}`} value={form.brandId} onChange={set("brandId")} disabled={busy}>
-            <option value="">No brand</option>
-            {brands.map((b) => <option key={b.publicId} value={b.publicId}>{b.name}</option>)}
-          </SelectField>
-          {errors.brandId && <FieldError text={errors.brandId} />}
-          <span className="help" style={{ display: "block", marginTop: "0.375rem" }}>Its contacts are linked to this brand and show on the Contacts page. Without one, set it later from the list.</span>
-        </div>
-
         <fieldset className="field" style={{ border: 0, padding: 0, margin: "0.25rem 0 0" }}>
           <legend className="label" style={{ marginBottom: "0.375rem" }}>File</legend>
           <input ref={fileInput} type="file" accept=".txt,.csv,text/plain,text/csv" hidden
@@ -219,7 +198,8 @@ export function AddListSheet(props: { open: boolean; onClose: () => void; onAdde
         <div className="import-guide">
           <h3>What to upload</h3>
           <p>Only the email addresses, one per line, in a <b>.txt</b> or <b>.csv</b> file (or a Google Sheet), up to 2 GB.
-            MasterDB then checks each one.</p>
+            MasterDB checks each one for bounces; bounces go on Do Not Email for every brand. A list never adds contacts:
+            to add contacts, use <Link href="/contacts/import">Contacts → Import</Link>.</p>
           <pre className="mono">{["ann@example.com", "bob@example.com", "carla@example.com"].join("\n")}</pre>
           <p className="small" style={{ margin: "0.5rem 0 0" }}>If a CSV has other columns too, you pick the email column after the upload.</p>
         </div>

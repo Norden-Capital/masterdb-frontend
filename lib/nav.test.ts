@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
 
-import { activeTab, isActive, moduleFor, moduleHref, type NavModule, visibleModules, visibleTabs } from "./nav.ts"
+import { activeTab, crumbs, isActive, moduleFor, moduleHref, type NavModule, visibleExtra, visibleModules, visibleTabs } from "./nav.ts"
 
 const MODULES: NavModule[] = [
   { key: "dashboard", label: "Dashboard", tabs: [{ label: "Dashboard", href: "/" }] },
@@ -71,5 +71,62 @@ describe("isActive", () => {
     assert.equal(isActive("/users", "/users"), true)
     assert.equal(isActive("/users", "/users/abc/permissions"), true)
     assert.equal(isActive("/users", "/users-archive"), false)
+  })
+})
+
+const CONTACTS: NavModule = {
+  key: "contacts", label: "Contacts",
+  tabs: [
+    { label: "Import", href: "/contacts/import", perm: "CONTACTS:IMPORT", cta: true },
+    { label: "Contacts", href: "/contacts", perm: "CONTACTS:VIEW" },
+    { label: "Brands", href: "/contacts/brands", perm: "BRANDS:VIEW" },
+  ],
+}
+
+describe("an action page first in a section", () => {
+  it("is never the landing page while another page is allowed", () => {
+    assert.equal(moduleHref(CONTACTS, () => true), "/contacts")
+    assert.equal(moduleHref(CONTACTS, (p) => p === "CONTACTS:IMPORT"), "/contacts/import")
+  })
+
+  it("is hidden without its permission", () => {
+    assert.deepEqual(visibleTabs(CONTACTS, (p) => p !== "CONTACTS:IMPORT").map((t) => t.label), ["Contacts", "Brands"])
+  })
+
+  it("wins the longest match for its own pages", () => {
+    assert.equal(activeTab(CONTACTS, "/contacts/import/abc")?.label, "Import")
+    assert.equal(activeTab(CONTACTS, "/contacts/abc")?.label, "Contacts")
+  })
+})
+
+describe("visibleExtra", () => {
+  it("lists the add pages this user may open", () => {
+    assert.deepEqual(visibleExtra(MODULES[1], (p) => p === "DNS:CREATE").map((p) => p.href), ["/dns/add-domain"])
+    assert.deepEqual(visibleExtra(MODULES[1], () => false), [])
+  })
+})
+
+describe("crumbs", () => {
+  const all = () => true
+  it("names the section and the page, the last part without a link", () => {
+    assert.deepEqual(crumbs(MODULES[2], "/mta/list", all), [{ label: "Servers", href: "/servers/list" }, { label: "MTA list" }])
+  })
+
+  it("does not repeat a page named like its section", () => {
+    assert.deepEqual(crumbs(CONTACTS, "/contacts", all), [{ label: "Contacts" }])
+  })
+
+  it("adds what the page says, with links on every earlier part", () => {
+    assert.deepEqual(crumbs(CONTACTS, "/contacts/import/abc", all, ["Review"]), [
+      { label: "Contacts", href: "/contacts" }, { label: "Import", href: "/contacts/import" }, { label: "Review" },
+    ])
+    assert.deepEqual(crumbs(CONTACTS, "/contacts/abc", all, ["ann@example.com"]), [
+      { label: "Contacts", href: "/contacts" }, { label: "ann@example.com" },
+    ])
+  })
+
+  it("names an extra page, and nothing outside a section", () => {
+    assert.deepEqual(crumbs(MODULES[1], "/dns/add-domain", all), [{ label: "DNS", href: "/dns/domains" }, { label: "Add domain" }])
+    assert.deepEqual(crumbs(undefined, "/x", all), [])
   })
 })

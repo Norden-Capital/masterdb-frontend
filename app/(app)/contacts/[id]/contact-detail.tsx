@@ -5,6 +5,7 @@ import Link from "next/link"
 import { useParams, useRouter } from "next/navigation"
 import { useCallback, useEffect, useState } from "react"
 
+import { useCrumbs } from "@/components/md/crumbs"
 import { ConfirmDialog, ModalForm, SheetForm } from "@/components/md/dialogs"
 import { SelectField } from "@/components/md/select-field"
 import { useSession } from "@/components/md/session"
@@ -41,6 +42,7 @@ export function ContactDetailView() {
   }, [id])
   useEffect(() => { if (can("CONTACTS:VIEW")) load() }, [can, load])
   useEffect(() => { document.title = `${c?.email ?? "Contact"} · MasterDB` }, [c?.email])
+  useCrumbs([c?.email])
 
   if (!can("CONTACTS:VIEW")) return <Forbidden module="Contacts" />
   if (!c) {
@@ -106,8 +108,9 @@ export function ContactDetailView() {
               <li key={b.publicId}>
                 <b>{b.name}</b>{b.archived && <span className="pill grey" style={{ marginLeft: "0.375rem" }}>Archived</span>}
                 <div className="small muted">
-                  First source: {b.sourceList && b.sourceType === "LIST_IMPORT"
-                    ? <Link href={`/lists/emails/${b.sourceList}`}>{sourceText(b)}</Link> : sourceText(b)} · {when(b.firstSeenAt)}
+                  First source: {b.sourceList && b.sourceType !== "MANUAL"
+                    ? <Link href={b.sourceType === "CONTACT_IMPORT" ? `/contacts/import/${b.sourceList}` : `/lists/emails/${b.sourceList}`}>{sourceText(b)}</Link>
+                    : sourceText(b)} · {when(b.firstSeenAt)}
                 </div>
               </li>
             ))}

@@ -31,7 +31,7 @@ export type ListItem = {
   /** `erased`: addresses skipped because they were erased (right to be forgotten). */
   report?: {
     totalLines: number; imported: number; invalid: number; duplicates: number; duplicatesRemoved: boolean; inOtherLists: number; erased?: number
-    /** Members on Do Not Email for the list's brand (counted live) and imported − blocked. */
+    /** Members on Do Not Email (global and business blocks, counted live) and imported − blocked. */
     blocked?: number; usable?: number
   }
   mapping?: { delimiter: string; hasHeader: boolean; emailColumn: number; columns: string[] }
@@ -39,61 +39,17 @@ export type ListItem = {
   createdBy?: string
   createdAt: string
   importedAt?: string
-  /** The brand its contacts are linked to (none = they stay off the Contacts page). */
-  brand?: { publicId: string; name: string; archived: boolean }
-  /** The import check: in REVIEW, and on a ready list whose check held or skipped rows. */
-  review?: ImportReview
   /** Members by validation age (one list's page only). */
   freshness?: FreshnessCounts
 }
 
-export type HoldReason = "BLOCKED" | "NO_CONSENT"
-export type HoldStatus = "HELD" | "RELEASED" | "DROPPED"
-
-/** Held rows of one reason, by decision. */
-export type HoldCount = { reason: HoldReason; held: number; released: number; dropped: number }
-
-/** `clean`: rows that passed (imported, or imported at the commit); `erased`: never stored, never imported. */
-export type ImportReview = {
-  totalLines: number; invalid: number; clean: number; erased: number; holds: HoldCount[]
-  reviewedAt?: string; reviewedBy?: string
-}
-
-/** GET /api/v1/lists/{id}/held items. `memberSeq`: the list row it became once released into a ready list. */
-export type HeldRow = {
-  seq: number; email: string; reason: HoldReason; status: HoldStatus; heldAt: string
-  decidedAt?: string; decidedBy?: string; note?: string; memberSeq?: number
-}
-
 export type FreshnessCounts = { fresh: number; stale: number; never: number }
-
-export const HOLD_REASONS: Record<HoldReason, { label: string; hint: string }> = {
-  BLOCKED: { label: "On Do Not Email", hint: "blocked for this brand or business; released, it stays blocked" },
-  NO_CONSENT: { label: "No valid consent", hint: "the brand requires consent and there is none valid for it" },
-}
-
-export const HOLD_STATUS: Record<HoldStatus, { label: string; tone: "amber" | "green" | "grey" }> = {
-  HELD: { label: "Held", tone: "amber" },
-  RELEASED: { label: "Released", tone: "green" },
-  DROPPED: { label: "Dropped", tone: "grey" },
-}
-
-/** Rows still waiting for a decision. */
-export function stillHeld(review?: ImportReview): number {
-  return (review?.holds ?? []).reduce((a, h) => a + h.held, 0)
-}
-
-/** Rows the commit imports: the clean ones and those released so far. */
-export function toImport(review?: ImportReview): number {
-  if (!review) return 0
-  return review.clean + review.holds.reduce((a, h) => a + h.released, 0)
-}
 
 export type ListPart = { publicId: string; partNo: number; records: number; firstSeq: number; lastSeq: number; running?: RunningJob }
 
 export type ListDetail = { list: ListItem; parts: ListPart[] }
 
-/** `blocked`: the reason of an active Do Not Email block for the list's brand. */
+/** `blocked`: the reason of an active global or business Do Not Email block. */
 export type ListMember = { seq: number; partNo: number; email: string; fields?: string[]; blocked?: string }
 
 export type ListPreview = {
@@ -249,10 +205,14 @@ export async function sendFile(opts: {
   return last
 }
 
-/** The real chunk sender: PUT /api/v1/lists/{id}/upload?offset=N through the site's /api proxy. */
-export function putChunkFor(listId: string, onError: (status: number, body: Record<string, unknown>, requestId: string | null) => Error): PutChunk {
+/**
+ * The real chunk sender: PUT {base}/{id}/upload?offset=N through the site's /api proxy. `base` is
+ * /api/v1/lists for a list to check, /api/v1/contacts/imports for a contacts import (same upload).
+ */
+export function putChunkFor(listId: string, onError: (status: number, body: Record<string, unknown>, requestId: string | null) => Error,
+  base = "/api/v1/lists"): PutChunk {
   return async (offset, chunk, signal) => {
-    const res = await fetch(`/api/v1/lists/${listId}/upload?offset=${offset}`, {
+    const res = await fetch(`${base}/${listId}/upload?offset=${offset}`, {
       method: "PUT", body: chunk, headers: { "Content-Type": "application/octet-stream" },
       credentials: "same-origin", cache: "no-store", signal,
     })

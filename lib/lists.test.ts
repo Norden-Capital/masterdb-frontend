@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { describe, it } from "node:test"
 
 import {
-  bytes, driveLinkProblem, type ImportReview, isBusy, isListFile, listStatus, OffsetMismatch, sendFile, stillHeld, toImport, type UploadState,
+  bytes, driveLinkProblem, isBusy, isListFile, listStatus, OffsetMismatch, sendFile, type UploadState,
   validatedCount,
 } from "./lists.ts"
 
@@ -100,19 +100,7 @@ describe("list helpers", () => {
   })
 })
 
-describe("import review", () => {
-  const review: ImportReview = {
-    totalLines: 10, invalid: 1, clean: 5, erased: 1,
-    holds: [{ reason: "BLOCKED", held: 1, released: 1, dropped: 0 }, { reason: "NO_CONSENT", held: 0, released: 0, dropped: 1 }],
-  }
-
-  it("counts what is still held and what the commit imports", () => {
-    assert.equal(stillHeld(review), 1)
-    assert.equal(toImport(review), 6)
-    assert.equal(stillHeld(undefined), 0)
-    assert.equal(toImport(undefined), 0)
-  })
-
+describe("list status", () => {
   it("shows REVIEW as waiting for a person, not as busy", () => {
     assert.deepEqual(listStatus("REVIEW"), { label: "Waiting for review", tone: "amber" })
     assert.equal(isBusy("REVIEW"), false)

@@ -49,7 +49,8 @@ export type ContactItem = {
   tags: BrandRef[]
 }
 
-export type ContactSource = "LIST_IMPORT" | "MANUAL"
+/** CONTACT_IMPORT: Contacts → Import; LIST_IMPORT: a list, before lists stopped adding contacts; MANUAL: by hand. */
+export type ContactSource = "CONTACT_IMPORT" | "LIST_IMPORT" | "MANUAL"
 
 export type BrandLink = {
   publicId: string
@@ -116,7 +117,7 @@ export function fullName(c: { firstName?: string | null; lastName?: string | nul
 
 /** How a brand first got the contact, in words. */
 export function sourceText(l: Pick<BrandLink, "sourceType" | "sourceLabel">): string {
-  return l.sourceType === "LIST_IMPORT" ? `List: ${l.sourceLabel}` : l.sourceLabel
+  return l.sourceType === "LIST_IMPORT" ? `List: ${l.sourceLabel}` : l.sourceType === "CONTACT_IMPORT" ? `Import: ${l.sourceLabel}` : l.sourceLabel
 }
 
 const FIELD_LABELS: Record<string, string> = { firstName: "First name", lastName: "Last name", phone: "Phone" }
@@ -133,13 +134,18 @@ export function describeEvent(e: Pick<TimelineEntry, "type" | "details" | "brand
   const d = e.details ?? {}
   switch (e.type) {
     case "CREATED":
-      return { title: "Contact created", lines: [d.via === "MANUAL" ? "Added by hand" : "From a list import"] }
+      return {
+        title: "Contact created",
+        lines: [d.via === "MANUAL" ? "Added by hand" : d.via === "CONTACT_IMPORT" ? `Imported from ${str(d.importName)}` : "From a list import"],
+      }
     case "ADDED_TO_LIST":
       return { title: `Added to list ${str(d.listName)}`, lines: e.brand ? [`Brand: ${e.brand.name}`] : [] }
     case "BRAND_LINKED":
       return {
         title: `Linked to ${e.brand?.name ?? str(d.brandName)}`,
-        lines: [d.source === "MANUAL" ? "Added by hand" : `First source: list ${str(d.listName)}`],
+        lines: [d.source === "MANUAL" ? "Added by hand" : d.source === "CONTACT_IMPORT"
+          ? `First source: ${str(d.sourceLabel)}${d.importName && d.importName !== d.sourceLabel ? ` (import ${str(d.importName)})` : ""}`
+          : `First source: list ${str(d.listName)}`],
       }
     case "EDITED":
       return {

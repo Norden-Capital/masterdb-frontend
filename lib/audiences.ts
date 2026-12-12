@@ -19,7 +19,7 @@ export type SegmentDefinition = {
   tags?: string[]
   withoutTags?: string[]
   lists?: string[]
-  firstSource?: "LIST_IMPORT" | "MANUAL" | null
+  firstSource?: "CONTACT_IMPORT" | "LIST_IMPORT" | "MANUAL" | null
   domains?: string[]
   freshness?: Freshness[]
   validation?: ValidationValue[]
@@ -133,7 +133,7 @@ export function describeDefinition(d: SegmentDefinition, names: Record<string, s
   if (d.tags?.length) lines.push(`Has tag ${or(d.tags)}`)
   if (d.withoutTags?.length) lines.push(`Doesn't have tag ${or(d.withoutTags)}`)
   if (d.lists?.length) lines.push(`In list ${or(d.lists)}`)
-  if (d.firstSource) lines.push(`First source: ${d.firstSource === "MANUAL" ? "added by hand" : "list import"}`)
+  if (d.firstSource) lines.push(`First source: ${d.firstSource === "MANUAL" ? "added by hand" : d.firstSource === "CONTACT_IMPORT" ? "import" : "list import"}`)
   if (d.domains?.length) lines.push(`Domain is ${d.domains.join(" or ")}`)
   if (d.freshness?.length) lines.push(`Validation is ${d.freshness.map((f) => FRESHNESS_LABELS[f].toLowerCase()).join(" or ")}`)
   if (d.validation?.length) lines.push(`Last result: ${d.validation.map((v) => VALIDATION_LABELS[v].toLowerCase()).join(" or ")}`)

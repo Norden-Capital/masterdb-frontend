@@ -77,29 +77,28 @@ describe("Dashboard", () => {
     backend(["DASHBOARD:VIEW", "CONTACTS:VIEW"])
     render(<SessionProvider><Dashboard /></SessionProvider>)
     expect(await screen.findByRole("heading", { name: "Contacts" })).toBeTruthy()
-    for (const h of ["Data health", "Do Not Email", "Consent", "Imports", "Validation", "Audiences", "Last 12 weeks"]) {
+    for (const h of ["Data health", "Do Not Email", "Consent", "Contacts imports", "Validation", "Audiences", "Last 12 weeks"]) {
       expect(screen.getByRole("heading", { name: h })).toBeTruthy()
     }
     expect(value("Contacts")).toBe("412,345")
     expect(value("Held rows waiting")).toBe("17")
     expect(value("Withdrawn")).toBe("2")
-    expect(screen.getByRole("link", { name: "Held list" }).getAttribute("href")).toBe("/lists/emails/l1")
+    expect(screen.getByRole("link", { name: "Held list" }).getAttribute("href")).toBe("/contacts/import/l1")
     expect(screen.getAllByRole("figure")).toHaveLength(2)
     expect(screen.queryByText(/opens|clicks|revenue/i)).toBeNull()
   })
 
   it("leaves out the cards the server left out", async () => {
-    backend(["DASHBOARD:VIEW", "LISTS:VIEW"], {
+    backend(["DASHBOARD:VIEW", "CONTACTS:IMPORT"], {
       workspacePublicId: "w1", workspaceName: "Loans", computedAt: "2026-11-07T22:00:00Z", cacheSeconds: 120,
-      imports: { ...FULL.imports, canReview: false },
+      imports: FULL.imports,
     })
     render(<SessionProvider><Dashboard /></SessionProvider>)
-    expect(await screen.findByRole("heading", { name: "Imports" })).toBeTruthy()
+    expect(await screen.findByRole("heading", { name: "Contacts imports" })).toBeTruthy()
     for (const h of ["Contacts", "Data health", "Do Not Email", "Consent", "Validation", "Audiences", "Last 12 weeks"]) {
       expect(screen.queryByRole("heading", { name: h })).toBeNull()
     }
-    expect(screen.queryByRole("link", { name: "Held list" })).toBeNull()
-    expect(screen.getByText("Held list")).toBeTruthy()
+    expect(screen.getByRole("link", { name: "Held list" })).toBeTruthy()
   })
 
   it("the refresh button asks the server to count again", async () => {

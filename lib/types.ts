@@ -114,8 +114,8 @@ export type DashboardOverview = {
     newLast7Days: number
     newLast30Days: number
     byBrand: { publicId: string; name: string; archived: boolean; contacts: number }[]
-    bySourceType: { type: "LIST_IMPORT" | "MANUAL"; contacts: number }[]
-    topSources: { type: "LIST_IMPORT" | "MANUAL"; label: string; contacts: number }[]
+    bySourceType: { type: "CONTACT_IMPORT" | "LIST_IMPORT" | "MANUAL"; contacts: number }[]
+    topSources: { type: "CONTACT_IMPORT" | "LIST_IMPORT" | "MANUAL"; label: string; contacts: number }[]
   }
   health?: {
     fresh: number

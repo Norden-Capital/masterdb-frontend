@@ -12,6 +12,7 @@ test("a name only when one is known", () => {
 test("first sources read as a list or by hand", () => {
   assert.equal(sourceText({ sourceType: "LIST_IMPORT", sourceLabel: "June leads" }), "List: June leads")
   assert.equal(sourceText({ sourceType: "MANUAL", sourceLabel: "Added by hand" }), "Added by hand")
+  assert.equal(sourceText({ sourceType: "CONTACT_IMPORT", sourceLabel: "Spring Expo" }), "Import: Spring Expo")
 })
 
 test("timeline entries in words", () => {
@@ -22,6 +23,10 @@ test("timeline entries in words", () => {
     { title: "Added to list June leads", lines: ["Brand: Quick Loans"] })
   assert.deepEqual(describeEvent({ type: "BRAND_LINKED", details: { source: "LIST_IMPORT", listName: "June leads" }, brand }),
     { title: "Linked to Quick Loans", lines: ["First source: list June leads"] })
+  assert.deepEqual(describeEvent({ type: "CREATED", details: { via: "CONTACT_IMPORT", importName: "expo.csv" } }),
+    { title: "Contact created", lines: ["Imported from expo.csv"] })
+  assert.deepEqual(describeEvent({ type: "BRAND_LINKED", details: { source: "CONTACT_IMPORT", sourceLabel: "Fair", importName: "expo.csv" }, brand }),
+    { title: "Linked to Quick Loans", lines: ["First source: Fair (import expo.csv)"] })
   assert.deepEqual(describeEvent({ type: "BRAND_LINKED", details: { source: "MANUAL", brandName: "Trips" } }),
     { title: "Linked to Trips", lines: ["Added by hand"] })
   assert.deepEqual(describeEvent({ type: "EDITED", details: { phone: "— → 555-0100" } }),

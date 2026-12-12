@@ -5,8 +5,10 @@ import { LineChart, niceMax, short, weekLabel } from "./line-chart"
 
 describe("LineChart", () => {
   it("rounds the axis top and shortens axis numbers", () => {
-    expect(niceMax(0)).toBe(1)
-    expect(niceMax(7)).toBe(10)
+    expect(niceMax(0)).toBe(2)
+    expect(niceMax(1)).toBe(2)
+    expect(niceMax(5)).toBe(6)
+    expect(niceMax(7)).toBe(8)
     expect(niceMax(180)).toBe(200)
     expect(niceMax(412345)).toBe(500000)
     expect(short(950)).toBe("950")

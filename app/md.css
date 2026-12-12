@@ -1036,7 +1036,7 @@ body:has(.am) .toast{border:1px solid #27272A}
 .dash-brand-h{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:14px}
 .legend .small{margin-left:2px}
 .dash-charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px}
-.linechart{margin:0;min-width:0}
+.linechart{margin:0;min-width:0;max-width:720px}
 .linechart-title{font-size:13px;font-weight:600;margin-bottom:6px}
 .linechart-plot{position:relative}
 .linechart svg{display:block;width:100%;height:auto;overflow:visible;border-radius:6px}

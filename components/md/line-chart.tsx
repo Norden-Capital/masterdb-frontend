@@ -23,11 +23,14 @@ export function short(n: number): string {
   return String(n)
 }
 
-/** A round top for the y axis: 1, 2, 2.5 or 5 × a power of ten, at least the largest value (0 → 1). */
+/**
+ * A round top for the y axis, at least the largest value, whose half (the middle gridline) is a whole number:
+ * counts never get a "2.5" tick. 1, 2, 4, 5, 6, 8 or 10 × a power of ten, the top even (0 → 2).
+ */
 export function niceMax(max: number): number {
-  if (max <= 0) return 1
+  if (max <= 0) return 2
   const p = 10 ** Math.floor(Math.log10(max))
-  for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= max) return m * p
+  for (const m of [1, 2, 4, 5, 6, 8, 10]) if (m * p >= max && (m * p) % 2 === 0) return m * p
   return 10 * p
 }
 
@@ -113,7 +116,7 @@ export function LineChart(props: { title: string; unit: string; color: string; p
           <div className="lc-tip" role="presentation"
             style={{ left: `${(x(shown) / W) * 100}%`, top: `${(y(points[shown].y) / H) * 100}%` }}>
             <span className="muted">Week of {weekLabel(points[shown].x)}</span>
-            <b className="num">{count(points[shown].y)}</b> {props.unit}
+            <span><b className="num">{count(points[shown].y)}</b> {props.unit}</span>
           </div>
         )}
         <span id={`${id}-live`} className="sr-only" aria-live="polite">{shown !== null ? describe(shown) : ""}</span>

@@ -96,7 +96,7 @@ function ContactsView() {
             <TagIcon />Tag all {count(t.data.totalItems)} matching</button>
         )}
       </SideActions>
-      <DataTable count={["contact", "contacts"]}
+      <DataTable
         filters={<>
           <SelectField className={`filter ${f.brand ? "on" : ""}`} aria-label="Brand" value={f.brand ?? ""} onChange={(e) => t.setFilter("brand", e.target.value)}>
             <option value="">Brand: All</option>

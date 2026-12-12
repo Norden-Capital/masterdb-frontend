@@ -91,7 +91,7 @@ export default function ListsPage() {
       <SideActions>
         {can("LISTS:CREATE") && <button className="btn primary" onClick={() => setAdding(true)}><Upload />Upload list to check</button>}
       </SideActions>
-      <DataTable count={["list", "lists"]}
+      <DataTable
         rowBusy={(l) => l.status === "IMPORTING" && l.progress?.total
           ? { label: "Importing…", progress: Math.round((l.progress.done / l.progress.total) * 100) }
           : l.status === "DOWNLOADING" || l.status === "QUEUED" ? { label: l.status === "QUEUED" ? "Waiting…" : "Downloading…" } : null}

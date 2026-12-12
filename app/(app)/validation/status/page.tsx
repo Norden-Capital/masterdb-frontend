@@ -50,7 +50,7 @@ export default function ListStatusPage() {
   return (
     <div className="page">
       {error ? <ErrorState title="Couldn't load the totals" error={error} onRetry={load} /> : null}
-      <DataTable count={["address", "addresses"]}
+      <DataTable
         table={t}
         label="Addresses by latest result"
         filters={

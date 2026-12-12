@@ -136,7 +136,7 @@ export default function ImportPage() {
 
       <div className="card">
         <div className="card-head"><h2>Earlier imports</h2></div>
-        <DataTable count={["import", "imports"]} table={t} label="Earlier imports" columns={columns} rowKey={(i) => i.publicId} rowLabel={(i) => i.fileName}
+        <DataTable table={t} label="Earlier imports" columns={columns} rowKey={(i) => i.publicId} rowLabel={(i) => i.fileName}
           sizes={[10, 25, 50]} errorTitle="Couldn't load the imports"
           empty={(d) => d.totalItems > 0 ? null : <EmptyState icon={<Upload />} title="No import yet" text="The files you import show here." />} />
       </div>

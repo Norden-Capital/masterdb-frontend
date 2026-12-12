@@ -86,7 +86,7 @@ export default function ServerListPage() {
       <SideActions>
         {can("SERVERS:CREATE") && <button className="btn primary" onClick={() => setAdding(true)}><Plus />Add VPS server</button>}
       </SideActions>
-      <DataTable count={["server", "servers"]}
+      <DataTable
         filters={<>
         <SelectField className={`filter ${f.connection ? "on" : ""}`} aria-label="SSH" value={f.connection ?? ""}
           onChange={(e) => t.setFilter("connection", e.target.value)}>

@@ -167,7 +167,7 @@ export default function UsersPage() {
               <button className="btn primary" onClick={() => setInviting(true)}><UserPlus />Invite user</button>
             )}
         </SideActions>
-        <DataTable count={["user", "users"]} countOf={(d) => d.totalItems - (!t.filtered || d.items.some(isMe) ? 1 : 0)}
+        <DataTable
           filters={<>
           <SelectField className={`filter ${status ? "on" : ""}`} aria-label="Status" value={status}
             onChange={(e) => t.setFilter("status", e.target.value)}>

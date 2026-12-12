@@ -93,7 +93,7 @@ export default function MtaListPage() {
         {can("MTA:CREATE") && <Link className="btn primary" href="/mta/install"><PackagePlus />Install MTA</Link>}
         {list && list.length > 0 && <button className="btn" disabled={!!busy} onClick={() => refresh(list)}><RefreshCw />Refresh all</button>}
       </SideActions>
-      <DataTable count={["MTA", "MTAs"]} table={t} label="MTAs" columns={columns(fresh)} rowKey={(m) => m.serverId}
+      <DataTable table={t} label="MTAs" columns={columns(fresh)} rowKey={(m) => m.serverId}
         rowBusy={(m) => (busy === m.serverId ? { label: "Reading over SSH…" } : null)}
         filters={<SelectField className={`filter ${t.filters.state ? "on" : ""}`} aria-label="State" value={t.filters.state ?? ""} onChange={(e) => t.setFilter("state", e.target.value)}>
           <option value="">State: All</option>

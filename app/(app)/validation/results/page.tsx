@@ -80,7 +80,7 @@ export default function ValidationResultsPage() {
           <button className="link-btn small" onClick={() => setSkipped([])}>Hide</button>
         </Banner>
       )}
-      <DataTable count={["validation job", "validation jobs"]}
+      <DataTable
         search={{ placeholder: "Search by job, list or id", label: "Search jobs" }}
         selectable={can("VALIDATION:DELETE") ? () => true : undefined}
         rowLabel={(j) => j.name}

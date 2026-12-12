@@ -60,7 +60,7 @@ export default function TagsPage() {
         {can("TAGS:CREATE") && <button className="btn primary" onClick={() => setEditing("new")}><Plus />Add tag</button>}
       </SideActions>
 
-      <DataTable count={["tag", "tags"]} table={t} label="Tags" columns={columns} rowKey={(g) => g.publicId}
+      <DataTable table={t} label="Tags" columns={columns} rowKey={(g) => g.publicId}
         search={{ placeholder: "Search tags", label: "Search tags" }}
         errorTitle="Couldn't load the tags"
         empty={(d) => {

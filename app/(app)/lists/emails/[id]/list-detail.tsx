@@ -195,7 +195,7 @@ function Members({ list, parts }: { list: ListItem; parts: ListPart[] }) {
   return (
     <>
       <h2 style={{ margin: "0.5rem 0 0.75rem" }}>Addresses</h2>
-      <DataTable count={["address", "addresses"]}
+      <DataTable
         table={t}
         label="Addresses"
         filters={parts.length > 1 ? <>

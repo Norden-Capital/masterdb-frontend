@@ -186,7 +186,7 @@ export function JobView() {
         )}
       </div>
 
-      <DataTable count={["address", "addresses"]}
+      <DataTable
         filters={<>
         <SelectField className={`filter ${category ? "on" : ""}`} aria-label="Result" value={category}
           onChange={(e) => emails.setFilter("category", e.target.value)}>

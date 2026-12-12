@@ -79,7 +79,7 @@ export default function BrandsPage() {
         {can("BRANDS:CREATE") && <button className="btn primary" onClick={() => setEditing("new")}><Plus />Add brand</button>}
       </SideActions>
 
-      <DataTable count={["brand", "brands"]} table={t} label="Brands" columns={columns} rowKey={(b) => b.publicId}
+      <DataTable table={t} label="Brands" columns={columns} rowKey={(b) => b.publicId}
         rowClassName={(b) => (b.archived ? "muted" : undefined)}
         search={{ placeholder: "Search by name or domain", label: "Search brands" }}
         filters={<SelectField className={`filter ${archived ? "on" : ""}`} aria-label="Show" value={archived ? "all" : ""}

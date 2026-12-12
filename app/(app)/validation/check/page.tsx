@@ -135,7 +135,7 @@ export default function EmailValidationPage() {
       )}
 
       <h2 className="section-title">History <span className="small muted">· kept 90 days</span></h2>
-      <DataTable count={["check", "checks"]}
+      <DataTable
         filters={<>
         <SelectField className={`filter ${category ? "on" : ""}`} aria-label="Result" value={category}
           onChange={(e) => history.setFilter("category", e.target.value)}>

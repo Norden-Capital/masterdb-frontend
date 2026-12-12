@@ -129,7 +129,7 @@ export default function BackupsPage() {
           <div className="split-2-3 backup-split">
             <div className="card">
               <div className="card-head"><h2>Backup files</h2><span className="count">{view.items.length}</span></div>
-              <DataTable count={["backup", "backups"]} table={files} label="Backup files" rowKey={(b) => String(b.id)} errorTitle="Couldn't load the backups"
+              <DataTable table={files} label="Backup files" rowKey={(b) => String(b.id)} errorTitle="Couldn't load the backups"
                 filters={<SelectField className={`filter ${files.filters.ok ? "on" : ""}`} aria-label="Status" value={files.filters.ok ?? ""} onChange={(e) => files.setFilter("ok", e.target.value)}>
                   <option value="">Status: All</option>
                   <option value="ok">Status: OK</option>

@@ -68,7 +68,7 @@ export default function ConsentPage() {
         {can("CONSENT:CREATE") && <button className="btn primary" onClick={() => setAdding("new")}><Plus />Add wording</button>}
       </SideActions>
 
-      <DataTable count={["wording", "wordings"]} table={t} label="Consent wordings" columns={columns} rowKey={(w) => w.publicId}
+      <DataTable table={t} label="Consent wordings" columns={columns} rowKey={(w) => w.publicId}
         rowClassName={(w) => (w.latest ? undefined : "muted")}
         filters={<>
           <SelectField className={`filter ${f.brand ? "on" : ""}`} aria-label="Brand" value={f.brand ?? ""} onChange={(e) => t.setFilter("brand", e.target.value)}>

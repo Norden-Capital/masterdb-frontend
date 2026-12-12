@@ -70,7 +70,7 @@ export default function WorkspacesPage() {
         <button className="btn primary" onClick={() => setEditing("new")}><Plus />Add workspace</button>
       </SideActions>
 
-      <DataTable count={["workspace", "workspaces"]} table={t} label="Workspaces" columns={columns} rowKey={(w) => w.publicId}
+      <DataTable table={t} label="Workspaces" columns={columns} rowKey={(w) => w.publicId}
         search={{ placeholder: "Search workspaces", label: "Search workspaces" }}
         errorTitle="Couldn't load the workspaces"
         empty={(d) => {

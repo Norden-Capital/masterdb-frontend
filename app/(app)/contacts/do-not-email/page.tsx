@@ -83,7 +83,7 @@ export default function DoNotEmailPage() {
         {can("DO_NOT_EMAIL:CREATE") && <button className="btn primary" onClick={() => setAdding(true)}><Plus />Block an address</button>}
         {can("DO_NOT_EMAIL:EXPORT") && <a className="btn" href={exportHref} download><Download />Export CSV</a>}
       </SideActions>
-      <DataTable count={["blocked address", "blocked addresses"]}
+      <DataTable
         filters={<>
           <SelectField className={`filter ${f.scope ? "on" : ""}`} aria-label="Applies to" value={f.scope ?? ""} onChange={(e) => t.setFilter("scope", e.target.value)}>
             <option value="">Applies to: All</option>

@@ -134,7 +134,7 @@ export default function DomainListPage() {
           <button className="btn" style={{ marginTop: "0.375rem" }} onClick={() => setRefused([])}>Dismiss</button>
         </Banner>
       )}
-      <DataTable count={["domain", "domains"]}
+      <DataTable
         filters={<>
         <SelectField className={`filter ${f.source ? "on" : ""}`} aria-label="Source" value={f.source ?? ""}
           onChange={(e) => t.setFilter("source", e.target.value)}>

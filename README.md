@@ -36,8 +36,8 @@ npm run build
   from 768 to 1279px it folds by itself unless the user unfolded it. Phones keep the bottom bar, and the
   section's pages become a row of chips under the top bar.
 - **No page headers** (owner, 2026-12-12): pages have no title row (the breadcrumb names the page). A table page
-  starts with its filter bar, whose left side begins with the count ("1,234 contacts", DataTable's `count` /
-  `countOf`); empty, error and no-results states still show centred with their action. **Page actions** sit at the
+  starts with its filter bar (no count: the footer already says "1–25 of 94"; nothing in the bar is selectable
+  text); empty, error and no-results states still show centred with their action. **Page actions** sit at the
   top of the second sidebar, under the section's name, and change with the page: a page wraps its buttons in
   `<SideActions>` (`components/md/side-actions.tsx`, a portal into the sidebar; on a phone a row under the chips;
   outside the sections at the top of the page). Permission checks stay in the page. Contacts → Add contact + Import,

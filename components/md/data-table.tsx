@@ -65,13 +65,6 @@ export function DataTable<T>(props: {
   search?: { placeholder: string; label: string }
   /** Select filters (and tabs), on the left of the filter bar. */
   filters?: React.ReactNode
-  /**
-   * The count at the start of the filter bar, small ("1,234 contacts"): the nouns for one and for several. The
-   * pages have no header any more (owner, 2026-12-12), so this is where the number shows.
-   */
-  count?: [one: string, many: string]
-  /** The number for the count when it is not the total (e.g. the users list leaves yourself out). */
-  countOf?: (data: Page<T>) => number
   sizes?: number[]
   /** What to show instead of the table, or null to show the table (e.g. no rows). */
   empty: (data: Page<T>) => React.ReactNode | null
@@ -110,13 +103,7 @@ export function DataTable<T>(props: {
   const totalPages = Math.max(1, t.data?.totalPages ?? 1)
   return (
     <>
-      <FilterBar left={<>
-        {props.count && t.data && (() => {
-          const n = props.countOf ? props.countOf(t.data) : t.data.totalItems
-          return <span className="fb-count" aria-live="polite">{count(n)} {n === 1 ? props.count[0] : props.count[1]}{t.filtered ? " matching" : ""}</span>
-        })()}
-        {props.filters}
-      </>} right={<>
+      <FilterBar left={props.filters} right={<>
         {props.search && (
           <div className="input-wrap fb-search"><Search />
             <input className="input" type="search" placeholder={props.search.placeholder} value={t.q}

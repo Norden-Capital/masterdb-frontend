@@ -99,7 +99,7 @@ export default function NamecheapAccountsPage() {
         {can("DNS:EDIT") && <button className="btn primary" onClick={() => setEditing("new")}><Plus />Add account</button>}
       </SideActions>
 
-      <DataTable count={["account", "accounts"]} table={t} label="Namecheap accounts" columns={columns} rowKey={(a) => a.publicId}
+      <DataTable table={t} label="Namecheap accounts" columns={columns} rowKey={(a) => a.publicId}
         rowBusy={(a) => (testing === a.publicId ? { label: "Testing…" } : null)}
         filters={<SelectField className={`filter ${t.filters.env ? "on" : ""}`} aria-label="Environment" value={t.filters.env ?? ""} onChange={(e) => t.setFilter("env", e.target.value)}>
           <option value="">Environment: All</option>

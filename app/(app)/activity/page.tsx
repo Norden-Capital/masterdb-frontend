@@ -109,7 +109,7 @@ export default function ActivityPage() {
               <a className="btn" href={`/api/v1/activity/export?${exportParams}`} download><Download />Export CSV</a>
             )}
         </SideActions>
-        <DataTable count={["event", "events"]}
+        <DataTable
           filters={<>
           {people.length > 0 && (
             <SelectField className={`filter ${user ? "on" : ""}`} aria-label="User" value={user} onChange={(e) => t.setFilter("user", e.target.value)}>

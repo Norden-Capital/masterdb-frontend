@@ -64,7 +64,7 @@ export default function ExportsPage() {
 
   return (
     <div className="page">
-      <DataTable count={["export", "exports"]} table={t} label="Exports" columns={columns} rowKey={(e) => e.publicId}
+      <DataTable table={t} label="Exports" columns={columns} rowKey={(e) => e.publicId}
         filters={<>
           <SelectField className={`filter ${t.filters.brand ? "on" : ""}`} aria-label="Brand" value={t.filters.brand ?? ""} onChange={(e) => t.setFilter("brand", e.target.value)}>
             <option value="">Brand: All</option>

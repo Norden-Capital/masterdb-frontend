@@ -54,7 +54,7 @@ export default function SegmentsPage() {
         {can("SEGMENTS:CREATE") && <button className="btn primary" onClick={() => setAdding(true)}><Plus />Add segment</button>}
       </SideActions>
 
-      <DataTable count={["segment", "segments"]} table={t} label="Segments" columns={columns} rowKey={(g) => g.publicId}
+      <DataTable table={t} label="Segments" columns={columns} rowKey={(g) => g.publicId}
         search={{ placeholder: "Search segments", label: "Search segments" }}
         errorTitle="Couldn't load the segments"
         empty={(d) => {

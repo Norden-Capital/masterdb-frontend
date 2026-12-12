@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
 
 import {
-  AdminIcon, ContactsIcon, DashboardIcon, DnsIcon, HelpIcon, ListsIcon, LogoutIcon, ServersIcon, SettingsIcon, UsersIcon, ValidationIcon,
+  AdminIcon, AudiencesIcon, ContactsIcon, DashboardIcon, DnsIcon, HelpIcon, ListsIcon, LogoutIcon, ServersIcon, SettingsIcon, UsersIcon, ValidationIcon,
 } from "@/components/md/rail-icons"
 import { useSession } from "@/components/md/session"
 import {
@@ -35,6 +35,14 @@ const MODULES: Module[] = [
       { label: "Brands", href: "/contacts/brands", perm: "BRANDS:VIEW" },
       { label: "Consent", href: "/contacts/consent", perm: "CONSENT:VIEW" },
       { label: "Do Not Email", href: "/contacts/do-not-email", perm: "DO_NOT_EMAIL:VIEW" },
+      { label: "Tags", href: "/contacts/tags", perm: "TAGS:VIEW" },
+    ] },
+  { key: "audiences", label: "Audiences", icon: AudiencesIcon,
+    tabs: [
+      { label: "Audience builder", href: "/audiences", perm: "AUDIENCES:VIEW" },
+      { label: "Exports", href: "/audiences/exports", perm: "AUDIENCES:VIEW" },
+      { label: "Segments", href: "/audiences/segments", perm: "SEGMENTS:VIEW" },
+      { label: "Sending rules", href: "/audiences/rules", perm: "SENDING_RULES:VIEW" },
     ] },
   { key: "lists", label: "Lists", icon: ListsIcon,
     tabs: [{ label: "Lists", href: "/lists/emails", perm: "LISTS:VIEW" }],

@@ -1,14 +1,14 @@
 "use client"
 
 import {
-  BadgeCheck, Ban, Contact, DatabaseBackup, Filter, Globe, LayoutDashboard, ListChecks, Mails, ScrollText, Server, Settings, ShieldCheck, Users,
+  BadgeCheck, Ban, Contact, DatabaseBackup, FileDown, Filter, Gauge, Globe, LayoutDashboard, ListChecks, Mails, ScrollText, Server, Settings, ShieldCheck, Tag, Users,
 } from "lucide-react"
 import { useEffect, useRef } from "react"
 
 import type { Catalogue } from "@/lib/types"
 
 const ICONS: Record<string, React.ComponentType> = {
-  DASHBOARD: LayoutDashboard, CONTACTS: Contact, VALIDATION: ShieldCheck, SERVERS: Server, MTA: Mails, DNS: Globe, SEGMENTS: Filter, SUPPRESSION: Ban, DO_NOT_EMAIL: Ban, CONSENT: BadgeCheck, IMPORT_REVIEW: ListChecks,
+  DASHBOARD: LayoutDashboard, CONTACTS: Contact, VALIDATION: ShieldCheck, SERVERS: Server, MTA: Mails, DNS: Globe, SEGMENTS: Filter, SUPPRESSION: Ban, DO_NOT_EMAIL: Ban, CONSENT: BadgeCheck, IMPORT_REVIEW: ListChecks, TAGS: Tag, SENDING_RULES: Gauge, AUDIENCES: FileDown,
   USERS: Users, ACTIVITY_LOG: ScrollText, BACKUPS: DatabaseBackup, SETTINGS: Settings,
 }
 

@@ -45,6 +45,8 @@ export type ContactItem = {
   freshness: Freshness
   validatedAt?: string
   validationCategory?: string
+  /** This workspace's tags on the contact. */
+  tags: BrandRef[]
 }
 
 export type ContactSource = "LIST_IMPORT" | "MANUAL"
@@ -76,10 +78,12 @@ export type ContactDetail = {
   freshness: Freshness
   validatedAt?: string
   validationCategory?: string
+  /** This workspace's tags on the contact. */
+  tags: BrandRef[]
 }
 
 export type ContactEventType = "CREATED" | "ADDED_TO_LIST" | "BRAND_LINKED" | "EDITED" | "MERGED" | "VALIDATED"
-  | "CONSENT_GIVEN" | "BLOCKED" | "UNBLOCKED"
+  | "CONSENT_GIVEN" | "BLOCKED" | "UNBLOCKED" | "TAGGED" | "UNTAGGED"
 
 export type TimelineEntry = {
   id: number
@@ -167,6 +171,12 @@ export function describeEvent(e: Pick<TimelineEntry, "type" | "details" | "brand
       d.note ? `Reason: ${str(d.note)}` : null].filter((l): l is string => !!l)
       return { title: `${e.type === "BLOCKED" ? "Blocked" : "Unblocked"}: ${reason} · ${scope}`, lines }
     }
+    case "TAGGED":
+    case "UNTAGGED":
+      return {
+        title: `${e.type === "TAGGED" ? "Tagged" : "Untagged"} ${str(d.tag)}`,
+        lines: d.via === "BULK" ? ["With many contacts at once"] : [],
+      }
     default:
       return { title: str(e.type), lines: [] }
   }

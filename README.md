@@ -63,6 +63,11 @@ npm run build
   | Contacts: Brands of the workspace (add, edit name / domains / time zone / language, archive, restore; never deleted) | `/contacts/brands` |
   | Contacts: Consent wordings per brand, every version (add a wording, new version from the current one; versions are never edited) | `/contacts/consent` |
   | Contacts: Do Not Email of the workspace (global blocks + this business's and its brands'; filters, search, block an address, remove with a reason, export CSV) | `/contacts/do-not-email` |
+  | Contacts: Tags of the workspace (add, rename, delete; contact counts link to the filtered Contacts list) | `/contacts/tags` |
+  | Audiences: Audience builder (brand + segments to include / exclude, live counts per Sending Rule, export CSV; nothing is sent) | `/audiences` |
+  | Audiences: Exports (who, when, brand, segment versions, counts; download again for 7 days) | `/audiences/exports` |
+  | Audiences: Segments (saved filters, live preview while editing) and one segment with its versions | `/audiences/segments`, `/audiences/segments/[id]` |
+  | Audiences: Sending rules (always-applied checks, business rules, per-brand rules, versions) | `/audiences/rules` |
   | Lists: Add list (name, ESP, country, brand (preselected when the business has one), remove duplicates, vertical, split by; a .txt/.csv from the PC or a Google Drive link; then the real upload progress, the email column, the import progress and the report) | `/lists/add` |
   | Lists: List emails (search, ESP / country / vertical / source / status filters, latest validation, delete with typed confirm) | `/lists/emails` |
   | Lists: one list (details with its brand and "Set brand", edit, import report with "erased, skipped", latest validation, parts, addresses page by page with the file's own columns, export CSV; an unfinished upload goes on here with the same file) | `/lists/emails/[id]` |
@@ -129,6 +134,12 @@ npm run build
   filter `freshness=`, contact detail); a list's "Latest validation" card shows the members by
   freshness. Validation → Bulk has the **Nightly re-check** card (on/off, daily cap; OFF by default;
   editing needs `SETTINGS:EDIT`). Re-check jobs show "nightly re-check" in Results.
+- **Tags, segments, Sending Rules, Audience Builder** (`lib/audiences.ts`; backend README "Tags",
+  "Segments", "Sending rules", "Audience builder"): Contacts list has a Tag filter and column, row
+  checkboxes with Tag / Untag in the bulk bar, and "Tag all N matching" when a filter or search is on
+  (`TAGS:EDIT`); the contact page has a **Tags** card; timeline shows Tagged / Untagged. The segment
+  editor (sheet) counts live while you edit; the builder previews per rule and exports (download
+  through the site). Permissions: `TAGS:*`, `SEGMENTS:*`, `SENDING_RULES:VIEW|EDIT`, `AUDIENCES:VIEW|EXPORT`.
 - **Session**: `components/md/session.tsx` loads `/api/v1/auth/me` (user, effective
   permissions, current workspace and the ones the user may use). `can("USERS:EDIT")` hides menu items and buttons; the API checks again. Any
   401 `UNAUTHENTICATED` while a page is open → `/session-expired`, and the page you were on is

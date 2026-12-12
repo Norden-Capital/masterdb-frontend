@@ -1,9 +1,9 @@
 "use client"
 
-import { Plus, Search, UserRound } from "lucide-react"
+import { Plus, Search, Tag as TagIcon, UserRound } from "lucide-react"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
-import { useEffect, useState } from "react"
+import { useRouter, useSearchParams } from "next/navigation"
+import { Suspense, useEffect, useState } from "react"
 
 import { type Column, DataTable } from "@/components/md/data-table"
 import { SelectField } from "@/components/md/select-field"
@@ -12,6 +12,7 @@ import { EmptyState, Forbidden } from "@/components/md/states"
 import { useToast } from "@/components/md/toast"
 import { useTableQuery } from "@/components/md/use-table-query"
 import { api } from "@/lib/api"
+import type { TagRef } from "@/lib/audiences"
 import { type BrandOption, type ContactItem, fullName } from "@/lib/contacts"
 import { blockText } from "@/lib/donotemail"
 import { when } from "@/lib/format"
@@ -19,6 +20,7 @@ import { FRESHNESS } from "@/lib/validation"
 import { count } from "@/lib/table"
 import { AddContactSheet } from "./add-contact-sheet"
 import { BlockedPill } from "./do-not-email/block-forms"
+import { BulkTagDialog, type BulkTarget } from "./bulk-tag-dialog"
 
 /**
  * Contacts of this workspace: the shared contact records linked to one of
@@ -26,18 +28,28 @@ import { BlockedPill } from "./do-not-email/block-forms"
  * domain; a contact opens its page with the timeline.
  */
 export default function ContactsPage() {
+  return <Suspense fallback={<div className="page muted">Loading…</div>}><ContactsView /></Suspense>
+}
+
+function ContactsView() {
   const { me, can } = useSession()
+  const params = useSearchParams()
   const router = useRouter()
   const toast = useToast()
   const [adding, setAdding] = useState(false)
   const [brands, setBrands] = useState<BrandOption[]>([])
+  const [tags, setTags] = useState<TagRef[]>([])
+  const [bulk, setBulk] = useState<BulkTarget | null>(null)
   const t = useTableQuery<ContactItem>({
-    path: "/api/v1/contacts", enabled: can("CONTACTS:VIEW"), filters: { brand: "", source: "", domain: "", blocked: "", freshness: "" },
+    path: "/api/v1/contacts", enabled: can("CONTACTS:VIEW"),
+    filters: { brand: "", source: "", domain: "", blocked: "", freshness: "", tag: params.get("tag") ?? "" },
   })
 
   useEffect(() => { document.title = "Contacts · MasterDB" }, [])
   useEffect(() => {
-    if (can("CONTACTS:VIEW")) api<BrandOption[]>("/api/v1/brands/options").then(setBrands, () => setBrands([]))
+    if (!can("CONTACTS:VIEW")) return
+    api<BrandOption[]>("/api/v1/brands/options").then(setBrands, () => setBrands([]))
+    api<TagRef[]>("/api/v1/tags/options").then(setTags, () => setTags([]))
   }, [can])
 
   if (!can("CONTACTS:VIEW")) return <Forbidden module="Contacts" />
@@ -52,6 +64,11 @@ export default function ContactsPage() {
       key: "brands", header: "Brands",
       render: (c) => <span style={{ display: "inline-flex", gap: 4, flexWrap: "wrap" }}>
         {c.brands.map((b) => <span key={b.publicId} className="pill grey">{b.name}</span>)}</span>,
+    },
+    {
+      key: "tags", header: "Tags",
+      render: (c) => c.tags.length ? <span style={{ display: "inline-flex", gap: 4, flexWrap: "wrap" }}>
+        {c.tags.map((g) => <span key={g.publicId} className="pill blue">{g.name}</span>)}</span> : <span className="muted">—</span>,
     },
     {
       key: "dne", header: "Do Not Email",
@@ -74,6 +91,10 @@ export default function ContactsPage() {
         <h1>{t.data ? `${count(t.data.totalItems)} Contact${t.data.totalItems === 1 ? "" : "s"}` : "Contacts"}</h1>
         {t.data && <span className="meta">{t.filtered ? "matching" : `in ${me.workspace?.name ?? "this workspace"}`}</span>}
         <div className="actions">
+          {can("TAGS:EDIT") && (!!t.query || Object.values(f).some(Boolean)) && t.data && t.data.totalItems > 0 && tags.length > 0 && (
+            <button className="btn" onClick={() => setBulk({ kind: "filter", filter: { ...t.filters, q: t.query }, total: t.data!.totalItems })}>
+              <TagIcon />Tag all {count(t.data.totalItems)} matching</button>
+          )}
           {can("CONTACTS:CREATE") && <button className="btn primary" onClick={() => setAdding(true)}><Plus />Add contact</button>}
         </div>
       </div>
@@ -101,12 +122,24 @@ export default function ContactsPage() {
             <option value="STALE">Stale (over 6 months)</option>
             <option value="NEVER">Never checked</option>
           </SelectField>
+          {tags.length > 0 && (
+            <SelectField className={`filter ${f.tag ? "on" : ""}`} aria-label="Tag" value={f.tag ?? ""} onChange={(e) => t.setFilter("tag", e.target.value)}>
+              <option value="">Tag: All</option>
+              {tags.map((g) => <option key={g.publicId} value={g.publicId}>Tag: {g.name}</option>)}
+            </SelectField>
+          )}
           <DomainFilter key={f.domain ?? ""} value={f.domain ?? ""} onChange={(v) => t.setFilter("domain", v)} />
         </>}
         table={t}
         label="Contacts"
         columns={columns}
         rowKey={(c) => c.publicId}
+        rowLabel={(c) => c.email}
+        selectable={can("TAGS:EDIT") && tags.length > 0 ? () => true : undefined}
+        bulkActions={(chosen) => <>
+          <button className="btn sm" onClick={() => setBulk({ kind: "selection", ids: chosen.map((c) => c.publicId), action: "ADD" })}><TagIcon />Tag</button>
+          <button className="btn sm" onClick={() => setBulk({ kind: "selection", ids: chosen.map((c) => c.publicId), action: "REMOVE" })}>Untag</button>
+        </>}
         search={{ placeholder: "Search by email or name", label: "Search contacts" }}
         errorTitle="Couldn't load the contacts"
         empty={(d) => {
@@ -120,6 +153,8 @@ export default function ContactsPage() {
             action={can("CONTACTS:CREATE") && <button className="btn primary" onClick={() => setAdding(true)}><Plus />Add contact</button>} />
         }}
       />
+      {bulk && <BulkTagDialog target={bulk} tags={tags} onClose={() => setBulk(null)}
+        onDone={(message) => { toast(message); t.setSelected(new Set()); t.reload() }} />}
       {adding && <AddContactSheet brands={brands} onClose={() => setAdding(false)}
         onAdded={(id, created) => { toast(created ? "Contact added" : "Already in MasterDB: linked to the brand"); router.push(`/contacts/${id}`) }} />}
     </div>

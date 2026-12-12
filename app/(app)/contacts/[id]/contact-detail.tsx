@@ -21,6 +21,7 @@ import type { Category, Page } from "@/lib/types"
 import { CategoryPill } from "../../validation/category-pill"
 import { FRESHNESS } from "@/lib/validation"
 import { BlocksCard, ConsentCard } from "./consent-cards"
+import { TagsCard } from "./tags-card"
 
 const TIMELINE_PAGE = 25
 
@@ -122,6 +123,8 @@ export function ContactDetailView() {
           load()
         }} />
       </div>
+
+      <TagsCard contact={c} onChanged={(tags, message) => { setC({ ...c, tags }); setTimelineKey((k) => k + 1); toast(message) }} />
 
       {c.lists.length > 0 && (
         <div className="card" style={{ marginBottom: 16 }}>

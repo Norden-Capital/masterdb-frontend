@@ -1,6 +1,6 @@
 import {
   BadgeCheck, Ban, Building2, CircleAlert, CircleSlash, ListChecks, ListPlus, ListX, CloudDownload, Download, Globe, History, Stethoscope, Trash2, Upload, KeyRound, PlugZap, LockKeyhole, LogIn, LogOut, Mail, MailCheck, MailX, RotateCcw,
-  Send, ShieldCheck, SlidersHorizontal, UserPlus,
+  Send, ShieldCheck, SlidersHorizontal, Tag, Filter, Gauge, FileDown, UserPlus,
 } from "lucide-react"
 
 import type { ActivityEntry } from "@/lib/types"
@@ -66,6 +66,17 @@ export const ACTIONS: Record<string, Meta> = {
   LIST_ROWS_DROPPED: { label: "Dropped held rows", icon: ListX },
   VALIDATION_RECHECK_CHANGED: { label: "Changed the nightly re-check", icon: SlidersHorizontal },
   VALIDATION_RECHECK_STARTED: { label: "Started the nightly re-check", icon: History },
+  TAG_CREATED: { label: "Added a tag", icon: Tag },
+  TAG_RENAMED: { label: "Renamed a tag", icon: Tag },
+  TAG_DELETED: { label: "Deleted a tag", icon: Trash2 },
+  CONTACTS_TAGGED: { label: "Tagged contacts", icon: Tag },
+  CONTACTS_UNTAGGED: { label: "Untagged contacts", icon: Tag },
+  SEGMENT_CREATED: { label: "Added a segment", icon: Filter },
+  SEGMENT_UPDATED: { label: "Changed a segment", icon: Filter },
+  SEGMENT_ARCHIVED: { label: "Deleted a segment", icon: Trash2 },
+  SENDING_RULES_CHANGED: { label: "Changed the sending rules", icon: Gauge },
+  AUDIENCE_EXPORTED: { label: "Exported an audience", icon: FileDown },
+  AUDIENCE_DOWNLOADED: { label: "Downloaded an audience export", icon: Download },
 }
 
 export function actionMeta(action: string): Meta {

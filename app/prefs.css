@@ -373,12 +373,9 @@
 :root[data-density="compact"] :is(.nav-item,.sub-item){height:2rem}
 
 /* ---- Comfort switches ---- */
-:root[data-reduce-motion="true"] *,:root[data-reduce-motion="true"] *::before,:root[data-reduce-motion="true"] *::after{animation-duration:0s!important;animation-iteration-count:1!important;transition-duration:0s!important;scroll-behavior:auto!important}
 :root[data-sticky-headers="off"] .table-card .t thead th{position:static}
 /* Hints on buttons and icons; the icon rail keeps its names (it has no labels). */
 :root[data-tooltips="off"] [data-slot="tooltip-content"]:not(.rail-tip){display:none}
-/* The open page in the section menu: a thin line on its left. */
-:root[data-marker="on"] .subnav .sub-item.active::before{content:"";position:absolute;left:0;top:0.5rem;bottom:0.5rem;width:0.1875rem;border-radius:0.125rem;background:var(--primary)}
 /* Folded section menu: opens over the page while the mouse is on it (the column keeps its width). */
 @media (min-width:768px){
   :root[data-menu-hover="on"] .subnav.mini:hover{position:relative;z-index:25;width:15rem;margin-right:-11.25rem;padding:1.125rem 0.75rem 0.875rem;box-shadow:var(--shadow-pop)}
@@ -387,4 +384,3 @@
   :root[data-menu-hover="on"] .subnav.mini:hover .subnav-fold{margin-left:auto}
   :root[data-menu-hover="on"] .subnav.mini:hover .sub-item{justify-content:flex-start;padding:0 0.625rem}
 }
-:root[data-nav-counts="off"] :is(.subnav .badge,.subnav .count,.subnav-badge,.sub-item .count){display:none}

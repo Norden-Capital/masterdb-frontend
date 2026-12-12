@@ -75,13 +75,11 @@ export const COPY = {
   density: { label: "Density", help: "Height of rows in tables, menus and lists." },
 }
 
+/** Only what MasterDB has: the folded section menu, table headers and button hints. */
 export const SWITCHES: { key: SwitchKey; label: string; help: string }[] = [
-  { key: "reduceMotion", label: "Reduce motion", help: "No slides or fades. On by itself when your device asks for it." },
-  { key: "activeMarker", label: "Active item marker", help: "A thin line on the left of the open page in the section menu." },
   { key: "menuOpenOnHover", label: "Open folded menu on hover", help: "When the section menu is folded to icons, it opens while your mouse is on it." },
   { key: "stickyHeaders", label: "Sticky table headers", help: "Column titles stay on top while you scroll a table." },
   { key: "showTooltips", label: "Show tooltips", help: "Small hints when you point at icons and buttons. The main menu keeps its names." },
-  { key: "showNavCounts", label: "Show counters in the menu", help: "Numbers such as “3 ready” next to a page in the section menu." },
 ]
 
 /** The title, then a thin line to the right edge; the rows under it. No cards. */

@@ -13,8 +13,8 @@ import {
 } from "../parts"
 
 // Settings › General: the signed-in user's OWN look, saved to their account.
-// Choices wait for "Save changes" (the app keeps the saved look until then);
-// leaving the page drops them. Nothing here changes another user's screen.
+// A choice shows at once (this tab); "Save changes" keeps it, Discard or
+// leaving the page goes back. Nothing here changes another user's screen.
 
 type Template = Preferences["template"]
 
@@ -27,7 +27,13 @@ const FIELD_NAMES: Record<PrefField, string> = {
   font: COPY.font.label,
   textSize: COPY.textSize.label,
   density: COPY.density.label,
-  ...(Object.fromEntries(SWITCHES.map((w) => [w.key, w.label])) as Record<(typeof SWITCHES)[number]["key"], string>),
+  menuOpenOnHover: "Open folded menu on hover",
+  stickyHeaders: "Sticky table headers",
+  showTooltips: "Show tooltips",
+  // Not offered (MasterDB has no such thing); kept so an old saved value still loads.
+  reduceMotion: "Reduce motion",
+  activeMarker: "Active item marker",
+  showNavCounts: "Counters in the menu",
 }
 
 /** "Mode not saved", "Template, Shape and Font not saved", "Template, Shape, Font and 3 more not saved". */
@@ -132,7 +138,6 @@ export function GeneralSettings() {
         {SWITCHES.map((s) => (
           <Row key={s.key} label={s.label} help={s.help} changed={dirty(s.key)} inline>
             <span className="st-switch-wrap">
-              {s.key === "activeMarker" && <MarkerSample on={prefs.activeMarker} />}
               <input type="checkbox" role="switch" className="switch" aria-label={s.label} checked={prefs[s.key]}
                 onChange={(e) => setPref(s.key, e.target.checked)} />
             </span>
@@ -443,7 +448,3 @@ function TextPreview({ font, size }: { font?: string; size: Preferences["textSiz
   )
 }
 
-/** The "General" menu item, with or without the marker line. */
-function MarkerSample({ on }: { on: boolean }) {
-  return <span aria-hidden className={`st-marker${on ? " on" : ""}`}>General</span>
-}

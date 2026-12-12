@@ -97,7 +97,11 @@ export function normalizePrefs(raw: unknown): Preferences {
   return out as Preferences
 }
 
-/** The <html> attributes for a look: prefs.css does the rest. null = attribute removed. */
+/**
+ * The <html> attributes for a look: prefs.css does the rest. null = attribute removed.
+ * reduceMotion, activeMarker and showNavCounts are kept in the saved object (the API
+ * wants every field) but MasterDB has nothing they could change, so they set nothing.
+ */
 export function prefAttributes(p: Preferences, dark: boolean): Record<string, string | null> {
   return {
     "data-theme": dark ? "dark" : "light",
@@ -108,12 +112,9 @@ export function prefAttributes(p: Preferences, dark: boolean): Record<string, st
     "data-font": p.font,
     "data-text-size": p.textSize,
     "data-density": p.density,
-    "data-reduce-motion": p.reduceMotion ? "true" : null,
-    "data-marker": p.activeMarker ? "on" : "off",
     "data-menu-hover": p.menuOpenOnHover ? "on" : "off",
     "data-sticky-headers": p.stickyHeaders ? "on" : "off",
     "data-tooltips": p.showTooltips ? "on" : "off",
-    "data-nav-counts": p.showNavCounts ? "on" : "off",
   }
 }
 
@@ -148,7 +149,7 @@ export const SIGN_IN_PATHS = ["/login", "/accept-invite", "/forgot-password", "/
 
 // ---- The same logic as text, for the <head> script (runs before paint) ----
 
-const APPLY_JS = `function(p){var e=document.documentElement,d=p.theme==="dark"||(p.theme==="system"&&window.matchMedia("(prefers-color-scheme: dark)").matches);e.style.colorScheme=d?"dark":"light";var a={"data-theme":d?"dark":"light","data-theme-choice":p.theme,"data-template":p.template==="masterdb"?null:p.template,"data-accent":p.accent==="auto"?null:"custom","data-shape":p.shape,"data-font":p.font,"data-text-size":p.textSize,"data-density":p.density,"data-reduce-motion":p.reduceMotion?"true":null,"data-marker":p.activeMarker?"on":"off","data-menu-hover":p.menuOpenOnHover?"on":"off","data-sticky-headers":p.stickyHeaders?"on":"off","data-tooltips":p.showTooltips?"on":"off","data-nav-counts":p.showNavCounts?"on":"off"};for(var k in a){if(a[k]===null)e.removeAttribute(k);else e.setAttribute(k,a[k]);}if(p.accent==="auto")e.style.removeProperty("--md-accent");else e.style.setProperty("--md-accent",p.accent);}`
+const APPLY_JS = `function(p){var e=document.documentElement,d=p.theme==="dark"||(p.theme==="system"&&window.matchMedia("(prefers-color-scheme: dark)").matches);e.style.colorScheme=d?"dark":"light";var a={"data-theme":d?"dark":"light","data-theme-choice":p.theme,"data-template":p.template==="masterdb"?null:p.template,"data-accent":p.accent==="auto"?null:"custom","data-shape":p.shape,"data-font":p.font,"data-text-size":p.textSize,"data-density":p.density,"data-menu-hover":p.menuOpenOnHover?"on":"off","data-sticky-headers":p.stickyHeaders?"on":"off","data-tooltips":p.showTooltips?"on":"off"};for(var k in a){if(a[k]===null)e.removeAttribute(k);else e.setAttribute(k,a[k]);}if(p.accent==="auto")e.style.removeProperty("--md-accent");else e.style.setProperty("--md-accent",p.accent);}`
 
 const NORMALIZE_JS = `function(r){var c=${JSON.stringify(PREF_CHOICES)},s=${JSON.stringify(SWITCH_DEFAULTS)},o={version:${PREF_VERSION}};r=r&&typeof r==="object"?r:{};for(var k in c){o[k]=c[k].indexOf(r[k])>=0?r[k]:c[k][0];}for(var w in s){o[w]=typeof r[w]==="boolean"?r[w]:s[w];}var h=typeof r.accent==="string"?/^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(r.accent.trim()):null,d=h?h[1].toLowerCase():"";o.accent=h?"#"+(d.length===3?d.replace(/./g,function(x){return x+x;}):d):"auto";return o;}`
 

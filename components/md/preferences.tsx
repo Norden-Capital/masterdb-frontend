@@ -14,7 +14,7 @@ export type PrefField = Exclude<keyof Preferences, "version">
 type PrefsContext = {
   /** The user's SAVED look: what the whole app uses. */
   prefs: Preferences
-  /** Settings › General's choices (saved + not saved yet). Not applied to the app until saved. */
+  /** Settings › General's choices (saved + not saved yet), shown live in this tab until saved or dropped. */
   draft: Preferences
   /** Fields whose choice differs from the saved value. */
   changed: PrefField[]
@@ -42,9 +42,10 @@ const Context = createContext<PrefsContext>({
 export const usePrefs = () => useContext(Context)
 
 /**
- * Holds the signed-in user's own look. On Settings › General a choice only
- * changes the DRAFT; the app keeps the saved look until "Save changes" sends
- * one PUT and applies it (this tab, the cookie copy, the user's other tabs).
+ * Holds the signed-in user's own look. On Settings › General a choice shows at
+ * once in this tab (a preview); "Save changes" sends one PUT and keeps it (the
+ * cookie copy, the user's other tabs, every device). Discard, or leaving the
+ * page, goes back to the saved look.
  */
 export function PreferencesProvider({ initial, children }: { initial: unknown; children: React.ReactNode }) {
   // The account's values as loaded with /me. Later changes come from this tab's
@@ -88,13 +89,19 @@ export function PreferencesProvider({ initial, children }: { initial: unknown; c
     }
   }, [])
 
+  /** A choice: shown at once on the whole app (this tab only) until it is saved or dropped. */
   const select = useCallback((next: Preferences) => {
     latest.current = next
     setDraft(next)
+    applyPrefs(next)
   }, [])
   const setPref = useCallback<PrefsContext["setPref"]>((key, value) => select({ ...latest.current, [key]: value }), [select])
   const setPrefs = useCallback<PrefsContext["setPrefs"]>((patch) => select({ ...latest.current, ...patch }), [select])
-  const reset = useCallback(() => select({ ...DEFAULT_PREFS, customAccents: latest.current.customAccents }), [select])
+  // Saved colours and the settings the page doesn't offer stay as they are.
+  const reset = useCallback(() => {
+    const { customAccents, reduceMotion, activeMarker, showNavCounts } = latest.current
+    select({ ...DEFAULT_PREFS, customAccents, reduceMotion, activeMarker, showNavCounts })
+  }, [select])
   const discard = useCallback(() => select(savedRef.current), [select])
 
   const commit = useCallback(async () => {

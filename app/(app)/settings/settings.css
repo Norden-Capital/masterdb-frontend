@@ -4,15 +4,17 @@
  * hairlines, label + help left, control right. Sizes in rem (they follow the
  * app's root size and the user's Text size).
  */
-.st-page{max-width:72rem}
+.st-page{max-width:none}
+/* The page scrolls itself: a small bottom padding lets the save dock sit near the window's bottom edge. */
+.main>.page.st-page{padding-bottom:0.75rem}
 .st-head{align-items:flex-start}
-.st-desc{color:var(--muted-fg);font-size:.8125rem;margin-top:.125rem}
+.st-desc{color:var(--muted-fg);font-size:.75rem;margin-top:.125rem}
 .st-hide-sm{display:inline}
 .st-show-sm{display:none}
 
 .st-section{margin-bottom:2.25rem}
 .st-section-head{display:flex;align-items:center;gap:.75rem}
-.st-section-head h2{font-size:.875rem;line-height:1.25rem;font-weight:600;white-space:nowrap}
+.st-section-head h2{font-size:.8125rem;line-height:1.125rem;font-weight:600;white-space:nowrap}
 .st-line{height:1px;flex:1;background:var(--border)}
 .st-rows{margin-top:.25rem}
 .st-rows>*{padding:1rem 0}
@@ -22,18 +24,18 @@
 .st-control{flex:none}
 .st-below{margin-top:.75rem}
 .st-label{min-width:0}
-.st-label-t{display:flex;align-items:center;gap:.375rem;font-size:.8125rem;font-weight:500}
-.st-help{font-size:.75rem;line-height:1.05rem;color:var(--muted-fg)}
+.st-label-t{display:flex;align-items:center;gap:.375rem;font-size:.75rem;font-weight:500}
+.st-help{font-size:.6875rem;line-height:.975rem;color:var(--muted-fg)}
 .st-plain{margin-top:.625rem}
 .st-dot{width:.3125rem;height:.3125rem;flex:none;border-radius:50%;background:var(--amber-fg)}
 .st-picker{display:flex;min-width:0;flex-direction:column;gap:.625rem}
 .st-lock{display:inline-flex;align-items:center;gap:.3rem;font-size:.75rem;color:var(--muted-fg)}
 .st-lock svg{width:.75rem;height:.75rem}
-.st-chip{display:inline-flex;align-items:center;gap:.3rem;height:1.375rem;padding:0 .5rem;border:1px solid var(--border);border-radius:min(var(--radius),.375rem);background:var(--muted);font-size:.75rem;white-space:nowrap}
+.st-chip{display:inline-flex;align-items:center;gap:.3rem;height:1.375rem;padding:0 .5rem;border:1px solid var(--border);border-radius:min(var(--radius),.375rem);background:var(--muted);font-size:.6875rem;white-space:nowrap}
 .st-chip svg{width:.75rem;height:.75rem}
 .st-chip.on{border-color:var(--green-bd);background:var(--green-bg);color:var(--green-fg);margin-left:.5rem}
 .st-value-side{display:flex;align-items:center;justify-content:flex-end;gap:.5rem;min-width:0}
-.st-value{max-width:22.5rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.8125rem;font-weight:500}
+.st-value{max-width:22.5rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.75rem;font-weight:500}
 .st-status{display:inline-flex;align-items:center;gap:.25rem;font-size:.75rem;font-weight:500;color:var(--muted-fg);white-space:nowrap}
 .st-status svg{width:.8rem;height:.8rem}
 .st-status.on svg{color:var(--success)}
@@ -59,9 +61,9 @@
 .st-tile.on .st-inner{border-color:color-mix(in oklab,var(--primary) 35%,transparent);background:color-mix(in oklab,var(--primary) 7%,var(--card))}
 .st-inner-radio{margin-top:1px}
 .st-inner-text{display:flex;min-width:0;flex-direction:column;gap:1px}
-.st-tile-name{font-weight:500;line-height:1.2;font-size:.78rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.st-tile-name.narrow{font-size:.6875rem}
-.st-tile-note{font-size:.6875rem;color:var(--muted-fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st-tile-name{font-weight:500;line-height:1.2;font-size:.72rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st-tile-name.narrow{font-size:.65rem}
+.st-tile-note{font-size:.625rem;color:var(--muted-fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .st-radio{display:grid;width:.875rem;height:.875rem;flex:none;place-items:center;border-radius:50%;border:1.5px solid color-mix(in oklab,var(--fg) 30%,transparent);background:var(--bg)}
 .st-radio.on{border-color:var(--primary);background:var(--primary)}
 .st-radio i{width:.3125rem;height:.3125rem;border-radius:50%;background:var(--primary-fg)}
@@ -99,7 +101,7 @@
 .st-tpl-row{display:flex;align-items:center;gap:.1875rem}
 .st-tpl-row .btn-dot{margin-right:.125rem;height:.4375rem;width:1rem;border-radius:2px;background:var(--primary)}
 .st-tpl-row .chart{width:.3125rem;height:.3125rem;border-radius:50%}
-.st-tpl-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.75rem;line-height:1.2;font-weight:550}
+.st-tpl-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.6875rem;line-height:1.2;font-weight:550}
 .st-tpl .st-chip{height:auto;padding:0 .25rem;font-size:.625rem;color:var(--muted-fg)}
 .only-light{display:flex}
 .only-dark{display:none}
@@ -162,18 +164,16 @@
 .st-preview-s{margin-top:.125rem;font-size:.75em;color:var(--muted-fg)}
 .st-preview-f{margin-top:auto;padding-top:.75rem;font-size:.75em;color:var(--muted-fg)}
 
-/* Segmented + marker sample */
+/* Segmented */
 .st-seg{display:inline-flex;gap:.125rem;border:1px solid var(--border);border-radius:var(--radius);background:color-mix(in oklab,var(--muted) 60%,transparent);padding:.125rem}
-.st-seg button{height:1.625rem;padding:0 .625rem;border:0;border-radius:calc(var(--radius) - 2px);background:transparent;font:inherit;font-size:.8125rem;color:var(--muted-fg);cursor:pointer;outline:none}
+.st-seg button{height:1.625rem;padding:0 .625rem;border:0;border-radius:calc(var(--radius) - 2px);background:transparent;font:inherit;font-size:.75rem;color:var(--muted-fg);cursor:pointer;outline:none}
 .st-seg button:hover{color:var(--fg)}
 .st-seg button:focus-visible{box-shadow:0 0 0 3px var(--primary-soft)}
 .st-seg button.on{background:var(--card);color:var(--fg);font-weight:500;box-shadow:var(--shadow-seg),0 0 0 1px var(--border)}
-.st-marker{display:inline-flex;align-items:center;height:1.625rem;padding:0 .625rem;border-radius:var(--radius);background:var(--primary-soft);color:var(--primary-text);font-size:.75rem;font-weight:500}
-.st-marker.on{box-shadow:inset 2px 0 0 var(--primary)}
 
 /* Save bar (the md.css dark bar, fixed to the page bottom) */
-.st-savebar{z-index:20}
-.st-savebar-t{display:flex;min-width:0;flex:1;flex-direction:column;font-size:.8125rem;overflow:hidden}
+.st-savebar{z-index:20;bottom:0.75rem}
+.st-savebar-t{display:flex;min-width:0;flex:1;flex-direction:column;font-size:.75rem;overflow:hidden}
 .st-savebar-t>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .st-savebar-err{color:#FF9AA5;font-size:.75rem}
 
@@ -186,7 +186,7 @@
 .st-list-row+.st-list-row{border-top:1px solid var(--border)}
 .st-list-icon{width:1rem;height:1rem;flex:none;color:var(--muted-fg)}
 .st-list-main{display:flex;min-width:0;flex:1;flex-direction:column;gap:.125rem}
-.st-list-t{display:flex;align-items:center;font-size:.8125rem;font-weight:500}
+.st-list-t{display:flex;align-items:center;font-size:.75rem;font-weight:500}
 .st-list-s{font-size:.6875rem;color:var(--muted-fg)}
 .st-pager{border-top:0;padding:.5rem 0 0}
 
@@ -194,7 +194,7 @@
 .st-glance{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem}
 .st-glance-cell{display:flex;flex-direction:column;gap:.125rem;border:1px solid var(--border);border-radius:var(--r-card,0.625rem);padding:.75rem .875rem}
 .st-glance-cell dt{font-size:.6875rem;color:var(--muted-fg)}
-.st-glance-cell dd{font-size:1.125rem;line-height:1.5rem;font-weight:600}
+.st-glance-cell dd{font-size:1rem;line-height:1.375rem;font-weight:600}
 .st-glance-cell dd.bad{color:var(--destructive-text)}
 .st-glance-sub{font-size:.6875rem;color:var(--subtle-fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .st-year{display:inline-flex;align-items:center;gap:.375rem}
@@ -242,6 +242,5 @@
   .st-seg{display:flex;width:100%}
   .st-seg button{flex:1;height:2.5rem}
   .st-glance{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .st-marker{display:none}
   .st-hm{--cell:.875rem}
 }

@@ -101,6 +101,13 @@ npm run build
   the user to the picker. A list or job of another workspace opened by link shows "in another
   workspace" (404, switch to it) or "isn't in your workspaces" (403). The dashboard has a card
   with the current workspace's numbers; the activity log a Workspace column.
+- **Dashboard** (`app/(app)/dashboard.tsx`; backend README "Dashboard"): `/api/v1/dashboard/summary`
+  (team, activity) and `/api/v1/dashboard/overview` (module cards of the current business) are
+  polled every minute; a card shows only when the server sent it (the person's module grants). The
+  refresh button sends `?refresh=true` (a recount; otherwise the numbers may be up to 2 minutes old,
+  shown as "Counted … ago"). Trend: two one-series charts (`components/md/line-chart.tsx`: hover or
+  arrow keys read each week, "Show as table"), colours `--series-contacts` / `--series-blocks`
+  (checked for colour-blind separation in light and dark). No sending numbers.
 - **Brands and contacts** (`lib/contacts.ts`; backend README "Brands" and "Contacts"): the
   contact record is shared by every business, but each workspace only lists the contacts linked to
   its own brands, and the timeline shows only its own entries plus the ones about the shared

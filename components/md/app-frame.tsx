@@ -2,7 +2,7 @@
 
 import {
   Activity, Building2, ClipboardList, DatabaseBackup, Download, Ellipsis, FileDown, Filter, Globe, History, KeyRound, Layers,
-  List, LogOut, MailCheck, Mails, MailX, PanelLeftClose, PanelLeftOpen, Plus, Scale, Server, ShieldCheck, SlidersHorizontal,
+  List, LogOut, MailCheck, Mails, MailX, Palette, PanelLeftClose, PanelLeftOpen, Plus, Scale, Server, ShieldCheck, SlidersHorizontal,
   SlidersVertical, Store, Tag, Upload, UserCog, UserRound, UsersRound,
 } from "lucide-react"
 import Link from "next/link"
@@ -88,7 +88,12 @@ const MODULES: Module[] = [
       { label: "Backups", href: "/backups", perm: "OWNER", icon: DatabaseBackup },
       { label: "Workspaces", href: "/workspaces", perm: "OWNER", icon: Building2 },
     ] },
-  { key: "account", label: "Settings", icon: UserRound, hidden: true, tabs: [{ label: "Settings", href: "/account", icon: UserRound }] },
+  // Every user's own settings (rail bottom, not in the module list): General = their own look.
+  { key: "settings", label: "Settings", icon: SettingsIcon, hidden: true, tabs: [
+    { label: "General", href: "/settings/general", icon: Palette },
+    { label: "Account", href: "/settings/account", icon: UserRound },
+    { label: "Security", href: "/settings/security", icon: ShieldCheck },
+  ] },
   { key: "dev", label: "Components", icon: DashboardIcon, hidden: true, tabs: [{ label: "Components", href: "/dev/components", icon: DashboardIcon }] },
 ]
 
@@ -180,7 +185,8 @@ function Frame({ children }: { children: React.ReactNode }) {
   const extra = (current ? visibleExtra(current, can) : []) as Page[]
   const tab = current ? activeTab(current, pathname) : undefined
   const onExtra = extra.find((p) => pathname === p.href || pathname.startsWith(`${p.href}/`))
-  const showSubnav = !!current && !current.hidden && tabs.length > 1
+  // Hidden sections (Settings) are not in the rail list but still show their pages.
+  const showSubnav = !!current && tabs.length > 1
   const trail = crumbs(current, pathname, can, pageCrumbs)
   const bottom = BOTTOM.map((k) => modules.find((m) => m.key === k)).filter((m): m is Module => !!m)
   const rest = modules.filter((m) => !BOTTOM.includes(m.key))
@@ -219,7 +225,7 @@ function Frame({ children }: { children: React.ReactNode }) {
             <Upload /><span>Import</span>
           </Link>
         )}
-        <Link className="tb-user squircle" href="/account" title="My account">
+        <Link className="tb-user squircle" href="/settings/account" title="My account">
           <span className="avatar squircle">{initials(me.fullName)}</span>
           <div><b>{me.fullName}</b><span>{me.isOwner ? "Owner" : "Admin"}</span></div>
         </Link>
@@ -244,8 +250,8 @@ function Frame({ children }: { children: React.ReactNode }) {
         {/* What Help does is still to be decided by the owner; it does nothing yet. */}
         <RailTip label="Help"><button type="button" className="nav-item" aria-label="Help"><HelpIcon /><span>Help</span></button></RailTip>
         <RailTip label="Settings">
-          <Link className={`nav-item ${current?.key === "account" ? "active" : ""}`} href="/account" aria-label="Settings"
-            aria-current={current?.key === "account" ? "page" : undefined}>
+          <Link className={`nav-item ${current?.key === "settings" ? "active" : ""}`} href="/settings/general" aria-label="Settings"
+            aria-current={current?.key === "settings" ? "page" : undefined}>
             <SettingsIcon /><span>Settings</span>
           </Link>
         </RailTip>
@@ -318,7 +324,7 @@ function Frame({ children }: { children: React.ReactNode }) {
                 return <Link key={m.key} role="menuitem" href={moduleHref(m, can) ?? "/"} onClick={() => setMore(false)}><Icon />{m.label}</Link>
               })}
               <hr />
-              <Link role="menuitem" href="/account" onClick={() => setMore(false)}><UserRound />My account</Link>
+              <Link role="menuitem" href="/settings/general" onClick={() => setMore(false)}><UserRound />Settings</Link>
               <button role="menuitem" className="more-logout" onClick={() => { setMore(false); setConfirmLogout(true) }}>
                 <LogOut />Log out
               </button>
@@ -369,7 +375,7 @@ function RailTip({ label, children }: { label: string; children: React.ReactElem
   return (
     <Tooltip>
       <TooltipTrigger render={children} />
-      <TooltipContent side="right" sideOffset={10}>{label}</TooltipContent>
+      <TooltipContent className="rail-tip" side="right" sideOffset={10}>{label}</TooltipContent>
     </Tooltip>
   )
 }

@@ -1,6 +1,6 @@
 /**
- * Runs in <head> before the first paint (app/layout.tsx). Light only for now
- * (design direction): the dark tokens stay in md.css for later, but nothing
- * switches to them, whatever the computer's own setting is.
+ * Runs in <head> before the first paint (app/layout.tsx): puts the signed-in
+ * user's own look (lib/preferences.ts, md_prefs cookie copy) on <html>, or the
+ * default look on the sign-in pages and when there is no copy yet.
  */
-export const THEME_SCRIPT = `document.documentElement.dataset.theme='light'`
+export { PREFS_SCRIPT as THEME_SCRIPT } from "@/lib/preferences"

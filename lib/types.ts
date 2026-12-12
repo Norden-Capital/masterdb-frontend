@@ -11,6 +11,8 @@ export type Me = {
   workspace?: WorkspaceItem
   /** Every workspace the user may use: all of them for the Owner, the given ones for an Admin. */
   workspaces: WorkspaceItem[]
+  /** The user's own look (Settings › General); normalized by lib/preferences. Older backends leave it out. */
+  preferences?: unknown
 }
 
 /** A workspace = one business (Loans, Travel, Web services, …). */

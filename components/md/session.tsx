@@ -3,7 +3,9 @@
 import { useRouter } from "next/navigation"
 import { createContext, useCallback, useContext, useEffect, useState } from "react"
 
+import { PreferencesProvider } from "@/components/md/preferences"
 import { api, ApiError, SESSION_LOST_EVENT, WORKSPACE_REQUIRED_EVENT } from "@/lib/api"
+import { clearPrefsCookie } from "@/lib/preferences"
 import type { Me } from "@/lib/types"
 import { CHOOSE_PATH } from "@/lib/workspaces"
 
@@ -116,6 +118,8 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // the session may already be gone; go to login either way
     }
+    // The next person on this computer starts from the default look.
+    clearPrefsCookie()
     router.replace("/login")
   }, [router])
 
@@ -140,6 +144,8 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     )
   }
   return (
-    <SessionContext.Provider value={{ me, can, refresh: load, logout, switchWorkspace }}>{children}</SessionContext.Provider>
+    <SessionContext.Provider value={{ me, can, refresh: load, logout, switchWorkspace }}>
+      <PreferencesProvider initial={me.preferences}>{children}</PreferencesProvider>
+    </SessionContext.Provider>
   )
 }

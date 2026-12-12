@@ -52,7 +52,7 @@ describe("app frame: icon rail + second sidebar", () => {
     // Users moved into Administration: no rail item of its own.
     expect(within(rail()).queryByRole("link", { name: "Users" })).toBeNull()
     expect(within(rail()).getByRole("link", { name: "Administration" }).getAttribute("href")).toBe("/users")
-    expect(within(rail()).getByRole("link", { name: "Settings" }).getAttribute("href")).toBe("/account")
+    expect(within(rail()).getByRole("link", { name: "Settings" }).getAttribute("href")).toBe("/settings/general")
   })
 
   it("puts Import first in Contacts, but Contacts stays the section's landing page", () => {

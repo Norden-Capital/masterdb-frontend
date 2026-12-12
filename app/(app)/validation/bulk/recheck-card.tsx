@@ -54,14 +54,14 @@ export function RecheckCard() {
         {view && <span className={`pill ${view.enabled ? "green" : "grey"}`}>{view.enabled ? "On" : "Off"}</span>}
         <span className="right">{can("SETTINGS:EDIT") && view && <button className="btn" onClick={edit} aria-label="Edit the nightly re-check"><Pencil />Edit</button>}</span>
       </div>
-      {error ? <ErrorState title="Couldn't load the nightly re-check" error={error} onRetry={load} style={{ margin: 16 }} /> : null}
+      {error ? <ErrorState title="Couldn't load the nightly re-check" error={error} onRetry={load} style={{ margin: "1rem" }} /> : null}
       {view && (
         <div className="card-pad">
           <p className="muted" style={{ marginTop: 0 }}>
             A validation result is good for {view.freshMonths} months. Every night, addresses checked longer ago that are in a ready list are checked again
             with our own SMTP checker (no outside service), on every ready server, with the pacing below. Hard bounces it finds go on Do Not Email.
           </p>
-          <dl className="kv" style={{ display: "grid", gridTemplateColumns: "max-content 1fr", gap: "6px 16px", margin: 0 }}>
+          <dl className="kv" style={{ display: "grid", gridTemplateColumns: "max-content 1fr", gap: "0.375rem 1rem", margin: 0 }}>
             <dt className="muted">Daily cap</dt><dd style={{ margin: 0 }}>{count(view.dailyCap)} addresses a day, over every business</dd>
             <dt className="muted">Queued today</dt><dd style={{ margin: 0 }}>{count(view.queuedToday)}</dd>
             <dt className="muted">Stale in ready lists</dt><dd style={{ margin: 0 }}>{count(view.staleInLists)}</dd>
@@ -74,7 +74,7 @@ export function RecheckCard() {
       <SheetForm open={editing} onClose={() => setEditing(false)} onSubmit={save} title="Nightly re-check"
         text="Runs at 01:30 UTC. Stale addresses are checked oldest first, up to the cap; addresses already blocked for every brand are skipped."
         submitLabel="Save" canSubmit={!problem}>
-        <label style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 16 }}>
+        <label style={{ display: "flex", gap: "0.5rem", alignItems: "center", marginBottom: "1rem" }}>
           <input type="checkbox" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} />
           Re-check stale addresses every night
         </label>

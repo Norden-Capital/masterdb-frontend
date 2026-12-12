@@ -124,7 +124,7 @@ export function PermissionsEditor() {
               {!u.isOwner && <span className="meta">{value.size} of {total} permissions</span>}
               {!u.isOwner && !self && (
                 <div className="actions">
-                  <SelectField className="input" style={{ width: 220, height: 40 }} aria-label="Apply a shortcut" value=""
+                  <SelectField className="input" style={{ width: "13.75rem", height: "2.5rem" }} aria-label="Apply a shortcut" value=""
                     onChange={(e) => {
                       const t = catalogue.templates.find((x) => x.key === e.target.value)
                       if (e.target.value === "NONE") setValue(new Set())
@@ -137,10 +137,10 @@ export function PermissionsEditor() {
                   <div ref={copyRef} style={{ position: "relative" }}>
                     <button className="btn" onClick={() => setCopyOpen(!copyOpen)} aria-haspopup="menu"><Copy />Copy from user</button>
                     {copyOpen && (
-                      <div className="menu" style={{ position: "absolute", right: 0, top: 46, width: 260, zIndex: 20 }}>
-                        <div className="head"><input className="input" style={{ height: 36 }} placeholder="Search users" value={copyQ}
+                      <div className="menu" style={{ position: "absolute", right: 0, top: "2.875rem", width: "16.25rem", zIndex: 20 }}>
+                        <div className="head"><input className="input" style={{ height: "2.25rem" }} placeholder="Search users" value={copyQ}
                           onChange={(e) => setCopyQ(e.target.value)} autoFocus /></div>
-                        {others === null && <p className="muted small" style={{ padding: 10 }}>Loading…</p>}
+                        {others === null && <p className="muted small" style={{ padding: "0.625rem" }}>Loading…</p>}
                         {others?.filter((o) => o.publicId !== id && `${o.fullName} ${o.email}`.toLowerCase().includes(copyQ.toLowerCase()))
                           .slice(0, 8).map((o) => (
                             <button key={o.publicId} onClick={() => copyFrom(o)}>
@@ -166,7 +166,7 @@ export function PermissionsEditor() {
               <Banner tone="amber" title="You can't change your own permissions">Ask another person with user management access, or the Owner.</Banner>
             ) : (
               <>
-                <p className="muted" style={{ margin: "-8px 0 16px" }}>
+                <p className="muted" style={{ margin: "-0.5rem 0 1rem" }}>
                   Tick what {u.fullName.split(" ")[0]} can do. Use the column and row boxes to switch a whole action or module at once.
                   Changed rows are highlighted until you save.{!me.isOwner && " You can only grant or remove permissions you have yourself."}
                 </p>

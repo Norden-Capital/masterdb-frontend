@@ -114,7 +114,7 @@ export function ImportModal(props: { onClose: () => void; onImported: (r: Import
       {error ? (
         <Banner tone="red" title="Namecheap didn't answer as expected">
           <p>{describe(error)}</p>
-          <button type="button" className="btn" style={{ marginTop: 8 }} onClick={retry}><RefreshCw />Try again</button>
+          <button type="button" className="btn" style={{ marginTop: "0.5rem" }} onClick={retry}><RefreshCw />Try again</button>
         </Banner>
       ) : null}
       {accountId && !list && !error && <p className="muted"><LoaderCircle className="spin" size={14} /> Asking Namecheap for the domain list…</p>}
@@ -125,11 +125,11 @@ export function ImportModal(props: { onClose: () => void; onImported: (r: Import
             <input className="input" type="search" placeholder={`Filter ${list.length} domains`} value={filter}
               aria-label="Filter Namecheap domains" onChange={(e) => setFilter(e.target.value)} />
           </div>
-          <div className="tbl-scroll" style={{ maxHeight: 380, overflowY: "auto" }}>
-            <table className="t" style={{ minWidth: 560 }}>
+          <div className="tbl-scroll" style={{ maxHeight: "23.75rem", overflowY: "auto" }}>
+            <table className="t" style={{ minWidth: "35rem" }}>
               <thead>
                 <tr>
-                  <th style={{ width: 40 }}>
+                  <th style={{ width: "2.5rem" }}>
                     <input type="checkbox" aria-label="Select all that can be imported" checked={allOn}
                       disabled={!open.length} onChange={toggleAll} />
                   </th>
@@ -145,7 +145,7 @@ export function ImportModal(props: { onClose: () => void; onImported: (r: Import
                         <input type="checkbox" aria-label={`Select ${d.name}`} disabled={d.alreadyAdded}
                           checked={d.alreadyAdded || picked.has(d.name)} onChange={(e) => toggle(d.name, e.target.checked)} />
                       </td>
-                      <td><b className="mono">{d.name}</b>{d.alreadyAdded && <span className="pill grey" style={{ marginLeft: 8 }}>Already added</span>}</td>
+                      <td><b className="mono">{d.name}</b>{d.alreadyAdded && <span className="pill grey" style={{ marginLeft: "0.5rem" }}>Already added</span>}</td>
                       <td><span className={`pill ${exp.tone}`}>{exp.label}</span></td>
                       <td>{d.autoRenew ? "On" : "Off"}</td>
                       <td>{d.usesNamecheapDns ? "Namecheap" : <span title="Records can only be written when the domain uses Namecheap DNS">Other</span>}</td>

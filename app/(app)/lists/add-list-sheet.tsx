@@ -183,11 +183,11 @@ export function AddListSheet(props: { open: boolean; onClose: () => void; onAdde
             {brands.map((b) => <option key={b.publicId} value={b.publicId}>{b.name}</option>)}
           </SelectField>
           {errors.brandId && <FieldError text={errors.brandId} />}
-          <span className="help" style={{ display: "block", marginTop: 6 }}>Its contacts are linked to this brand and show on the Contacts page. Without one, set it later from the list.</span>
+          <span className="help" style={{ display: "block", marginTop: "0.375rem" }}>Its contacts are linked to this brand and show on the Contacts page. Without one, set it later from the list.</span>
         </div>
 
-        <fieldset className="field" style={{ border: 0, padding: 0, margin: "4px 0 0" }}>
-          <legend className="label" style={{ marginBottom: 6 }}>File</legend>
+        <fieldset className="field" style={{ border: 0, padding: 0, margin: "0.25rem 0 0" }}>
+          <legend className="label" style={{ marginBottom: "0.375rem" }}>File</legend>
           <input ref={fileInput} type="file" accept=".txt,.csv,text/plain,text/csv" hidden
             onChange={(e) => { pick(e.target.files?.[0]); e.target.value = "" }} />
           <div className="source-pick" role="radiogroup" aria-label="Where the file is">
@@ -211,7 +211,7 @@ export function AddListSheet(props: { open: boolean; onClose: () => void; onAdde
               <input id="l-drive" className={`input mono ${errors.driveUrl ? "invalid" : ""}`} type="url" aria-label="Google Drive link"
                 placeholder="https://drive.google.com/file/d/…/view" value={form.driveUrl} onChange={set("driveUrl")} disabled={busy} spellCheck={false} />
               {errors.driveUrl && <FieldError text={errors.driveUrl} />}
-              <span className="help" style={{ display: "block", marginTop: 6 }}>Share it as “Anyone with the link”. The server downloads it; nothing goes through your browser.</span>
+              <span className="help" style={{ display: "block", marginTop: "0.375rem" }}>Share it as “Anyone with the link”. The server downloads it; nothing goes through your browser.</span>
             </div>
           )}
         </fieldset>
@@ -221,9 +221,9 @@ export function AddListSheet(props: { open: boolean; onClose: () => void; onAdde
           <p>Only the email addresses, one per line, in a <b>.txt</b> or <b>.csv</b> file (or a Google Sheet), up to 2 GB.
             MasterDB then checks each one.</p>
           <pre className="mono">{["ann@example.com", "bob@example.com", "carla@example.com"].join("\n")}</pre>
-          <p className="small" style={{ margin: "8px 0 0" }}>If a CSV has other columns too, you pick the email column after the upload.</p>
+          <p className="small" style={{ margin: "0.5rem 0 0" }}>If a CSV has other columns too, you pick the email column after the upload.</p>
         </div>
-        {error ? <p className="small text-danger" role="alert" style={{ margin: "10px 0 0" }}>{describe(error)}</p> : null}
+        {error ? <p className="small text-danger" role="alert" style={{ margin: "0.625rem 0 0" }}>{describe(error)}</p> : null}
       </form>
     </Sheet>
   )

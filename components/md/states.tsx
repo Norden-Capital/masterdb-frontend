@@ -17,7 +17,7 @@ export function Forbidden({ module }: { module: string }) {
         <h1>You don&apos;t have access</h1>
         <p className="lead">Your permissions don&apos;t include {module}.</p>
         <Link className="btn primary block" href="/">Go to dashboard</Link>
-        <p className="help" style={{ marginTop: 14 }}>Need it? Ask the Owner to update your permissions.</p>
+        <p className="help" style={{ marginTop: "0.875rem" }}>Need it? Ask the Owner to update your permissions.</p>
       </AuthCard>
     </div>
   )
@@ -32,7 +32,7 @@ export function NotFoundBody() {
       <h1>Page not found</h1>
       <p className="lead">This page doesn&apos;t exist or was moved.</p>
       <Link className="btn primary block" href="/">Go to dashboard</Link>
-      <p className="help" style={{ marginTop: 14 }}>
+      <p className="help" style={{ marginTop: "0.875rem" }}>
         <button className="link-btn go-back" onClick={() => router.back()}><ChevronLeft />Go back</button>
       </p>
     </AuthCard>

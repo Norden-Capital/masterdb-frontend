@@ -98,8 +98,8 @@ export function RecordsCard({ domain, settingsVersion }: { domain: DomainItem; s
               <p>{counts.add} to add, {counts.remove} to remove, {counts.keep} kept. Records MasterDB doesn&apos;t manage are always kept.</p>
               {plan.warnings.map((w) => <p key={w}>{w}</p>)}
             </Banner>
-            <div className="tbl-scroll" style={{ marginTop: 12 }}>
-              <table className="t" style={{ minWidth: 560 }} aria-label="Record changes">
+            <div className="tbl-scroll" style={{ marginTop: "0.75rem" }}>
+              <table className="t" style={{ minWidth: "35rem" }} aria-label="Record changes">
                 <thead><tr><th>Change</th><th>Host</th><th>Type</th><th>Value</th><th>TTL</th></tr></thead>
                 <tbody>
                   {plan.changes.map((c, i) => (
@@ -108,14 +108,14 @@ export function RecordsCard({ domain, settingsVersion }: { domain: DomainItem; s
                         {c.change === "ADD" ? "Add" : c.change === "REMOVE" ? "Remove" : c.managed ? "Unchanged" : "Kept (not managed)"}</span></td>
                       <td className="mono">{c.record.name}</td>
                       <td className="mono">{c.record.type}{c.record.type === "MX" && c.record.mxPref ? ` ${c.record.mxPref}` : ""}</td>
-                      <td className="mono" style={{ wordBreak: "break-all", maxWidth: 420 }}>{c.record.address}</td>
+                      <td className="mono" style={{ wordBreak: "break-all", maxWidth: "26.25rem" }}>{c.record.address}</td>
                       <td className="mono">{c.record.ttl}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-            <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
+            <div style={{ display: "flex", gap: "0.5rem", marginTop: "0.75rem" }}>
               <button className="btn primary" onClick={() => setConfirm(true)} disabled={counts.add + counts.remove === 0}>
                 <Upload />{restoreOf ? "Restore at Namecheap" : "Write to Namecheap"}
               </button>
@@ -125,13 +125,13 @@ export function RecordsCard({ domain, settingsVersion }: { domain: DomainItem; s
           </>
         )}
 
-        <h3 style={{ margin: "20px 0 8px", display: "flex", gap: 6, alignItems: "center" }}><History size={16} />Snapshots</h3>
+        <h3 style={{ margin: "1.25rem 0 0.5rem", display: "flex", gap: "0.375rem", alignItems: "center" }}><History size={16} />Snapshots</h3>
         {snapshots === null ? <p className="muted">Loading…</p>
           : snapshots.length === 0 ? <p className="muted">None yet. Each write saves the records it replaced here.</p>
           : (
             <ul className="plain" style={{ listStyle: "none", padding: 0, margin: 0 }}>
               {snapshots.map((s) => (
-                <li key={s.publicId} style={{ display: "flex", gap: 12, alignItems: "center", padding: "6px 0", borderTop: "1px solid var(--border)" }}>
+                <li key={s.publicId} style={{ display: "flex", gap: "0.75rem", alignItems: "center", padding: "0.375rem 0", borderTop: "1px solid var(--border)" }}>
                   <span>{when(s.createdAt)}</span>
                   <span className="muted small">{s.reason === "BEFORE_RESTORE" ? "before a restore" : "before a write"} · {s.recordCount} records · {s.actorLabel ?? "—"}</span>
                   {namecheap && canWrite && (

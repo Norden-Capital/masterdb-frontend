@@ -101,7 +101,7 @@ export function PermissionGrid(props: {
                 </th>
               )
             })}
-            <th><div className="colhead">All<span style={{ height: 16 }} /></div></th>
+            <th><div className="colhead">All<span style={{ height: "1rem" }} /></div></th>
           </tr>
         </thead>
         <tbody>

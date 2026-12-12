@@ -28,7 +28,7 @@ export function PartActions({ list, part }: { list: ListItem; part: ListPart }) 
   const allowed = useCanValidate()
   if (!allowed || part.running) return null
   return (
-    <Link className="btn sm" href={`/validation/bulk?list=${list.publicId}&part=${part.partNo}`} style={{ marginRight: 6 }}>
+    <Link className="btn sm" href={`/validation/bulk?list=${list.publicId}&part=${part.partNo}`} style={{ marginRight: "0.375rem" }}>
       <ShieldCheck />Validate part {part.partNo}
     </Link>
   )

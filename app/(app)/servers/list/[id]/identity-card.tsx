@@ -61,7 +61,7 @@ export function IdentityCard({ server, onChange }: { server: ServerItem; onChang
               <div><dt>MAIL FROM</dt><dd className="mono">{server.mailFrom}</dd></div>
               <div><dt>Reverse DNS (PTR) of {server.ip} must be</dt><dd className="mono">{server.heloHost}</dd></div>
             </dl>
-            <p className="help" style={{ marginTop: 12 }}>Validation will use these from this server. The domain&apos;s managed
+            <p className="help" style={{ marginTop: "0.75rem" }}>Validation will use these from this server. The domain&apos;s managed
               records take their mail IP ({server.ip}) from here, and its DNS health checks the PTR.</p>
           </>
         )}

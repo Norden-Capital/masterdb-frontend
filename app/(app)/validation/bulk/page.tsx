@@ -138,7 +138,7 @@ function BulkValidation() {
       {!servers && !serversError && <LoadingState />}
 
       {servers && ready.length > 0 && (can("VALIDATION:RUN") ? (
-        <form className="card card-pad" onSubmit={start} noValidate style={{ marginBottom: 24 }}>
+        <form className="card card-pad" onSubmit={start} noValidate style={{ marginBottom: "1.5rem" }}>
           <div className="field">
             <label className="label" htmlFor="b-name">Name (optional)</label>
             <input id="b-name" className={`input ${fieldErrors.name ? "invalid" : ""}`} maxLength={120} value={name}
@@ -146,7 +146,7 @@ function BulkValidation() {
             {fieldErrors.name && <FieldError text={fieldErrors.name} />}
           </div>
           {canLists && (
-            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 14 }} role="radiogroup" aria-label="What to validate">
+            <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", marginBottom: "0.875rem" }} role="radiogroup" aria-label="What to validate">
               <button type="button" role="radio" aria-checked={source === "LIST"} className={`btn ${source === "LIST" ? "primary" : ""}`}
                 onClick={() => { setSource("LIST"); setFieldErrors({}) }} disabled={busy}><List />A list</button>
               <button type="button" role="radio" aria-checked={source === "PASTE"} className={`btn ${source === "PASTE" ? "primary" : ""}`}
@@ -154,7 +154,7 @@ function BulkValidation() {
             </div>
           )}
           {source === "LIST" ? (
-            <div className="grid-2" style={{ gap: "0 16px" }}>
+            <div className="grid-2" style={{ gap: "0 1rem" }}>
               <div className="field">
                 <label className="label" htmlFor="b-list">List</label>
                 <SelectField id="b-list" className={`input ${fieldErrors.list ? "invalid" : ""}`} value={listId} disabled={busy || !lists}
@@ -177,7 +177,7 @@ function BulkValidation() {
                 <span className="small muted">No size limit: the addresses are read on the server, each once, in list order.</span>
               </div>
               {detail?.list.validation?.running && (
-                <p className="small" style={{ gridColumn: "1 / -1", margin: "0 0 12px" }}>
+                <p className="small" style={{ gridColumn: "1 / -1", margin: "0 0 0.75rem" }}>
                   A validation is already running on this list: <Link href={`/validation/results/${detail.list.validation.running.publicId}`}>open it</Link>.
                 </p>
               )}
@@ -189,7 +189,7 @@ function BulkValidation() {
               <span className="small muted">{count(lines)} line{lines === 1 ? "" : "s"} · at most {count(MAX_EMAILS)}</span>
             </div>
             <textarea id="b-emails" className={`input mono ${fieldErrors.emails ? "invalid" : ""}`} rows={10}
-              style={{ height: "auto", padding: 12, resize: "vertical" }} value={emails} disabled={busy} spellCheck={false}
+              style={{ height: "auto", padding: "0.75rem", resize: "vertical" }} value={emails} disabled={busy} spellCheck={false}
               placeholder={"jane@example.com\nbob@example.org\n…"} onChange={(e) => { setEmails(e.target.value); setFieldErrors({}) }} />
             <span className="small muted">One per line. CSV rows work too (the first field with an @ is taken). Duplicates and bad lines are
               dropped and counted.</span>
@@ -200,12 +200,12 @@ function BulkValidation() {
             </div>
           </div>
           )}
-          <fieldset className="field" style={{ border: 0, padding: 0, margin: "0 0 16px" }}>
-            <legend className="label" style={{ marginBottom: 6 }}>Servers (the work rotates between them)</legend>
-            <div style={{ display: "grid", gap: 6 }}>
+          <fieldset className="field" style={{ border: 0, padding: 0, margin: "0 0 1rem" }}>
+            <legend className="label" style={{ marginBottom: "0.375rem" }}>Servers (the work rotates between them)</legend>
+            <div style={{ display: "grid", gap: "0.375rem" }}>
               {servers.map((s) => (
-                <label key={s.publicId} style={{ display: "flex", gap: 8, alignItems: "flex-start", opacity: s.ready ? 1 : 0.6 }}>
-                  <input type="checkbox" disabled={!s.ready || busy} checked={chosen.has(s.publicId)} style={{ marginTop: 3 }}
+                <label key={s.publicId} style={{ display: "flex", gap: "0.5rem", alignItems: "flex-start", opacity: s.ready ? 1 : 0.6 }}>
+                  <input type="checkbox" disabled={!s.ready || busy} checked={chosen.has(s.publicId)} style={{ marginTop: "0.1875rem" }}
                     onChange={(e) => setChosen((cur) => {
                       const next = new Set(cur)
                       if (e.target.checked) next.add(s.publicId)
@@ -221,13 +221,13 @@ function BulkValidation() {
             {fieldErrors.servers && <FieldError text={fieldErrors.servers} />}
           </fieldset>
           <button className="btn primary" type="submit" disabled={busy}><Play className={busy ? "spin" : undefined} />{busy ? "Starting…" : "Start validation"}</button>
-          {error ? <p className="small text-danger" role="alert" style={{ margin: "10px 0 0" }}>{describe(error)}</p> : null}
+          {error ? <p className="small text-danger" role="alert" style={{ margin: "0.625rem 0 0" }}>{describe(error)}</p> : null}
         </form>
       ) : (
         <p className="muted">Starting a validation needs the Validation run permission. <Link href="/validation/results">See the results</Link></p>
       ))}
 
-      <div style={{ marginBottom: 16 }}><RecheckCard /></div>
+      <div style={{ marginBottom: "1rem" }}><RecheckCard /></div>
       <PacingCard />
     </div>
   )

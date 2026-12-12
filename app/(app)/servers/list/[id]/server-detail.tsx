@@ -72,7 +72,7 @@ export function ServerDetailView() {
   const s = server
   return (
     <div className="page">
-      <Link href="/servers/list" className="muted small" style={{ display: "inline-flex", gap: 6, marginBottom: 8 }}>
+      <Link href="/servers/list" className="muted small" style={{ display: "inline-flex", gap: "0.375rem", marginBottom: "0.5rem" }}>
         <ArrowLeft size={14} />Server list
       </Link>
       <div className="page-head">
@@ -103,7 +103,7 @@ export function ServerDetailView() {
         <ConnectionCard server={s} onChange={setServer} />
       </div>
       <ServerHealthCard server={s} onChecked={load} />
-      <div style={{ marginTop: 16 }}><IdentityCard server={s} onChange={setServer} /></div>
+      <div style={{ marginTop: "1rem" }}><IdentityCard server={s} onChange={setServer} /></div>
       <SheetForm open={!!editing} onClose={() => setEditing(null)} onSubmit={save} title={`Edit ${s.name}`}
         submitLabel="Save"
         text="A new IP or SSH port forgets the trusted host key: connect again afterwards.">

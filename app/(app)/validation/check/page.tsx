@@ -107,7 +107,7 @@ export default function EmailValidationPage() {
       {!servers && !serversError && <LoadingState />}
 
       {servers && ready.length > 0 && (
-        <div className="grid-2" style={{ gap: 16, alignItems: "start", marginBottom: 24 }}>
+        <div className="grid-2" style={{ gap: "1rem", alignItems: "start", marginBottom: "1.5rem" }}>
           <form className="card card-pad" onSubmit={run} noValidate>
             <div className="field">
               <label className="label" htmlFor="v-email">Email address</label>
@@ -134,15 +134,15 @@ export default function EmailValidationPage() {
               ? <button className="btn primary" type="submit" disabled={busy || !chosen?.ready}>
                 <MailSearch className={busy ? "spin" : undefined} />{busy ? "Checking…" : "Check"}</button>
               : <p className="small muted" style={{ margin: 0 }}>You can see the history; checking needs the Validation run permission.</p>}
-            {busy && <p className="small muted" style={{ margin: "10px 0 0" }}>Talking to the mail servers through {chosen?.name}. Slow mail servers can take up to a minute.</p>}
-            {checkError ? <p className="small text-danger" role="alert" style={{ margin: "10px 0 0" }}>{describe(checkError)}</p> : null}
+            {busy && <p className="small muted" style={{ margin: "0.625rem 0 0" }}>Talking to the mail servers through {chosen?.name}. Slow mail servers can take up to a minute.</p>}
+            {checkError ? <p className="small text-danger" role="alert" style={{ margin: "0.625rem 0 0" }}>{describe(checkError)}</p> : null}
           </form>
           <ResultCard result={shown} onClose={() => setShown(null)} />
         </div>
       )}
 
-      <div className="page-head" style={{ marginBottom: 12 }}>
-        <h2 style={{ fontSize: 18, fontWeight: 600 }}>History</h2>
+      <div className="page-head" style={{ marginBottom: "0.75rem" }}>
+        <h2 style={{ fontSize: "1.125rem", fontWeight: 600 }}>History</h2>
         <span className="meta">{history.data ? `${count(history.data.totalItems)} checks · kept 90 days` : "Kept 90 days"}</span>
       </div>
       <DataTable

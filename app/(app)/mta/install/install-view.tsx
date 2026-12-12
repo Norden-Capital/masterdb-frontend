@@ -98,7 +98,7 @@ export function InstallView() {
         <InstallJob key={shownJob} id={shownJob} onFinished={() => load()} />
       )}
       {chosen && jobId && !running && (
-        <p style={{ marginTop: 12 }}><button className="btn" onClick={() => router.replace(`/mta/install?server=${chosen.publicId}`)}>
+        <p style={{ marginTop: "0.75rem" }}><button className="btn" onClick={() => router.replace(`/mta/install?server=${chosen.publicId}`)}>
           <RotateCcw />Run the install again…</button></p>
       )}
     </div>
@@ -151,7 +151,7 @@ function StartForm({ server, onStarted }: { server: MtaCandidate; onStarted: (jo
   }
 
   return (
-    <form className="card" style={{ marginTop: 16 }} onSubmit={start} noValidate>
+    <form className="card" style={{ marginTop: "1rem" }} onSubmit={start} noValidate>
       <div className="card-head"><h2>2. Install on {server.name}</h2></div>
       <div className="card-pad">
         {!server.ready && <Banner tone="amber" title="This server isn't ready">{server.reason}</Banner>}
@@ -160,8 +160,8 @@ function StartForm({ server, onStarted }: { server: MtaCandidate; onStarted: (jo
           <>
             <p className="muted" style={{ marginTop: 0 }}>For <span className="mono">{server.domain}</span>, host name <span className="mono">{server.heloHost}</span>.
               Each step is safe to run again. The install runs on MasterDB: you can close this page.</p>
-            <ol className="small" style={{ margin: "0 0 16px", paddingLeft: 20 }}>{WHAT.map((w) => <li key={w}>{w}</li>)}</ol>
-            <div className="field" style={{ maxWidth: 360 }}>
+            <ol className="small" style={{ margin: "0 0 1rem", paddingLeft: "1.25rem" }}>{WHAT.map((w) => <li key={w}>{w}</li>)}</ol>
+            <div className="field" style={{ maxWidth: "22.5rem" }}>
               <label className="label" htmlFor="mta-os">Operating system of the server</label>
               <select id="mta-os" className={`input ${fields?.field("os") ? "invalid" : ""}`} value={os} onChange={(e) => setOs(e.target.value)}>
                 {(choices ?? [{ key: "almalinux-9", label: "AlmaLinux 9", isDefault: true }]).map((c) => (
@@ -179,17 +179,17 @@ function StartForm({ server, onStarted }: { server: MtaCandidate; onStarted: (jo
               )}
             </div>
             {server.dkimKeySaved && (
-              <label style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 12 }}>
+              <label style={{ display: "flex", gap: "0.5rem", alignItems: "center", marginBottom: "0.75rem" }}>
                 <input type="checkbox" checked={newKey} onChange={(e) => setNewKey(e.target.checked)} />
                 Make a new DKIM key (otherwise the saved one is used again; a new key needs new DNS records)
               </label>
             )}
-            <label style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 12 }}>
+            <label style={{ display: "flex", gap: "0.5rem", alignItems: "center", marginBottom: "0.75rem" }}>
               <input type="checkbox" checked={webmail} onChange={(e) => setWebmail(e.target.checked)} />
               Also install Roundcube webmail with one mailbox (as the old app did)
             </label>
             {webmail && (
-              <div className="grid-2" style={{ gap: 12 }}>
+              <div className="grid-2" style={{ gap: "0.75rem" }}>
                 <div className="field">
                   <label className="label" htmlFor="wm-login">Mailbox login</label>
                   <input id="wm-login" className={`input mono ${fields?.field("webmailLogin") ? "invalid" : ""}`} value={login}

@@ -49,7 +49,7 @@ export function ManagerView() {
         <EmptyState icon={<Inbox />} title="No MTA yet" text="Install one first (Install MTA)." />
       )}
       {list && list.length > 0 && (
-        <div className="field" style={{ maxWidth: 420 }}>
+        <div className="field" style={{ maxWidth: "26.25rem" }}>
           <label className="label" htmlFor="mta-server">Server</label>
           <SelectField id="mta-server" className="input" value={serverId ?? ""} onChange={(e) => router.replace(`/mta/manager?server=${e.target.value}`)}>
             <option value="" disabled>Choose a server…</option>
@@ -106,7 +106,7 @@ function Manager({ initial }: { initial: MtaItem }) {
     <>
       <div className="card">
         <div className="card-head" style={{ flexWrap: "wrap" }}><h2>Services on {m.name}</h2>
-          <span className="right" style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+          <span className="right" style={{ display: "flex", gap: "0.5rem", alignItems: "center", flexWrap: "wrap" }}>
             <span className="muted small">Read {when(m.checkedAt)}</span>
             <button className="btn" onClick={refresh} disabled={!!busy}>{busy === "status" ? <LoaderCircle className="spin" /> : <RefreshCw />}Refresh</button>
           </span>
@@ -126,7 +126,7 @@ function Manager({ initial }: { initial: MtaItem }) {
                     <td className="small">{s.name === "all" ? "" : m.status?.versions[s.name] ?? "—"}</td>
                     <td style={{ whiteSpace: "nowrap" }}>
                       {run ? (["start", "stop", "restart", "reset"] as const).map((a) => (
-                        <button key={a} className={`btn ${a === "stop" ? "text-danger" : ""}`} style={{ marginRight: 4 }} disabled={!!busy}
+                        <button key={a} className={`btn ${a === "stop" ? "text-danger" : ""}`} style={{ marginRight: "0.25rem" }} disabled={!!busy}
                           onClick={() => ask({ service: s.name, action: a })} aria-label={`${ACTION_LABEL[a]} ${s.name}`}>
                           {busy === `${s.name}:${a}` ? <LoaderCircle className="spin" /> : a === "start" ? <Play /> : a === "stop" ? <Square /> : a === "restart" ? <RotateCw /> : <RotateCcw />}
                           {ACTION_LABEL[a]}
@@ -140,7 +140,7 @@ function Manager({ initial }: { initial: MtaItem }) {
           </div>
         </div>
       </div>
-      <div className="grid-2" style={{ alignItems: "start", marginTop: 16 }}>
+      <div className="grid-2" style={{ alignItems: "start", marginTop: "1rem" }}>
         <QueueCard base={base} canFlush={run} />
         <LogsCard base={base} />
       </div>
@@ -168,7 +168,7 @@ function QueueCard({ base, canFlush }: { base: string; canFlush: boolean }) {
   return (
     <div className="card">
       <div className="card-head" style={{ flexWrap: "wrap" }}><h2>Mail queue</h2>
-        <span className="right" style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        <span className="right" style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
           <button className="btn" onClick={load} disabled={busy}>{busy ? <LoaderCircle className="spin" /> : <Inbox />}{queue ? "Read again" : "Read queue"}</button>
           {canFlush && <button className="btn" onClick={() => setFlushing(true)} disabled={busy}><Send />Flush</button>}
         </span>
@@ -227,7 +227,7 @@ function LogsCard({ base }: { base: string }) {
     <div className="card">
       <div className="card-head" style={{ flexWrap: "wrap" }}><h2>Recent logs</h2></div>
       <div className="card-pad">
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
+        <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", marginBottom: "0.75rem" }}>
           <SelectField className="input" style={{ width: "auto" }} aria-label="Log source" value={source} onChange={(e) => setSource(e.target.value)}>
             <option value="mail">All mail logs</option>
             <option value="postfix">postfix</option>
@@ -243,8 +243,8 @@ function LogsCard({ base }: { base: string }) {
         {view && (
           <>
             <p className="muted small" style={{ marginTop: 0 }}>{view.source}, last {view.lines} lines, read {when(view.readAt)}</p>
-            <pre className="mono" aria-label="Log lines" style={{ maxHeight: 360, overflow: "auto", whiteSpace: "pre-wrap", wordBreak: "break-word",
-              background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: 8, padding: 12, margin: 0, fontSize: 12 }}>
+            <pre className="mono" aria-label="Log lines" style={{ maxHeight: "22.5rem", overflow: "auto", whiteSpace: "pre-wrap", wordBreak: "break-word",
+              background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "0.5rem", padding: "0.75rem", margin: 0, fontSize: "max(11px, 0.75rem)" }}>
               {view.text || "No log lines."}
             </pre>
           </>

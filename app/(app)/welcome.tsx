@@ -15,7 +15,7 @@ export function Welcome() {
         <h3>Welcome, {me.fullName.split(" ")[0]}</h3>
         <p>Your permissions don&apos;t include the dashboard numbers. You can manage your account
           {can("USERS:VIEW") ? ", the team" : ""}{can("ACTIVITY_LOG:VIEW") ? " and the activity log" : ""}.</p>
-        <div style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "center", marginTop: 10 }}>
+        <div style={{ display: "flex", gap: "0.625rem", flexWrap: "wrap", justifyContent: "center", marginTop: "0.625rem" }}>
           <Link className="btn" href="/account/security">My security</Link>
           {can("USERS:VIEW") && <Link className="btn primary" href="/users">Users & permissions</Link>}
         </div>

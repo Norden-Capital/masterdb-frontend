@@ -134,10 +134,10 @@ export default function UsersPage() {
       ),
     },
     {
-      key: "actions", header: <span className="sr-only">Actions</span>, width: 56, className: "actions-cell",
+      key: "actions", header: <span className="sr-only">Actions</span>, width: "3.5rem", className: "actions-cell",
       render: (u) => !u.isOwner && u.publicId !== me.publicId && (
         <DropdownMenu>
-          <DropdownMenuTrigger render={<button className="round" style={{ width: 32, height: 32 }} aria-label={`Actions for ${u.fullName}`} />}>
+          <DropdownMenuTrigger render={<button className="round" style={{ width: "2rem", height: "2rem" }} aria-label={`Actions for ${u.fullName}`} />}>
             <Ellipsis />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="md-menu row-actions">
@@ -218,7 +218,7 @@ export default function UsersPage() {
             </>
           )}
         />
-        <p className="help" style={{ marginTop: 12 }}>The Owner can&apos;t be selected: owners can&apos;t be disabled or edited here.</p>
+        <p className="help" style={{ marginTop: "0.75rem" }}>The Owner can&apos;t be selected: owners can&apos;t be disabled or edited here.</p>
       </div>
 
       <ConfirmDialog open={!!confirm} onClose={() => setConfirm(null)} danger icon={<CircleSlash />}

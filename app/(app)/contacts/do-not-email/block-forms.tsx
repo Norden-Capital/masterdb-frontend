@@ -130,5 +130,5 @@ export function RemoveBlockDialog({ block, onClose, onRemoved }: { block: Pick<B
 }
 
 export function BlockedPill({ title }: { title?: string }) {
-  return <span className="pill red" title={title} style={{ display: "inline-flex", gap: 4, alignItems: "center" }}><Ban size={12} />Do not email</span>
+  return <span className="pill red" title={title} style={{ display: "inline-flex", gap: "0.25rem", alignItems: "center" }}><Ban size={12} />Do not email</span>
 }

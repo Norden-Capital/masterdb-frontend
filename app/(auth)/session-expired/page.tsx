@@ -14,7 +14,7 @@ export default function SessionExpiredPage() {
       <h1>Your session expired</h1>
       <p className="lead">You were logged out after a while away.</p>
       <Link className="btn primary block" href="/login">Log in again</Link>
-      <p className="help" style={{ marginTop: 14 }}>Or you signed out elsewhere. Running jobs keep going, and you&apos;ll come back to the page you were on.</p>
+      <p className="help" style={{ marginTop: "0.875rem" }}>Or you signed out elsewhere. Running jobs keep going, and you&apos;ll come back to the page you were on.</p>
     </AuthCard>
   )
 }

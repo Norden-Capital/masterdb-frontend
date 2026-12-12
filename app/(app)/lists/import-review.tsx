@@ -57,7 +57,7 @@ export function ImportReviewCard({ list, onChanged }: { list: ListItem; onChange
   }
 
   return (
-    <div className="card" style={{ marginBottom: 16 }}>
+    <div className="card" style={{ marginBottom: "1rem" }}>
       <div className="card-head"><ListChecks size={18} /><h2>{inReview ? "Review the import" : "Import check"}</h2>
         <span className="right small muted">
           {review.reviewedAt ? `Committed ${when(review.reviewedAt)}${review.reviewedBy ? ` by ${review.reviewedBy}` : ""}` : inReview ? "Nothing is saved until you commit" : ""}
@@ -83,9 +83,9 @@ export function ImportReviewCard({ list, onChanged }: { list: ListItem; onChange
         </div>
 
         {decide && held > 0 && (
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 16 }}>
+          <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", marginTop: "1rem" }}>
             {review.holds.filter((h) => h.held > 0).map((h) => (
-              <span key={h.reason} style={{ display: "inline-flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+              <span key={h.reason} style={{ display: "inline-flex", gap: "0.5rem", alignItems: "center", flexWrap: "wrap" }}>
                 <span className="small muted">{HOLD_REASONS[h.reason].label} ({count(h.held)}):</span>
                 <button className="btn sm" onClick={() => setPending({ action: "release", reason: h.reason })}><Undo2 />Release all</button>
                 <button className="btn sm" onClick={() => setPending({ action: "drop", reason: h.reason })}><Ban />Drop all</button>
@@ -95,15 +95,15 @@ export function ImportReviewCard({ list, onChanged }: { list: ListItem; onChange
         )}
 
         {inReview && (
-          <div style={{ marginTop: 16 }}>
+          <div style={{ marginTop: "1rem" }}>
             {can("LISTS:CREATE") ? (
               <button className="btn primary" onClick={commit} disabled={committing}>
                 <Check className={committing ? "spin" : undefined} />
                 {committing ? "Committing…" : `Import ${count(toImport(review))} row${toImport(review) === 1 ? "" : "s"}`}
               </button>
             ) : <p className="small muted" style={{ margin: 0 }}>Committing the import needs the Lists create permission.</p>}
-            {held > 0 && <span className="small muted" style={{ marginLeft: 12 }}>{count(held)} still held: not imported for now</span>}
-            {commitError ? <p className="small text-danger" role="alert" style={{ margin: "10px 0 0" }}>{describe(commitError)}</p> : null}
+            {held > 0 && <span className="small muted" style={{ marginLeft: "0.75rem" }}>{count(held)} still held: not imported for now</span>}
+            {commitError ? <p className="small text-danger" role="alert" style={{ margin: "0.625rem 0 0" }}>{describe(commitError)}</p> : null}
           </div>
         )}
       </div>
@@ -143,8 +143,8 @@ function HeldRows({ list, canDecide, onDecide }: { list: ListItem; canDecide: bo
     { key: "note", header: "Note", className: "small", render: (r) => r.note ?? <span className="muted">—</span> },
   ]
   return (
-    <div style={{ padding: "0 16px 16px" }}>
-      <h3 style={{ margin: "4px 0 10px" }}>Held rows</h3>
+    <div style={{ padding: "0 1rem 1rem" }}>
+      <h3 style={{ margin: "0.25rem 0 0.625rem" }}>Held rows</h3>
       <DataTable
         table={t}
         label="Held rows"

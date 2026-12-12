@@ -35,10 +35,10 @@ export function ProgressRing(props: {
   const pct = percent(props.done, props.total)
   const known = pct !== null
   return (
-    <div className="pring" style={{ width: size, height: size }} role="progressbar" aria-label={props.label}
+    <div className="pring" style={{ width: `${size / 16}rem`, height: `${size / 16}rem` }} role="progressbar" aria-label={props.label}
       aria-valuemin={0} aria-valuemax={known ? props.total! : undefined} aria-valuenow={known ? props.done! : undefined}
       aria-valuetext={known ? `${count(props.done!)} of ${count(props.total!)} (${pct}%)` : "Not known yet"}>
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
+      <svg width="100%" height="100%" viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--track)" strokeWidth={stroke} />
         {known && pct > 0 && (
           <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={STROKE[props.tone ?? "primary"]} strokeWidth={stroke}

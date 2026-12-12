@@ -51,7 +51,7 @@ export function SegmentDetailView() {
 
   return (
     <div className="page">
-      <Link href="/audiences/segments" className="small muted" style={{ display: "inline-flex", gap: 6, alignItems: "center", marginBottom: 12 }}>
+      <Link href="/audiences/segments" className="small muted" style={{ display: "inline-flex", gap: "0.375rem", alignItems: "center", marginBottom: "0.75rem" }}>
         <ArrowLeft size={14} />Segments</Link>
       <div className="page-head">
         <h1>{s.name}</h1>
@@ -61,19 +61,19 @@ export function SegmentDetailView() {
           {can("SEGMENTS:DELETE") && <button className="btn" onClick={() => setDeleting(true)} title="Delete" aria-label={`Delete ${s.name}`}><Trash2 /></button>}
         </div>
       </div>
-      {s.description && <p className="muted" style={{ marginTop: -14, marginBottom: 18 }}>{s.description}</p>}
+      {s.description && <p className="muted" style={{ marginTop: "-0.875rem", marginBottom: "1.125rem" }}>{s.description}</p>}
 
-      <div className="grid-2" style={{ gap: 16, alignItems: "start", marginBottom: 16 }}>
+      <div className="grid-2" style={{ gap: "1rem", alignItems: "start", marginBottom: "1rem" }}>
         <div className="card">
           <div className="card-head"><h2>Filter</h2><span className="right small muted">Version {s.version}</span></div>
-          <ul className="card-pad" style={{ margin: 0, paddingLeft: 36, display: "grid", gap: 6 }} aria-label="Conditions">
+          <ul className="card-pad" style={{ margin: 0, paddingLeft: "2.25rem", display: "grid", gap: "0.375rem" }} aria-label="Conditions">
             {describeDefinition(s.definition, s.names).map((l) => <li key={l}>{l}</li>)}
           </ul>
         </div>
         <div className="card">
           <div className="card-head"><h2>Matches now</h2></div>
           <div className="card-pad">
-            <div style={{ fontSize: 28, fontWeight: 600 }}>{live ? count(live.count) : "…"}</div>
+            <div style={{ fontSize: "1.75rem", fontWeight: 600 }}>{live ? count(live.count) : "…"}</div>
             <div className="small muted">contacts of this business, before the Sending Rules</div>
           </div>
         </div>
@@ -87,7 +87,7 @@ export function SegmentDetailView() {
             <tbody>
               {s.versions.map((v) => (
                 <tr key={v.version}>
-                  <td><b>v{v.version}</b>{v.version === s.version && <span className="pill green" style={{ marginLeft: 8 }}>Current</span>}</td>
+                  <td><b>v{v.version}</b>{v.version === s.version && <span className="pill green" style={{ marginLeft: "0.5rem" }}>Current</span>}</td>
                   <td className="small">{when(v.createdAt)}</td>
                   <td className="small">{v.createdBy ?? "—"}</td>
                   <td className="num">{v.matched == null ? "—" : count(v.matched)}</td>
@@ -124,7 +124,7 @@ function VersionModal({ segmentId, version, onClose }: { segmentId: string; vers
       footer={<button type="button" className="btn" onClick={onClose}>Close</button>}>
       {error ? <ErrorState title="Couldn't load this version" error={error} /> : null}
       {!v && !error && <LoadingState lines={2} />}
-      {v && <ul style={{ margin: 0, paddingLeft: 20, display: "grid", gap: 6 }}>{describeDefinition(v.definition, v.names).map((l) => <li key={l}>{l}</li>)}</ul>}
+      {v && <ul style={{ margin: 0, paddingLeft: "1.25rem", display: "grid", gap: "0.375rem" }}>{describeDefinition(v.definition, v.names).map((l) => <li key={l}>{l}</li>)}</ul>}
     </Modal>
   )
 }

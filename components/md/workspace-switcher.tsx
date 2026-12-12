@@ -52,7 +52,7 @@ export function WorkspaceSwitcher() {
       <DropdownMenuTrigger render={<button type="button" className="tb-ws" aria-label={`Workspace: ${current?.name ?? "none"}. Switch workspace`} disabled={busy} />}>
         <Building2 /><span>{current?.name ?? "Choose a workspace"}</span><ChevronDown className="chev" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="md-menu" style={{ minWidth: 220 }}>
+      <DropdownMenuContent align="start" className="md-menu" style={{ minWidth: "13.75rem" }}>
         <DropdownMenuGroup>
           <DropdownMenuLabel>Workspace</DropdownMenuLabel>
           {me.workspaces.map((w) => (

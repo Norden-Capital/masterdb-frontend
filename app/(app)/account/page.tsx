@@ -34,7 +34,7 @@ export default function AccountPage() {
                 <div><dt>Email</dt><dd>{me.email}</dd></div>
                 <div><dt>Role</dt><dd>{me.isOwner ? "Owner" : "Admin"}</dd></div>
               </dl>
-              <p className="help" style={{ marginTop: 16 }}>To change your name or email, ask {me.isOwner ? "support" : "the Owner"}.</p>
+              <p className="help" style={{ marginTop: "1rem" }}>To change your name or email, ask {me.isOwner ? "support" : "the Owner"}.</p>
             </div>
           </div>
           <div className="card">
@@ -45,7 +45,7 @@ export default function AccountPage() {
               {me.isOwner ? <p className="muted">The Owner can do everything in MasterDB.</p>
                 : catalogue ? <PermissionSummary catalogue={catalogue} perms={new Set(me.permissions)} />
                 : <span className="skel" style={{ width: "60%" }} />}
-              {!me.isOwner && <p className="help" style={{ marginTop: 16 }}>Need more? Ask an Owner or someone who manages users.</p>}
+              {!me.isOwner && <p className="help" style={{ marginTop: "1rem" }}>Need more? Ask an Owner or someone who manages users.</p>}
             </div>
           </div>
         </div>

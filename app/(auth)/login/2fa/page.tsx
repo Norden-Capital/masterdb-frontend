@@ -66,16 +66,16 @@ export default function TwoFactorPage() {
           <p className="lead">Enter the 6-digit code from your app.</p>
           <OtpInput value={code} onChange={setCode} onComplete={verify} invalid={err === "INVALID_TWO_FACTOR_CODE"} disabled={busy} />
           {err === "INVALID_TWO_FACTOR_CODE" && (
-            <p className="err" style={{ justifyContent: "center", marginTop: 10 }} role="alert">
+            <p className="err" style={{ justifyContent: "center", marginTop: "0.625rem" }} role="alert">
               Wrong code. Try the next one.
             </p>
           )}
-          <div style={{ marginTop: 24 }}>
+          <div style={{ marginTop: "1.5rem" }}>
             <button className="btn primary block" type="submit" disabled={busy || code.length !== 6}>
               {busy ? <><LoaderCircle className="spin" />Checking…</> : "Verify"}
             </button>
           </div>
-          <p style={{ marginTop: 20, textAlign: "center" }}>
+          <p style={{ marginTop: "1.25rem", textAlign: "center" }}>
             <button type="button" className="link-btn" onClick={() => { setMode("recovery"); setError(null) }}>
               Use a recovery code instead
             </button>
@@ -93,12 +93,12 @@ export default function TwoFactorPage() {
           <button className="btn primary block" type="submit" disabled={busy || recovery.replace("-", "").length < 10}>
             {busy ? <><LoaderCircle className="spin" />Checking…</> : "Verify"}
           </button>
-          <p style={{ marginTop: 20, textAlign: "center" }}>
+          <p style={{ marginTop: "1.25rem", textAlign: "center" }}>
             <button type="button" className="link-btn" onClick={() => { setMode("code"); setError(null) }}>
               Back to authenticator code
             </button>
           </p>
-          <p className="help" style={{ textAlign: "center", marginTop: 12 }}>Lost both? Ask an Owner to reset your two-factor.</p>
+          <p className="help" style={{ textAlign: "center", marginTop: "0.75rem" }}>Lost both? Ask an Owner to reset your two-factor.</p>
         </form>
       )}
     </AuthCard>

@@ -93,7 +93,7 @@ export function JobView() {
 
   return (
     <div className="page">
-      <Link href="/validation/results" className="small muted" style={{ display: "inline-flex", gap: 6, alignItems: "center", marginBottom: 12 }}>
+      <Link href="/validation/results" className="small muted" style={{ display: "inline-flex", gap: "0.375rem", alignItems: "center", marginBottom: "0.75rem" }}>
         <ArrowLeft size={14} />Results</Link>
       <div className="page-head">
         <h1 style={{ wordBreak: "break-word" }}>{job.name}</h1>
@@ -108,7 +108,7 @@ export function JobView() {
             <button className="btn text-danger" disabled={busy} onClick={() => setConfirm("delete")} aria-label="Delete job"><Trash2 /></button>}
         </div>
       </div>
-      <p className="small muted" style={{ marginTop: -14, marginBottom: 18 }}>
+      <p className="small muted" style={{ marginTop: "-0.875rem", marginBottom: "1.125rem" }}>
         Started {when(job.startedAt)}{job.startedBy ? ` by ${job.startedBy}` : ""}
         {job.finishedAt ? ` · finished ${when(job.finishedAt)}` : ""}
         {job.retries > 0 ? ` · unknown retried ${job.retries}×` : ""}
@@ -119,23 +119,23 @@ export function JobView() {
       </p>
 
       {job.message && (
-        <Banner tone={job.status === "STOPPED" ? "amber" : "blue"} title={job.status === "STOPPED" ? "Stopped" : job.status === "PREPARING" ? "Preparing" : "Note"} style={{ marginBottom: 16 }}>
+        <Banner tone={job.status === "STOPPED" ? "amber" : "blue"} title={job.status === "STOPPED" ? "Stopped" : job.status === "PREPARING" ? "Preparing" : "Note"} style={{ marginBottom: "1rem" }}>
           <p>{job.message}</p>
         </Banner>
       )}
 
-      <div className="card card-pad" style={{ marginBottom: 16 }}>
+      <div className="card card-pad" style={{ marginBottom: "1rem" }}>
         <CategoryRing counts={counts} total={job.total} checked={job.checked} />
       </div>
 
-      <div className="counters" style={{ marginBottom: 16 }}>
+      <div className="counters" style={{ marginBottom: "1rem" }}>
         <Counter label="To check" value={job.pending} tone="blue" />
         <Counter label="Checks per minute" value={running ? job.perMinute ?? 0 : null} hint={running ? "over the last 5 minutes" : "only while running"} />
         <Counter label="Duplicates dropped" value={job.duplicates} />
         <Counter label="Bad lines dropped" value={job.invalid} />
       </div>
 
-      <div className="grid-2" style={{ gap: 16, alignItems: "start", marginBottom: 24 }}>
+      <div className="grid-2" style={{ gap: "1rem", alignItems: "start", marginBottom: "1.5rem" }}>
         <div className="card">
           <div className="card-head"><h2>Servers</h2><span className="right small muted">The work rotates between them</span></div>
           <div className="tbl-scroll">
@@ -149,7 +149,7 @@ export function JobView() {
                       <td><b>{s.name}</b><div className="muted small mono">{s.ip}</div></td>
                       <td className="num">{count(s.checked)}</td>
                       <td>{st ? <span className={`pill ${st.tone}`}>{st.label}</span> : <span className="muted">—</span>}
-                        {s.message && <div className="small muted" style={{ marginTop: 4 }}>{s.message}</div>}</td>
+                        {s.message && <div className="small muted" style={{ marginTop: "0.25rem" }}>{s.message}</div>}</td>
                     </tr>
                   )
                 })}
@@ -161,7 +161,7 @@ export function JobView() {
         {can("VALIDATION:EXPORT") && (
           <div className="card">
             <div className="card-head"><h2>Exports</h2>{running && <span className="right small muted">So far: the job is still running</span>}</div>
-            <div className="card-pad" style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+            <div className="card-pad" style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
               {CATEGORIES.map((c) => {
                 const n = counts[c]
                 const label = `${categoryMeta(c).label} (${count(n)})`
@@ -173,7 +173,7 @@ export function JobView() {
                 ? <a className="btn" href={`/api/v1/validation/jobs/${id}/export?category=DETAILS`} download><FileSpreadsheet />Detailed CSV</a>
                 : <button className="btn" disabled><FileSpreadsheet />Detailed CSV</button>}
               {job.list && (
-                <div style={{ width: "100%", display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", marginTop: 4 }}>
+                <div style={{ width: "100%", display: "flex", flexWrap: "wrap", gap: "0.5rem", alignItems: "center", marginTop: "0.25rem" }}>
                   <span className="small muted" style={{ width: "100%" }}>CSV with the list&apos;s own columns, one result:</span>
                   {CATEGORIES.filter((c) => counts[c] > 0).map((c) => (
                     <a key={c} className="btn sm" href={`/api/v1/validation/jobs/${id}/export?category=${c}&format=csv`} download>

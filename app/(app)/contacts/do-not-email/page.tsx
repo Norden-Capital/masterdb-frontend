@@ -87,7 +87,7 @@ export default function DoNotEmailPage() {
           {can("DO_NOT_EMAIL:CREATE") && <button className="btn primary" onClick={() => setAdding(true)}><Plus />Block an address</button>}
         </div>
       </div>
-      <p className="muted" style={{ margin: "-6px 0 18px", maxWidth: 760 }}>
+      <p className="muted" style={{ margin: "-0.375rem 0 1.125rem", maxWidth: "47.5rem" }}>
         Addresses that must never be emailed. Hard bounces, complaints and spam traps block an address in every business
         (our own SMTP check adds hard bounces when a mailbox doesn&apos;t exist); an unsubscribe blocks one brand or this
         business only. Removing a block needs a reason; only the Owner removes a global one.

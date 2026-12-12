@@ -44,9 +44,9 @@ export function HealthCard({ domain, onChecked }: { domain: DomainItem; onChecke
   }
 
   return (
-    <div className="card" style={{ marginTop: 16 }}>
+    <div className="card" style={{ marginTop: "1rem" }}>
       <div className="card-head"><h2>DNS health</h2>
-        <span className="right" style={{ display: "flex", gap: 8, alignItems: "center" }}>
+        <span className="right" style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
           {report?.checkedAt && <span className="muted small">Checked {when(report.checkedAt)}</span>}
           {can("DNS:RUN") && (
             <button className="btn" onClick={recheck} disabled={busy}>
@@ -62,7 +62,7 @@ export function HealthCard({ domain, onChecked }: { domain: DomainItem; onChecke
         )}
         {report && report.records.length > 0 && (
           <div className="tbl-scroll">
-            <table className="t" style={{ minWidth: 560 }} aria-label="DNS health per record">
+            <table className="t" style={{ minWidth: "35rem" }} aria-label="DNS health per record">
               <thead><tr><th>Record</th><th>Result</th><th>Why</th><th>Found</th></tr></thead>
               <tbody>
                 {report.records.map((r) => (
@@ -70,14 +70,14 @@ export function HealthCard({ domain, onChecked }: { domain: DomainItem; onChecke
                     <td><b>{r.record}</b></td>
                     <td><HealthPill status={r.status} /></td>
                     <td>{r.detail}{r.expected && r.status !== "OK" && <div className="muted small mono" style={{ wordBreak: "break-all" }}>Expected: {r.expected}</div>}</td>
-                    <td className="mono small" style={{ wordBreak: "break-all", maxWidth: 360 }}>{r.found ?? "—"}</td>
+                    <td className="mono small" style={{ wordBreak: "break-all", maxWidth: "22.5rem" }}>{r.found ?? "—"}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         )}
-        <p className="help" style={{ marginTop: 12 }}>Asked of public resolvers (1.1.1.1, 8.8.8.8). After a change,
+        <p className="help" style={{ marginTop: "0.75rem" }}>Asked of public resolvers (1.1.1.1, 8.8.8.8). After a change,
           public DNS can take up to 30 minutes to follow. Expected values come from Managed records.</p>
       </div>
     </div>

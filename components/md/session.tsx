@@ -122,7 +122,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   if (failed) {
     return (
       <div className="full-center">
-        <div className="card" style={{ width: "min(460px, 100%)" }}>
+        <div className="card" style={{ width: "min(28.75rem, 100%)" }}>
           <div className="empty">
             <h3>MasterDB can&apos;t load right now</h3>
             <p>{failed}</p>

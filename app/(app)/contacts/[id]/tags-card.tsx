@@ -27,18 +27,18 @@ export function TagsCard({ contact, onChanged }: { contact: ContactDetail; onCha
   }
 
   return (
-    <div className="card" style={{ marginBottom: 16 }}>
+    <div className="card" style={{ marginBottom: "1rem" }}>
       <div className="card-head">
         <h2>Tags</h2>
         <span className="right small muted">In this business</span>
-        {editable && <button className="btn sm" style={{ marginLeft: 12 }} onClick={() => setAdding(true)}><Plus />Add tag</button>}
+        {editable && <button className="btn sm" style={{ marginLeft: "0.75rem" }} onClick={() => setAdding(true)}><Plus />Add tag</button>}
       </div>
-      <div className="card-pad" style={{ display: "flex", flexWrap: "wrap", gap: 8 }} aria-label="Tags of this contact">
+      <div className="card-pad" style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }} aria-label="Tags of this contact">
         {contact.tags.length === 0 && <span className="muted">No tag.</span>}
         {contact.tags.map((t) => (
-          <span key={t.publicId} className="pill blue" style={{ display: "inline-flex", gap: 4, alignItems: "center" }}>
+          <span key={t.publicId} className="pill blue" style={{ display: "inline-flex", gap: "0.25rem", alignItems: "center" }}>
             {t.name}
-            {editable && <button type="button" className="icon-btn" style={{ width: 16, height: 16, padding: 0 }}
+            {editable && <button type="button" className="icon-btn" style={{ width: "1rem", height: "1rem", padding: 0 }}
               aria-label={`Remove tag ${t.name}`} onClick={() => untag(t)}><X size={12} /></button>}
           </span>
         ))}

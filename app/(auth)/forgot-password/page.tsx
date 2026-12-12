@@ -44,7 +44,7 @@ export default function ForgotPasswordPage() {
         <h1>Check your email</h1>
         <p className="lead">We sent a link to <b style={{ color: "var(--fg)" }}>{email}</b></p>
         <Link className="btn block" href="/login">Go back</Link>
-        <p className="help" style={{ marginTop: 16 }}>
+        <p className="help" style={{ marginTop: "1rem" }}>
           Only if that email has an account. The link expires in 30 minutes. Nothing after 5 minutes? Check spam, or{" "}
           <button className="link-btn" onClick={() => send(true)} disabled={busy}>send it again</button>.
         </p>

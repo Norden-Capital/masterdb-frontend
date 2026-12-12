@@ -44,7 +44,7 @@ export default function SendingRulesPage() {
         <h1>Sending rules</h1>
         <span className="meta">{me.workspace?.name ?? "this workspace"}</span>
       </div>
-      <p className="muted" style={{ margin: "-6px 0 18px", maxWidth: 760 }}>
+      <p className="muted" style={{ margin: "-0.375rem 0 1.125rem", maxWidth: "47.5rem" }}>
         Who may be in an exported audience. The Audience Builder applies these rules every time; nobody can skip them from
         there. Each change is saved as a new version, so you can see what applied when.
       </p>
@@ -52,10 +52,10 @@ export default function SendingRulesPage() {
       {!data && !error && <LoadingState />}
       {data && (
         <>
-          <div className="grid-2" style={{ gap: 16, alignItems: "start", marginBottom: 16 }}>
+          <div className="grid-2" style={{ gap: "1rem", alignItems: "start", marginBottom: "1rem" }}>
             <div className="card">
-              <div className="card-head"><h2 style={{ display: "inline-flex", gap: 8, alignItems: "center" }}><Lock size={16} />Always applied</h2></div>
-              <ul className="card-pad" style={{ margin: 0, paddingLeft: 36, display: "grid", gap: 6 }}>
+              <div className="card-head"><h2 style={{ display: "inline-flex", gap: "0.5rem", alignItems: "center" }}><Lock size={16} />Always applied</h2></div>
+              <ul className="card-pad" style={{ margin: 0, paddingLeft: "2.25rem", display: "grid", gap: "0.375rem" }}>
                 {data.always.map((a) => <li key={a}>{a}</li>)}
               </ul>
             </div>
@@ -63,14 +63,14 @@ export default function SendingRulesPage() {
               <div className="card-head">
                 <h2>Business rules</h2>
                 <span className="right small muted">{data.business ? `Version ${data.business.version}` : "Defaults"}</span>
-                <button className="btn sm" style={{ marginLeft: 12 }} onClick={() => setHistory({ title: "Business rules" })}><History />History</button>
-                {editable && <button className="btn sm" style={{ marginLeft: 6 }}
+                <button className="btn sm" style={{ marginLeft: "0.75rem" }} onClick={() => setHistory({ title: "Business rules" })}><History />History</button>
+                {editable && <button className="btn sm" style={{ marginLeft: "0.375rem" }}
                   onClick={() => setEditing({ title: "Business rules", base: data.businessEffective.rules })}><Pencil />Change</button>}
               </div>
-              <ul className="card-pad" style={{ margin: 0, paddingLeft: 36, display: "grid", gap: 6 }} aria-label="Business rules">
+              <ul className="card-pad" style={{ margin: 0, paddingLeft: "2.25rem", display: "grid", gap: "0.375rem" }} aria-label="Business rules">
                 {describeRules(data.businessEffective.rules).map((l) => <li key={l}>{l}</li>)}
               </ul>
-              {data.business && <p className="small muted" style={{ margin: "0 20px 16px" }}>
+              {data.business && <p className="small muted" style={{ margin: "0 1.25rem 1rem" }}>
                 Saved {when(data.business.createdAt)}{data.business.createdBy ? ` by ${data.business.createdBy}` : ""}{data.business.note ? ` · ${data.business.note}` : ""}</p>}
             </div>
           </div>
@@ -122,8 +122,8 @@ function RulesForm({ target, onClose, onSaved }: { target: Target; onClose: () =
   const [v, setV] = useState({ ...target.base, months: String(target.base.freshMonths), cap: target.base.maxEmailsPerWeek ? String(target.base.maxEmailsPerWeek) : "", note: "" })
   const [errors, setErrors] = useState<Record<string, string>>({})
   const check = (k: "requireConsent" | "requireFresh" | "excludeUnknown" | "excludeCatchAll", label: string, hint: string) => (
-    <label style={{ display: "flex", gap: 8, alignItems: "flex-start", marginBottom: 14 }}>
-      <input type="checkbox" aria-label={label} checked={v[k]} style={{ marginTop: 3 }} onChange={(e) => setV((x) => ({ ...x, [k]: e.target.checked }))} />
+    <label style={{ display: "flex", gap: "0.5rem", alignItems: "flex-start", marginBottom: "0.875rem" }}>
+      <input type="checkbox" aria-label={label} checked={v[k]} style={{ marginTop: "0.1875rem" }} onChange={(e) => setV((x) => ({ ...x, [k]: e.target.checked }))} />
       <span>{label}<span className="small muted" style={{ display: "block" }}>{hint}</span></span>
     </label>
   )
@@ -147,9 +147,9 @@ function RulesForm({ target, onClose, onSaved }: { target: Target; onClose: () =
       {check("requireConsent", "Valid consent for every brand", "Without it, consent is required only for brands marked “consent required”.")}
       {check("requireFresh", "Fresh validation only", "The last validation result must be recent enough.")}
       {v.requireFresh && (
-        <div className="field" style={{ marginLeft: 26 }}>
+        <div className="field" style={{ marginLeft: "1.625rem" }}>
           <label className="label" htmlFor="r-months">Validated in the last (months)</label>
-          <input id="r-months" type="number" min={1} max={24} className={`input ${errors.freshMonths ? "invalid" : ""}`} style={{ width: 120 }}
+          <input id="r-months" type="number" min={1} max={24} className={`input ${errors.freshMonths ? "invalid" : ""}`} style={{ width: "7.5rem" }}
             value={v.months} onChange={(e) => { setV((x) => ({ ...x, months: e.target.value })); setErrors({}) }} />
           {errors.freshMonths && <FieldError text={errors.freshMonths} />}
         </div>
@@ -158,7 +158,7 @@ function RulesForm({ target, onClose, onSaved }: { target: Target; onClose: () =
       {check("excludeCatchAll", "Leave out catch-all addresses", "The domain accepts every address, so the mailbox can't be proven.")}
       <div className="field">
         <label className="label" htmlFor="r-cap">Frequency cap: emails per person per week <span className="muted">(optional)</span></label>
-        <input id="r-cap" type="number" min={0} max={50} className={`input ${errors.maxEmailsPerWeek ? "invalid" : ""}`} style={{ width: 120 }}
+        <input id="r-cap" type="number" min={0} max={50} className={`input ${errors.maxEmailsPerWeek ? "invalid" : ""}`} style={{ width: "7.5rem" }}
           value={v.cap} placeholder="None" onChange={(e) => { setV((x) => ({ ...x, cap: e.target.value })); setErrors({}) }} />
         <span className="small muted">Stored for the future sending software; MasterDB sends nothing.</span>
         {errors.maxEmailsPerWeek && <FieldError text={errors.maxEmailsPerWeek} />}
@@ -183,7 +183,7 @@ function HistoryModal({ brandId, title, onClose }: { brandId?: string; title: st
       {!items && !error && <LoadingState lines={2} />}
       {items && items.length === 0 && <p className="muted" style={{ margin: 0 }}>Never changed: {brandId ? "it follows the business rules" : "the defaults apply"}.</p>}
       {items && items.length > 0 && (
-        <ol style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 12 }}>
+        <ol style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: "0.75rem" }}>
           {items.map((r) => (
             <li key={r.publicId}>
               <b>v{r.version}</b> <span className="small muted">{when(r.createdAt)}{r.createdBy ? ` by ${r.createdBy}` : ""}{r.note ? ` · ${r.note}` : ""}</span>

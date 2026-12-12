@@ -79,7 +79,7 @@ export default function MtaListPage() {
                     <td><b>{m.name}</b><div className="muted small mono">{m.ip}</div></td>
                     <td className="mono">{m.domain ?? "—"}{m.webmail && <div className="muted small">+ webmail</div>}</td>
                     <td>{m.status
-                      ? <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>{m.status.services.map((s) => <ServicePill key={s.name} name={s.name} state={s.state} />)}</div>
+                      ? <div style={{ display: "flex", gap: "0.25rem", flexWrap: "wrap" }}>{m.status.services.map((s) => <ServicePill key={s.name} name={s.name} state={s.state} />)}</div>
                       : <span className="muted">Not read yet</span>}
                       {m.message && <div className="small text-danger">{m.message}</div>}
                       {m.connectionStatus === "KEY_CHANGED" && <div className="small text-danger">Blocked: host key changed</div>}
@@ -100,7 +100,7 @@ export default function MtaListPage() {
           </div>
         </div>
       )}
-      {list && list.length > 0 && <Banner tone="blue" title="States are read over SSH" style={{ marginTop: 16 }}>
+      {list && list.length > 0 && <Banner tone="blue" title="States are read over SSH" style={{ marginTop: "1rem" }}>
         <p>&quot;Read&quot; is when MasterDB last asked the server; Refresh asks again. Nothing is guessed in between.</p></Banner>}
       <ConfirmDialog open={!!removing} onClose={() => setRemoving(null)} danger icon={<Trash2 />}
         title={`Remove ${removing?.name ?? ""} from the MTA list?`}

@@ -180,9 +180,9 @@ export function DataTable<T>(props: {
             </span>
             <span className="pager-range">{count(range.from)}–{count(range.to)} of {count(range.total)}</span>
             <span className="hide-sm">· Page {count(t.data.page + 1)} of {count(Math.max(1, t.data.totalPages))}</span>
-            <button className="round" style={{ width: 32, height: 32 }} aria-label="Previous page"
+            <button className="round" style={{ width: "2rem", height: "2rem" }} aria-label="Previous page"
               disabled={t.page === 0} onClick={() => t.setPage(t.page - 1)}><ChevronLeft /></button>
-            <button className="round" style={{ width: 32, height: 32 }} aria-label="Next page"
+            <button className="round" style={{ width: "2rem", height: "2rem" }} aria-label="Next page"
               disabled={t.page + 1 >= t.data.totalPages} onClick={() => t.setPage(t.page + 1)}><ChevronRight /></button>
           </nav>
         )}

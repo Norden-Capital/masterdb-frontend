@@ -28,7 +28,7 @@ export function ValidationSummary({ list, compact }: { list: ListItem; compact?:
   if (!counts || total === 0) return <span className="muted">Not validated</span>
   const shown = CATEGORIES.filter((c) => (counts[c as Category] ?? 0) > 0)
   return (
-    <span style={{ display: "inline-flex", flexWrap: "wrap", gap: 4 }} title={`${count(total)} addresses validated`}>
+    <span style={{ display: "inline-flex", flexWrap: "wrap", gap: "0.25rem" }} title={`${count(total)} addresses validated`}>
       {shown.map((c) => {
         const m = categoryMeta(c)
         return <span key={c} className={`pill ${m.tone}`}>{compact ? "" : `${m.label} `}{count(counts[c] ?? 0)}</span>

@@ -131,11 +131,11 @@ export default function DomainListPage() {
       </div>
       {refused.length > 0 && (
         <Banner tone="red" title={`${refused.length} domain${refused.length === 1 ? " was" : "s were"} not deleted: a server uses ${refused.length === 1 ? "it" : "them"}`}
-          style={{ marginBottom: 12 }}>
-          <ul style={{ margin: "4px 0 0", paddingLeft: 18 }}>
+          style={{ marginBottom: "0.75rem" }}>
+          <ul style={{ margin: "0.25rem 0 0", paddingLeft: "1.125rem" }}>
             {refused.map((r) => <li key={r.name}><b className="mono">{r.name}</b>: {r.message}</li>)}
           </ul>
-          <button className="btn" style={{ marginTop: 6 }} onClick={() => setRefused([])}>Dismiss</button>
+          <button className="btn" style={{ marginTop: "0.375rem" }} onClick={() => setRefused([])}>Dismiss</button>
         </Banner>
       )}
       <DataTable

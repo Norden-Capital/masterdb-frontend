@@ -63,7 +63,7 @@ export function PacingCard() {
     <div className="card">
       <div className="card-head"><Gauge size={18} /><h2>Pacing per email provider</h2>
         <span className="right small muted">Slows checks down so providers don&apos;t block the servers</span></div>
-      {error ? <ErrorState title="Couldn't load the pacing" error={error} onRetry={load} style={{ margin: 16 }} /> : null}
+      {error ? <ErrorState title="Couldn't load the pacing" error={error} onRetry={load} style={{ margin: "1rem" }} /> : null}
       {view && (
         <>
           <div className="tbl-scroll">
@@ -94,8 +94,8 @@ export function PacingCard() {
               ? <p className="small muted" style={{ margin: 0 }}>No provider is paused right now.</p>
               : (
                 <>
-                  <p className="small" style={{ margin: "0 0 8px", fontWeight: 600 }}>Paused right now</p>
-                  <ul className="small" style={{ margin: 0, paddingLeft: 18 }}>
+                  <p className="small" style={{ margin: "0 0 0.5rem", fontWeight: 600 }}>Paused right now</p>
+                  <ul className="small" style={{ margin: 0, paddingLeft: "1.125rem" }}>
                     {view.paused.map((p) => (
                       <li key={`${p.serverName}-${p.provider}`}><b>{p.label}</b> on {p.serverName} until {when(p.until)}
                         {p.reason && <span className="muted mono"> · {p.reason}</span>}</li>

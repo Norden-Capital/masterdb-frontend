@@ -57,7 +57,7 @@ export default function ConsentPage() {
           {can("CONSENT:CREATE") && <button className="btn primary" onClick={() => setAdding("new")}><Plus />Add wording</button>}
         </div>
       </div>
-      <p className="muted" style={{ margin: "-6px 0 18px", maxWidth: 760 }}>
+      <p className="muted" style={{ margin: "-0.375rem 0 1.125rem", maxWidth: "47.5rem" }}>
         The exact words a person agrees to, per brand. Editing a wording makes a new version: older versions stay exactly as
         they were, and every opt-in points at the version the person saw. Consent for one brand never covers another.
       </p>
@@ -71,25 +71,25 @@ export default function ConsentPage() {
             action={can("CONSENT:CREATE") && <button className="btn primary" onClick={() => setAdding("new")}><Plus />Add wording</button>} />
         </div>
       )}
-      <div style={{ display: "grid", gap: 16 }}>
+      <div style={{ display: "grid", gap: "1rem" }}>
         {[...groups.values()].map((versions) => (
           <div className="card" key={versions[0].brand.publicId}>
             <div className="card-head">
               <h2>{versions[0].brand.name}</h2>
               <span className="right small muted">{count(versions.length)} version{versions.length === 1 ? "" : "s"}</span>
               {can("CONSENT:CREATE") && !versions[0].brand.archived &&
-                <button className="btn sm" style={{ marginLeft: 12 }} onClick={() => setAdding(versions[0])}><Plus />New version</button>}
+                <button className="btn sm" style={{ marginLeft: "0.75rem" }} onClick={() => setAdding(versions[0])}><Plus />New version</button>}
             </div>
-            <ol className="card-pad" style={{ listStyle: "none", margin: 0, display: "grid", gap: 14 }} aria-label={`Wordings of ${versions[0].brand.name}`}>
+            <ol className="card-pad" style={{ listStyle: "none", margin: 0, display: "grid", gap: "0.875rem" }} aria-label={`Wordings of ${versions[0].brand.name}`}>
               {versions.map((w) => (
                 <li key={w.publicId} className={w.latest ? undefined : "muted"}>
-                  <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+                  <div style={{ display: "flex", gap: "0.5rem", alignItems: "center", flexWrap: "wrap" }}>
                     <b>v{w.version} · {w.title}</b>
                     {w.latest && <span className="pill green">Current</span>}
                     <span className="pill grey">{CONSENT_TYPE_LABELS[w.consentType]}{w.impliedMonths ? `, ends after ${w.impliedMonths} months` : ""}</span>
                     <span className="small muted">{count(w.optIns)} opt-in{w.optIns === 1 ? "" : "s"} · {when(w.createdAt)}{w.createdBy ? ` by ${w.createdBy}` : ""}</span>
                   </div>
-                  <blockquote style={{ margin: "6px 0 0", padding: "8px 12px", borderLeft: "3px solid var(--border)", whiteSpace: "pre-wrap" }}>{w.text}</blockquote>
+                  <blockquote style={{ margin: "0.375rem 0 0", padding: "0.5rem 0.75rem", borderLeft: "0.1875rem solid var(--border)", whiteSpace: "pre-wrap" }}>{w.text}</blockquote>
                 </li>
               ))}
             </ol>

@@ -45,7 +45,7 @@ export default function TagsPage() {
           {can("TAGS:CREATE") && <button className="btn primary" onClick={() => setEditing("new")}><Plus />Add tag</button>}
         </div>
       </div>
-      <p className="muted" style={{ margin: "-6px 0 18px", maxWidth: 760 }}>
+      <p className="muted" style={{ margin: "-0.375rem 0 1.125rem", maxWidth: "47.5rem" }}>
         Labels this business puts on its contacts, to build segments from. Only the tags listed here can be used. Tag
         contacts one by one on their page, or many at once from the Contacts page (tick rows, or tag everyone a filter shows).
       </p>

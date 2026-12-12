@@ -36,7 +36,7 @@ export default function ExportsPage() {
   return (
     <div className="page">
       <div className="page-head"><h1>Exports</h1>{items && <span className="meta">newest {count(items.length)}</span>}</div>
-      <p className="muted" style={{ margin: "-6px 0 18px", maxWidth: 760 }}>
+      <p className="muted" style={{ margin: "-0.375rem 0 1.125rem", maxWidth: "47.5rem" }}>
         Every audience exported here. A file can be downloaded again for 7 days; a new download leaves out addresses put on
         Do Not Email or erased since. Nothing was ever sent from MasterDB.
       </p>

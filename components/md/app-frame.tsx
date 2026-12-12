@@ -3,7 +3,7 @@
 import { Building2, Ellipsis, LogOut, UserRound } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { useEffect, useRef, useState } from "react"
+import { Fragment, useEffect, useRef, useState } from "react"
 
 import {
   AdminIcon, AudiencesIcon, ContactsIcon, DashboardIcon, DnsIcon, HelpIcon, ListsIcon, LogoutIcon, ServersIcon, SettingsIcon, UsersIcon, ValidationIcon,
@@ -163,9 +163,9 @@ export function AppFrame({ children }: { children: React.ReactNode }) {
           </nav>
         )}
         {/* A new workspace remounts the page, so every list and number is fetched again for it. */}
-        <div key={me.workspace?.publicId ?? "none"} style={{ display: "contents" }}>
+        <Fragment key={me.workspace?.publicId ?? "none"}>
           {!me.workspace && isWorkspacePage(pathname) ? <NoWorkspace hasAny={me.workspaces.length > 0} /> : children}
-        </div>
+        </Fragment>
       </main>
 
       <nav className="bottombar" aria-label="Main">

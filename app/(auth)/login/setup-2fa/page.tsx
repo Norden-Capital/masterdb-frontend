@@ -71,7 +71,7 @@ export default function TwoFactorSetupPage() {
         <h1>Your setup step expired</h1>
         <p className="lead">Log in again to restart it.</p>
         <Link className="btn primary block" href="/login">Log in again</Link>
-        <p className="help" style={{ marginTop: 14 }}>Two-factor must be set up within 10 minutes of logging in.</p>
+        <p className="help" style={{ marginTop: "0.875rem" }}>Two-factor must be set up within 10 minutes of logging in.</p>
       </AuthCard>
     )
   }
@@ -90,16 +90,16 @@ export default function TwoFactorSetupPage() {
           {setup && (
             <div className="secret">
               Can&apos;t scan? Key: <b style={{ color: "var(--fg)" }}>{setup.secret.match(/.{1,4}/g)?.join(" ")}</b>
-              <button className="round" style={{ width: 30, height: 30 }} title="Copy key" aria-label="Copy key"
+              <button className="round" style={{ width: "1.875rem", height: "1.875rem" }} title="Copy key" aria-label="Copy key"
                 onClick={() => navigator.clipboard.writeText(setup.secret).then(() => toast("Key copied"))}>
                 <Copy size={14} />
               </button>
             </div>
           )}
-          <button className="btn primary block" style={{ marginTop: 24 }} disabled={!setup} onClick={() => setStep("confirm")}>
+          <button className="btn primary block" style={{ marginTop: "1.5rem" }} disabled={!setup} onClick={() => setStep("confirm")}>
             I&apos;ve scanned it
           </button>
-          <p className="help" style={{ marginTop: 14 }}>Two-factor is required for everyone. Google Authenticator, 1Password or Authy all work.</p>
+          <p className="help" style={{ marginTop: "0.875rem" }}>Two-factor is required for everyone. Google Authenticator, 1Password or Authy all work.</p>
         </div>
       )}
 
@@ -109,11 +109,11 @@ export default function TwoFactorSetupPage() {
           <p className="lead">Type the code your app shows now.</p>
           <OtpInput value={code} onChange={setCode} onComplete={confirm} invalid={err === "INVALID_TWO_FACTOR_CODE"} disabled={busy} />
           {err === "INVALID_TWO_FACTOR_CODE" && (
-            <p className="err" style={{ justifyContent: "center", marginTop: 10 }} role="alert">
+            <p className="err" style={{ justifyContent: "center", marginTop: "0.625rem" }} role="alert">
               Wrong code. Check your phone&apos;s clock.
             </p>
           )}
-          <div style={{ display: "flex", gap: 10, marginTop: 24 }}>
+          <div style={{ display: "flex", gap: "0.625rem", marginTop: "1.5rem" }}>
             <button type="button" className="btn" onClick={() => setStep("scan")}>Back</button>
             <button className="btn primary" style={{ flex: 1 }} disabled={busy || code.length !== 6}>
               {busy ? <><LoaderCircle className="spin" />Checking…</> : "Confirm"}

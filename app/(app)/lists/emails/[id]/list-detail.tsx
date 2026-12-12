@@ -80,7 +80,7 @@ export function ListDetailView() {
 
   return (
     <div className="page">
-      <Link href="/lists/emails" className="small muted" style={{ display: "inline-flex", gap: 6, alignItems: "center", marginBottom: 12 }}>
+      <Link href="/lists/emails" className="small muted" style={{ display: "inline-flex", gap: "0.375rem", alignItems: "center", marginBottom: "0.75rem" }}>
         <ArrowLeft size={14} />List emails</Link>
       <div className="page-head">
         <h1 style={{ wordBreak: "break-word" }}>{list.name}</h1>
@@ -94,29 +94,29 @@ export function ListDetailView() {
           {can("LISTS:DELETE") && <button className="btn text-danger" onClick={() => setDeleting(true)} aria-label="Delete list"><Trash2 /></button>}
         </div>
       </div>
-      <p className="small muted" style={{ marginTop: -14, marginBottom: 18 }}>
+      <p className="small muted" style={{ marginTop: "-0.875rem", marginBottom: "1.125rem" }}>
         {ready ? `${count(list.records)} addresses in ${count(list.parts)} part${list.parts === 1 ? "" : "s"} · ` : ""}
         Added {when(list.createdAt)}{list.createdBy ? ` by ${list.createdBy}` : ""}
       </p>
 
       {list.status === "FAILED" && (
-        <Banner tone="red" icon={<CircleAlert />} title="This list couldn't be imported" style={{ marginBottom: 16 }}>
+        <Banner tone="red" icon={<CircleAlert />} title="This list couldn't be imported" style={{ marginBottom: "1rem" }}>
           <p>{list.message ?? "Something went wrong."}</p>
         </Banner>
       )}
-      {!ready && list.status !== "FAILED" && <div style={{ marginBottom: 16 }}><ImportFlow listId={list.publicId} onChange={onFlowChange} /></div>}
+      {!ready && list.status !== "FAILED" && <div style={{ marginBottom: "1rem" }}><ImportFlow listId={list.publicId} onChange={onFlowChange} /></div>}
 
-      <div className="grid-2" style={{ gap: 16, alignItems: "start", marginBottom: 16 }}>
+      <div className="grid-2" style={{ gap: "1rem", alignItems: "start", marginBottom: "1rem" }}>
         <div className="card">
           <div className="card-head"><h2>Details</h2></div>
           <div className="card-pad">
-            <dl className="kv" style={{ display: "grid", gridTemplateColumns: "max-content 1fr", gap: "6px 16px", margin: 0 }}>
+            <dl className="kv" style={{ display: "grid", gridTemplateColumns: "max-content 1fr", gap: "0.375rem 1rem", margin: 0 }}>
               <dt className="muted">Brand</dt>
               <dd style={{ margin: 0 }}>
                 {list.brand ? <>{list.brand.name}{list.brand.archived && <span className="muted small"> (archived)</span>}</>
                   : <span className="muted">None: its contacts are not on the Contacts page</span>}
                 {can("LISTS:EDIT") && !["DOWNLOADING", "QUEUED", "IMPORTING", "REVIEW"].includes(list.status) && (
-                  <button type="button" className="btn sm" style={{ marginLeft: 8 }} onClick={() => setBranding(true)}>
+                  <button type="button" className="btn sm" style={{ marginLeft: "0.5rem" }} onClick={() => setBranding(true)}>
                     <Tags />{list.brand ? "Change" : "Set brand"}</button>
                 )}
               </dd>
@@ -140,12 +140,12 @@ export function ListDetailView() {
           <div className="card-pad">
             {ready ? <ValidationSummary list={list} /> : <span className="muted">Not imported yet.</span>}
             {ready && list.freshness && <FreshnessLine counts={list.freshness} />}
-            <p className="small muted" style={{ margin: "10px 0 0" }}>The newest answer for each address over every validation of this list and its parts.</p>
+            <p className="small muted" style={{ margin: "0.625rem 0 0" }}>The newest answer for each address over every validation of this list and its parts.</p>
           </div>
         </div>
       </div>
 
-      {list.report && <div style={{ marginBottom: 16 }}><ImportReport list={list} /></div>}
+      {list.report && <div style={{ marginBottom: "1rem" }}><ImportReport list={list} /></div>}
       {ready && list.review && list.review.holds.some((h) => h.held + h.released + h.dropped > 0) && (
         <ImportReviewCard list={list} onChanged={(l) => { setDetail((d) => d && { ...d, list: l }); load() }} />
       )}
@@ -167,9 +167,9 @@ export function ListDetailView() {
 function PartsCard({ list, parts }: { list: ListItem; parts: ListPart[] }) {
   const { can } = useSession()
   return (
-    <div className="card" style={{ marginBottom: 16 }}>
+    <div className="card" style={{ marginBottom: "1rem" }}>
       <div className="card-head"><h2>Parts</h2><span className="right small muted">Split by {count(list.splitSize || list.records)}</span></div>
-      <div className="tbl-scroll" style={{ maxHeight: 420, overflowY: "auto" }}>
+      <div className="tbl-scroll" style={{ maxHeight: "26.25rem", overflowY: "auto" }}>
         <table className="t" aria-label="Parts of this list">
           <thead><tr><th>Part</th><th className="num">Records</th><th>Lines</th><th>Validation</th><th aria-label="Actions" /></tr></thead>
           <tbody>
@@ -200,7 +200,7 @@ function Members({ list, parts }: { list: ListItem; parts: ListPart[] }) {
     {
       key: "email", header: "Email", className: "mono",
       render: (m) => <span style={{ wordBreak: "break-all" }}>{m.email}{m.blocked &&
-        <span className="pill red" style={{ marginLeft: 8, fontFamily: "inherit" }} title="On Do Not Email: never emailed">
+        <span className="pill red" style={{ marginLeft: "0.5rem", fontFamily: "inherit" }} title="On Do Not Email: never emailed">
           Blocked: {REASON_LABELS[m.blocked as BlockReason]?.toLowerCase() ?? m.blocked}</span>}</span>,
     },
     ...(parts.length > 1 ? [{ key: "part", header: "Part", className: "num", render: (m: ListMember) => m.partNo }] : []),
@@ -211,7 +211,7 @@ function Members({ list, parts }: { list: ListItem; parts: ListPart[] }) {
   ]
   return (
     <>
-      <h2 style={{ margin: "8px 0 12px" }}>Addresses</h2>
+      <h2 style={{ margin: "0.5rem 0 0.75rem" }}>Addresses</h2>
       <DataTable
         table={t}
         label="Addresses"
@@ -295,9 +295,9 @@ function SetBrand({ list, onClose, onSaved }: { list: ListItem; onClose: () => v
 function FreshnessLine({ counts }: { counts: FreshnessCounts }) {
   const parts: [Freshness, number][] = [["FRESH", counts.fresh], ["STALE", counts.stale], ["NEVER", counts.never]]
   return (
-    <div style={{ marginTop: 12 }}>
-      <p className="small" style={{ margin: "0 0 6px", fontWeight: 600 }}>Freshness of the results</p>
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }} aria-label="Freshness of the results">
+    <div style={{ marginTop: "0.75rem" }}>
+      <p className="small" style={{ margin: "0 0 0.375rem", fontWeight: 600 }}>Freshness of the results</p>
+      <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }} aria-label="Freshness of the results">
         {parts.map(([k, n]) => (
           <span key={k} className={`pill ${FRESHNESS[k].tone}`} title={FRESHNESS[k].hint}>{FRESHNESS[k].label}: {count(n)}</span>
         ))}

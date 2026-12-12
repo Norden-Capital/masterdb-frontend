@@ -10,7 +10,7 @@ export function StepsTable({ matched, steps, eligible }: { matched: number; step
         <tr><td><b>Linked to the brand and picked by the segments</b></td><td className="num" /><td className="num"><b>{count(matched)}</b></td></tr>
         {steps.map((s) => (
           <tr key={s.rule} className={s.applied ? undefined : "muted"}>
-            <td>{s.label}{!s.applied && <span className="pill grey" style={{ marginLeft: 8 }}>Off</span>}</td>
+            <td>{s.label}{!s.applied && <span className="pill grey" style={{ marginLeft: "0.5rem" }}>Off</span>}</td>
             <td className="num">{s.applied ? (s.removed ? `−${count(s.removed)}` : "0") : "—"}
               {s.applied && s.removed > 0 && <span className="small muted"> ({percent(s.removed, matched)})</span>}</td>
             <td className="num">{count(s.remaining)}</td>

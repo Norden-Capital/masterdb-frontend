@@ -121,7 +121,7 @@ export function InviteModal(props: { open: boolean; onClose: () => void; onSent:
 
       {step === 0 ? (
         <form id="invite-1" onSubmit={next} noValidate>
-          <p className="muted" style={{ margin: "0 0 18px" }}>They get an email to set a password and two-factor. The invite expires in 72 hours.</p>
+          <p className="muted" style={{ margin: "0 0 1.125rem" }}>They get an email to set a password and two-factor. The invite expires in 72 hours.</p>
           {conflict && <Banner tone="red" title="This email can't be invited">{(error as ApiError).detail}</Banner>}
           <div className="grid-2">
             <div className="field">
@@ -144,7 +144,7 @@ export function InviteModal(props: { open: boolean; onClose: () => void; onSent:
             {emailError && <FieldError text={emailError} />}
             {emailCheck && <FieldError text={emailCheck} />}
           </div>
-          <p className="help" style={{ margin: "0 0 14px" }}>They join as an <b>Admin</b>: they get only the modules you tick.</p>
+          <p className="help" style={{ margin: "0 0 0.875rem" }}>They join as an <b>Admin</b>: they get only the modules you tick.</p>
           <fieldset className="tpl-list">
             <legend className="label">Permissions</legend>
             {choices.map((c) => (
@@ -158,7 +158,7 @@ export function InviteModal(props: { open: boolean; onClose: () => void; onSent:
             ))}
           </fieldset>
           {me.isOwner && (
-            <fieldset className="tpl-list" style={{ marginTop: 18 }}>
+            <fieldset className="tpl-list" style={{ marginTop: "1.125rem" }}>
               <legend className="label">Workspaces they can use</legend>
               {me.workspaces.map((w) => (
                 <label key={w.publicId} className={spaces.has(w.publicId) ? "on" : ""}>
@@ -177,7 +177,7 @@ export function InviteModal(props: { open: boolean; onClose: () => void; onSent:
         </form>
       ) : (
         <>
-          <p className="muted" style={{ margin: "0 0 18px" }}>
+          <p className="muted" style={{ margin: "0 0 1.125rem" }}>
             {template === NONE ? `Tick what ${fullName || email.trim()} may do.` : `${fullName || email.trim()} starts with ${choices.find((c) => c.key === template)?.label ?? "the shortcut"}.`}
             Tick or untick anything. <b className="num" style={{ color: "var(--fg)" }}>{value.size}</b> of {total} selected.
           </p>

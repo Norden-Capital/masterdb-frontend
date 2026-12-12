@@ -62,12 +62,12 @@ function ContactsView() {
     { key: "name", header: "Name", sortField: "name", render: (c) => fullName(c) ?? <span className="muted">—</span> },
     {
       key: "brands", header: "Brands",
-      render: (c) => <span style={{ display: "inline-flex", gap: 4, flexWrap: "wrap" }}>
+      render: (c) => <span style={{ display: "inline-flex", gap: "0.25rem", flexWrap: "wrap" }}>
         {c.brands.map((b) => <span key={b.publicId} className="pill grey">{b.name}</span>)}</span>,
     },
     {
       key: "tags", header: "Tags",
-      render: (c) => c.tags.length ? <span style={{ display: "inline-flex", gap: 4, flexWrap: "wrap" }}>
+      render: (c) => c.tags.length ? <span style={{ display: "inline-flex", gap: "0.25rem", flexWrap: "wrap" }}>
         {c.tags.map((g) => <span key={g.publicId} className="pill blue">{g.name}</span>)}</span> : <span className="muted">—</span>,
     },
     {
@@ -166,7 +166,7 @@ function DomainFilter({ value, onChange }: { value: string; onChange: (v: string
   const [text, setText] = useState(value)
   const apply = () => { const v = text.trim().toLowerCase(); if (v !== value) onChange(v) }
   return (
-    <input className={`input filter ${value ? "on" : ""}`} style={{ width: 180 }} aria-label="Domain" placeholder="Domain, e.g. gmail.com"
+    <input className={`input filter ${value ? "on" : ""}`} style={{ width: "11.25rem" }} aria-label="Domain" placeholder="Domain, e.g. gmail.com"
       value={text} onChange={(e) => setText(e.target.value)} onBlur={apply}
       onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); apply() } }} />
   )

@@ -26,7 +26,7 @@ const STATUS_PILL = {
 
 function Section(props: { title: string; note?: string; children: React.ReactNode }) {
   return (
-    <section className="card" style={{ marginBottom: 24 }}>
+    <section className="card" style={{ marginBottom: "1.5rem" }}>
       <div className="card-head"><h2>{props.title}</h2>{props.note && <span className="muted small">{props.note}</span>}</div>
       <div className="card-pad">{props.children}</div>
     </section>
@@ -42,7 +42,7 @@ export function Showcase() {
         <h1>Components</h1>
         <span className="meta">Development only · this page answers 404 in production</span>
       </div>
-      <Banner tone="blue" title="How to use this page" style={{ marginBottom: 24 }}>
+      <Banner tone="blue" title="How to use this page" style={{ marginBottom: "1.5rem" }}>
         The frame around it is the real app shell: collapse the sidebar, switch the theme in the user menu, or make the
         window narrower than 600 px to get the phone menu.
       </Banner>
@@ -50,7 +50,7 @@ export function Showcase() {
       <ProgressDemo />
       <DialogsDemo />
       <Section title="Toasts" note="Bottom right, gone after 5 s">
-        <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+        <div style={{ display: "flex", gap: "0.625rem", flexWrap: "wrap" }}>
           <button className="btn" onClick={() => toast("List saved")}>Success toast</button>
           <button className="btn" onClick={() => toast("The server cannot be reached right now.", "bad")}>Error toast</button>
         </div>
@@ -65,7 +65,7 @@ export function Showcase() {
         </div>
       </Section>
       <Section title="Buttons, pills, banners">
-        <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 16 }}>
+        <div style={{ display: "flex", gap: "0.625rem", flexWrap: "wrap", marginBottom: "1rem" }}>
           <button className="btn primary">Primary</button>
           <button className="btn">Secondary</button>
           <button className="btn ghost">Ghost</button>
@@ -74,7 +74,7 @@ export function Showcase() {
           <button className="btn sm">Small</button>
           <button className="btn" disabled>Disabled</button>
         </div>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 16 }}>
+        <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", marginBottom: "1rem" }}>
           {(["green", "red", "amber", "purple", "teal", "grey", "blue"] as const).map((c) => <span key={c} className={`pill ${c}`}>{c}</span>)}
           <StatusPill user={{ status: "ACTIVE", locked: false }} />
           <StatusPill user={{ status: "INVITED", locked: false }} />
@@ -126,7 +126,7 @@ function TableDemo() {
             <button className="btn text-danger" onClick={() => toast("Demo only: nothing deleted", "bad")}><Trash2 />Delete</button>
           </>
         )} />
-      <p className="help" style={{ marginTop: 10 }}>Rows that are &quot;Validating&quot; can&apos;t be ticked, like a list a job is using.</p>
+      <p className="help" style={{ marginTop: "0.625rem" }}>Rows that are &quot;Validating&quot; can&apos;t be ticked, like a list a job is using.</p>
     </Section>
   )
 }
@@ -142,14 +142,14 @@ function ProgressDemo() {
   const start = (fail: boolean) => setRun({ started: Date.now(), fail })
   return (
     <Section title="Live progress" note="Ring + counters polled from /dev/demo-job every second; nothing is estimated">
-      <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 20 }}>
+      <div style={{ display: "flex", gap: "0.625rem", flexWrap: "wrap", marginBottom: "1.25rem" }}>
         <button className="btn primary" onClick={() => start(false)}><Play />Start demo job</button>
         <button className="btn" onClick={() => start(true)}><TriangleAlert />Start with outages</button>
         {run && <button className="btn" onClick={() => setRun(null)}><RotateCcw />Reset</button>}
       </div>
-      <div style={{ display: "flex", gap: 24, alignItems: "center", flexWrap: "wrap" }}>
+      <div style={{ display: "flex", gap: "1.5rem", alignItems: "center", flexWrap: "wrap" }}>
         <ProgressRing done={job?.done} total={job?.total} label="Checked" />
-        <div style={{ flex: 1, minWidth: 240, display: "grid", gap: 12 }}>
+        <div style={{ flex: 1, minWidth: "15rem", display: "grid", gap: "0.75rem" }}>
           <div className="counters">
             <Counter label="Valid" value={job?.valid} tone="green" />
             <Counter label="Bounce" value={job?.invalid} tone="red" />
@@ -172,7 +172,7 @@ function DialogsDemo() {
   const [nameError, setNameError] = useState("")
   return (
     <Section title="Dialogs" note="Confirm, typed confirm for dangerous actions, modal form">
-      <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+      <div style={{ display: "flex", gap: "0.625rem", flexWrap: "wrap" }}>
         <button className="btn" onClick={() => setConfirm(true)}><CircleSlash />Confirm dialog</button>
         <button className="btn" onClick={() => setTyped(true)}><Trash2 />Typed confirmation</button>
         <button className="btn" onClick={() => { setName(""); setNameError(""); setForm(true) }}><ListPlus />Modal form</button>

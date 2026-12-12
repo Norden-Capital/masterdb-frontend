@@ -127,7 +127,7 @@ export default function BackupsPage() {
               ) : (
                 <div className="tbl-scroll">
                   <table className="t" aria-label="Backup files">
-                    <thead><tr><th>Made</th><th>Size</th><th>Status</th><th style={{ width: 56 }}><span className="sr-only">Actions</span></th></tr></thead>
+                    <thead><tr><th>Made</th><th>Size</th><th>Status</th><th style={{ width: "3.5rem" }}><span className="sr-only">Actions</span></th></tr></thead>
                     <tbody>
                       {view.items.map((b) => (
                         <tr key={b.id}>
@@ -136,7 +136,7 @@ export default function BackupsPage() {
                           <td>{b.ok ? <span className="pill green">OK</span> : <span className="pill red">Failed</span>}</td>
                           <td>
                             <DropdownMenu>
-                              <DropdownMenuTrigger render={<button className="round" style={{ width: 32, height: 32 }} aria-label={`Actions for the backup of ${when(b.createdAt)}`} />}>
+                              <DropdownMenuTrigger render={<button className="round" style={{ width: "2rem", height: "2rem" }} aria-label={`Actions for the backup of ${when(b.createdAt)}`} />}>
                                 <Ellipsis />
                               </DropdownMenuTrigger>
                               <DropdownMenuContent align="end" className="md-menu">
@@ -289,7 +289,7 @@ function RestoreDialog(props: { backup: BackupItem; onClose: () => void; onStart
           {busyNow ? <><LoaderCircle className="spin" />Starting…</> : "Restore"}
         </button>
       </>}>
-      {error ? <p className="err" role="alert" style={{ marginBottom: 12 }}>{describe(error)}</p> : null}
+      {error ? <p className="err" role="alert" style={{ marginBottom: "0.75rem" }}>{describe(error)}</p> : null}
       <div className="field">
         <label className="label" htmlFor="rs-name">Type <span className="mono">{props.backup.fileName}</span> to confirm</label>
         <input id="rs-name" className="input mono" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={props.backup.fileName}

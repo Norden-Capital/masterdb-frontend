@@ -26,11 +26,11 @@ export function CategoryRing({ counts, total, checked, size = 160 }: {
   const pct = percent(checked, total)
   const segs = ringSegments(counts, total)
   return (
-    <div style={{ display: "flex", gap: 24, alignItems: "center", flexWrap: "wrap" }}>
-      <div className="pring" style={{ width: size, height: size }} role="progressbar" aria-label="Addresses checked"
+    <div style={{ display: "flex", gap: "1.5rem", alignItems: "center", flexWrap: "wrap" }}>
+      <div className="pring" style={{ width: `${size / 16}rem`, height: `${size / 16}rem` }} role="progressbar" aria-label="Addresses checked"
         aria-valuemin={0} aria-valuemax={total} aria-valuenow={checked}
         aria-valuetext={`${count(checked)} of ${count(total)} checked (${pct ?? 0}%)`}>
-        <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
+        <svg width="100%" height="100%" viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
           <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--track)" strokeWidth={stroke} />
           {segs.map((s) => (
             <circle key={s.category} cx={size / 2} cy={size / 2} r={r} fill="none" stroke={SOLID[s.category]} strokeWidth={stroke}
@@ -43,18 +43,18 @@ export function CategoryRing({ counts, total, checked, size = 160 }: {
           <span className="num">{count(checked)} of {count(total)}</span>
         </div>
       </div>
-      <div style={{ flex: "1 1 220px", display: "grid", gap: 8, minWidth: 0 }}>
+      <div style={{ flex: "1 1 13.75rem", display: "grid", gap: "0.5rem", minWidth: 0 }}>
         {CATEGORIES.map((cat) => {
           const n = counts[cat] ?? 0
           const m = categoryMeta(cat)
           return (
             <div key={cat} title={m.meaning}>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13 }}>
-                <span><span aria-hidden="true" style={{ display: "inline-block", width: 8, height: 8, borderRadius: 4, background: SOLID[cat], marginRight: 6 }} />{m.label}</span>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.8125rem" }}>
+                <span><span aria-hidden="true" style={{ display: "inline-block", width: "0.5rem", height: "0.5rem", borderRadius: "0.25rem", background: SOLID[cat], marginRight: "0.375rem" }} />{m.label}</span>
                 <b className="num">{count(n)}</b>
               </div>
-              <div style={{ height: 6, background: "var(--track)", borderRadius: 3, overflow: "hidden", marginTop: 3 }}>
-                <div style={{ height: 6, width: `${total > 0 ? (n / total) * 100 : 0}%`, background: SOLID[cat] }} />
+              <div style={{ height: "0.375rem", background: "var(--track)", borderRadius: "0.1875rem", overflow: "hidden", marginTop: "0.1875rem" }}>
+                <div style={{ height: "0.375rem", width: `${total > 0 ? (n / total) * 100 : 0}%`, background: SOLID[cat] }} />
               </div>
             </div>
           )

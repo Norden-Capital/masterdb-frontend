@@ -46,9 +46,9 @@ export function ServerHealthCard({ server, onChecked }: { server: ServerItem; on
   }
 
   return (
-    <div className="card" style={{ marginTop: 16 }}>
+    <div className="card" style={{ marginTop: "1rem" }}>
       <div className="card-head" style={{ flexWrap: "wrap" }}><h2>Health</h2>
-        <span className="right" style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+        <span className="right" style={{ display: "flex", gap: "0.5rem", alignItems: "center", flexWrap: "wrap" }}>
           {report?.checkedAt && <span className="muted small">Checked {when(report.checkedAt)}</span>}
           {can("SERVERS:RUN") && (
             <button className="btn" onClick={recheck} disabled={busy}>
@@ -65,7 +65,7 @@ export function ServerHealthCard({ server, onChecked }: { server: ServerItem; on
         )}
         {report && report.checks.length > 0 && (
           <div className="tbl-scroll">
-            <table className="t" style={{ minWidth: 560 }} aria-label="Health per check">
+            <table className="t" style={{ minWidth: "35rem" }} aria-label="Health per check">
               <thead><tr><th>Check</th><th>Result</th><th>Why</th></tr></thead>
               <tbody>
                 {report.checks.map((c) => (
@@ -73,8 +73,8 @@ export function ServerHealthCard({ server, onChecked }: { server: ServerItem; on
                     <td><b>{CHECK_LABELS[c.check] ?? c.check}</b></td>
                     <td><ServerHealthPill status={c.status} /></td>
                     <td>{c.detail}{c.check === "DNSBL" && c.found && (
-                      <details style={{ marginTop: 4 }}><summary className="muted small">Each list</summary>
-                        <ul className="small" style={{ margin: "4px 0 0", paddingLeft: 18 }}>
+                      <details style={{ marginTop: "0.25rem" }}><summary className="muted small">Each list</summary>
+                        <ul className="small" style={{ margin: "0.25rem 0 0", paddingLeft: "1.125rem" }}>
                           {c.found.split("; ").map((l) => <li key={l}>{l}</li>)}
                         </ul>
                       </details>
@@ -85,7 +85,7 @@ export function ServerHealthCard({ server, onChecked }: { server: ServerItem; on
             </table>
           </div>
         )}
-        <p className="help" style={{ marginTop: 12 }}>Port 25 is tested from the VPS to Gmail, Yahoo and Outlook MX hosts.
+        <p className="help" style={{ marginTop: "0.75rem" }}>Port 25 is tested from the VPS to Gmail, Yahoo and Outlook MX hosts.
           Blocklists: Spamhaus ZEN, Barracuda, SpamCop, PSBL, UCEPROTECT, Mailspike; a list that refuses to answer shows as
           &quot;couldn&apos;t check&quot;, never as clean. A plan ending within 14 days is a warning.</p>
       </div>

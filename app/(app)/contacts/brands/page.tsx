@@ -52,13 +52,13 @@ export default function BrandsPage() {
         <h1>Brands</h1>
         {items && <span className="meta">{count(active)} active in {me.workspace?.name ?? "this workspace"}</span>}
         <div className="actions">
-          <label className="small muted" style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
+          <label className="small muted" style={{ display: "inline-flex", gap: "0.375rem", alignItems: "center" }}>
             <input type="checkbox" aria-label="Show archived brands" checked={archived} onChange={(e) => setArchived(e.target.checked)} />Show archived
           </label>
           {can("BRANDS:CREATE") && <button className="btn primary" onClick={() => setEditing("new")}><Plus />Add brand</button>}
         </div>
       </div>
-      <p className="muted" style={{ margin: "-6px 0 18px", maxWidth: 720 }}>
+      <p className="muted" style={{ margin: "-0.375rem 0 1.125rem", maxWidth: "45rem" }}>
         The brands of this business. A list added with a brand links its contacts to it, and each brand remembers where it
         first got a contact. A domain can be used by one brand only, across every business.
       </p>
@@ -188,8 +188,8 @@ function BrandForm(props: { brand: Brand | null; onClose: () => void; onSaved: (
           </SelectField>
         </div>
       </div>
-      <label style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
-        <input type="checkbox" checked={v.consentRequired} style={{ marginTop: 3 }}
+      <label style={{ display: "flex", gap: "0.5rem", alignItems: "flex-start" }}>
+        <input type="checkbox" checked={v.consentRequired} style={{ marginTop: "0.1875rem" }}
           onChange={(e) => setV((x) => ({ ...x, consentRequired: e.target.checked }))} />
         <span>Imports need consent
           <span className="small muted" style={{ display: "block" }}>Rows of a list for this brand without valid consent for it are held for review instead of imported. Rows on Do Not Email are always held.</span>

@@ -64,7 +64,7 @@ export function ContactDetailView() {
   const name = fullName(c)
   return (
     <div className="page">
-      <Link href="/contacts" className="small muted" style={{ display: "inline-flex", gap: 6, alignItems: "center", marginBottom: 12 }}>
+      <Link href="/contacts" className="small muted" style={{ display: "inline-flex", gap: "0.375rem", alignItems: "center", marginBottom: "0.75rem" }}>
         <ArrowLeft size={14} />Contacts</Link>
       <div className="page-head">
         <h1 className="mono" style={{ wordBreak: "break-all" }}>{c.email}</h1>
@@ -75,16 +75,16 @@ export function ContactDetailView() {
           {can("OWNER") && <button className="btn text-danger" onClick={() => setDialog("erase")}><Eraser />Erase</button>}
         </div>
       </div>
-      <p className="small muted" style={{ marginTop: -14, marginBottom: 18 }}>
+      <p className="small muted" style={{ marginTop: "-0.875rem", marginBottom: "1.125rem" }}>
         {name ? `${name} · ` : ""}In MasterDB since {when(c.createdAt)}
-        {c.blocks.length > 0 && <span className="pill red" style={{ marginLeft: 8 }}>Do not email</span>}
+        {c.blocks.length > 0 && <span className="pill red" style={{ marginLeft: "0.5rem" }}>Do not email</span>}
       </p>
 
-      <div className="grid-2" style={{ gap: 16, alignItems: "start", marginBottom: 16 }}>
+      <div className="grid-2" style={{ gap: "1rem", alignItems: "start", marginBottom: "1rem" }}>
         <div className="card">
           <div className="card-head"><h2>Details</h2><span className="right small muted">Shared by every business</span></div>
           <div className="card-pad">
-            <dl style={{ display: "grid", gridTemplateColumns: "max-content 1fr", gap: "6px 16px", margin: 0 }}>
+            <dl style={{ display: "grid", gridTemplateColumns: "max-content 1fr", gap: "0.375rem 1rem", margin: 0 }}>
               <dt className="muted">First name</dt><dd style={{ margin: 0 }}>{c.firstName ?? "—"}</dd>
               <dt className="muted">Last name</dt><dd style={{ margin: 0 }}>{c.lastName ?? "—"}</dd>
               <dt className="muted">Phone</dt><dd style={{ margin: 0 }}>{c.phone ?? "—"}</dd>
@@ -101,10 +101,10 @@ export function ContactDetailView() {
         </div>
         <div className="card">
           <div className="card-head"><h2>Brands</h2><span className="right small muted">In this business</span></div>
-          <ul className="card-pad" style={{ listStyle: "none", margin: 0, display: "grid", gap: 10 }} aria-label="Brands of this contact">
+          <ul className="card-pad" style={{ listStyle: "none", margin: 0, display: "grid", gap: "0.625rem" }} aria-label="Brands of this contact">
             {c.brands.map((b) => (
               <li key={b.publicId}>
-                <b>{b.name}</b>{b.archived && <span className="pill grey" style={{ marginLeft: 6 }}>Archived</span>}
+                <b>{b.name}</b>{b.archived && <span className="pill grey" style={{ marginLeft: "0.375rem" }}>Archived</span>}
                 <div className="small muted">
                   First source: {b.sourceList && b.sourceType === "LIST_IMPORT"
                     ? <Link href={`/lists/emails/${b.sourceList}`}>{sourceText(b)}</Link> : sourceText(b)} · {when(b.firstSeenAt)}
@@ -115,7 +115,7 @@ export function ContactDetailView() {
         </div>
       </div>
 
-      <div className="grid-2" style={{ gap: 16, alignItems: "start", marginBottom: 16 }}>
+      <div className="grid-2" style={{ gap: "1rem", alignItems: "start", marginBottom: "1rem" }}>
         <ConsentCard key={`consent-${timelineKey}`} contact={c} onChanged={() => { setTimelineKey((k) => k + 1); toast("Opt-in recorded") }} />
         <BlocksCard contact={c} onChanged={(message) => {
           setTimelineKey((k) => k + 1)
@@ -127,9 +127,9 @@ export function ContactDetailView() {
       <TagsCard contact={c} onChanged={(tags, message) => { setC({ ...c, tags }); setTimelineKey((k) => k + 1); toast(message) }} />
 
       {c.lists.length > 0 && (
-        <div className="card" style={{ marginBottom: 16 }}>
+        <div className="card" style={{ marginBottom: "1rem" }}>
           <div className="card-head"><h2>Lists</h2><span className="right small muted">{count(c.lists.length)} in this business</span></div>
-          <div className="card-pad" style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+          <div className="card-pad" style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
             {c.lists.map((l) => (
               <Link key={l.publicId} href={`/lists/emails/${l.publicId}`} className="pill grey">
                 {l.name}{l.rows > 1 ? ` ×${l.rows}` : ""}
@@ -182,11 +182,11 @@ function Timeline({ contactId }: { contactId: string }) {
         {!page && !error && <LoadingState lines={2} />}
         {page && items.length === 0 && <p className="muted" style={{ margin: 0 }}>Nothing yet.</p>}
         {items.length > 0 && (
-          <ol style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 12 }} aria-label="Timeline">
+          <ol style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: "0.75rem" }} aria-label="Timeline">
             {items.map((e) => {
               const { title, lines } = describeEvent(e)
               return (
-                <li key={e.id} style={{ display: "grid", gridTemplateColumns: "150px 1fr", gap: 12 }}>
+                <li key={e.id} style={{ display: "grid", gridTemplateColumns: "9.375rem 1fr", gap: "0.75rem" }}>
                   <span className="small muted">{when(e.occurredAt)}</span>
                   <div>
                     <b>{title}</b>
@@ -199,7 +199,7 @@ function Timeline({ contactId }: { contactId: string }) {
           </ol>
         )}
         {page && page.page + 1 < page.totalPages && (
-          <button className="btn" style={{ marginTop: 14 }} onClick={() => fetchPage(page.page + 1)}>Show more</button>
+          <button className="btn" style={{ marginTop: "0.875rem" }} onClick={() => fetchPage(page.page + 1)}>Show more</button>
         )}
       </div>
     </div>
@@ -292,14 +292,14 @@ function MergeContact({ contact, onClose, onSaved }: { contact: ContactDetail; o
         <div style={{ position: "relative" }}>
           <input id="merge-q" className="input" value={q} autoFocus autoComplete="off" spellCheck={false}
             placeholder="Email or name" onChange={(e) => { setQ(e.target.value); setChosen(null) }} />
-          <Search size={16} className="muted" style={{ position: "absolute", right: 10, top: 10 }} aria-hidden="true" />
+          <Search size={16} className="muted" style={{ position: "absolute", right: "0.625rem", top: "0.625rem" }} aria-hidden="true" />
         </div>
       </div>
       {found && found.length === 0 && <p className="small muted" style={{ margin: 0 }}>No other contact of this business matches.</p>}
       {found && found.length > 0 && (
-        <div role="radiogroup" aria-label="Contacts found" style={{ display: "grid", gap: 6 }}>
+        <div role="radiogroup" aria-label="Contacts found" style={{ display: "grid", gap: "0.375rem" }}>
           {found.map((f) => (
-            <label key={f.publicId} className="card" style={{ display: "flex", gap: 10, padding: "8px 12px", cursor: "pointer",
+            <label key={f.publicId} className="card" style={{ display: "flex", gap: "0.625rem", padding: "0.5rem 0.75rem", cursor: "pointer",
               alignItems: "center", borderColor: chosen?.publicId === f.publicId ? "var(--primary)" : undefined }}>
               <input type="radio" name="merge-pick" checked={chosen?.publicId === f.publicId} onChange={() => setChosen(f)} />
               <span className="mono" style={{ wordBreak: "break-all" }}>{f.email}</span>

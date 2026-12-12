@@ -152,7 +152,7 @@ export default function ActivityPage() {
               action={filtered && <button className="btn" onClick={clear}>Clear filters</button>} />
           )}
         />
-        <p className="help" style={{ marginTop: 12 }}>Sensitive events (sign-ins, account changes, permission changes, exports) are always recorded. Emails of people without an account are masked.</p>
+        <p className="help" style={{ marginTop: "0.75rem" }}>Sensitive events (sign-ins, account changes, permission changes, exports) are always recorded. Emails of people without an account are masked.</p>
       </div>
     </>
   )

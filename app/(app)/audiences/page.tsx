@@ -99,7 +99,7 @@ export default function AudienceBuilderPage() {
         </Banner>
       )}
 
-      <div className="grid-2" style={{ gap: 16, alignItems: "start", marginTop: 16 }}>
+      <div className="grid-2" style={{ gap: "1rem", alignItems: "start", marginTop: "1rem" }}>
         <div className="card">
           <div className="card-head"><h2>Who</h2></div>
           <div className="card-pad">
@@ -127,7 +127,7 @@ export default function AudienceBuilderPage() {
         <div className="card">
           <div className="card-head">
             <h2>Result</h2>
-            {preview.busy && ready && <LoaderCircle className="spin" size={16} style={{ marginLeft: 8 }} aria-label="Counting" />}
+            {preview.busy && ready && <LoaderCircle className="spin" size={16} style={{ marginLeft: "0.5rem" }} aria-label="Counting" />}
             {p && <span className="right small muted">{FROM_LABELS[p.rules.from]}{can("SENDING_RULES:VIEW") && <> · <Link href="/audiences/rules">Rules</Link></>}</span>}
           </div>
           <div className="card-pad" aria-live="polite">
@@ -135,12 +135,12 @@ export default function AudienceBuilderPage() {
             {ready && preview.error && !preview.busy ? <ErrorState title="Couldn't count this audience" error={preview.error} /> : null}
             {p && (
               <>
-                <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginBottom: 12 }}>
-                  <b style={{ fontSize: 30 }}>{count(p.eligible)}</b>
+                <div style={{ display: "flex", alignItems: "baseline", gap: "0.5rem", marginBottom: "0.75rem" }}>
+                  <b style={{ fontSize: "1.875rem" }}>{count(p.eligible)}</b>
                   <span className="muted">eligible for {p.brand.name} of {count(p.matched)} picked</span>
                 </div>
                 <div className="tbl-scroll"><StepsTable matched={p.matched} steps={p.steps} eligible={p.eligible} /></div>
-                <p className="small muted" style={{ margin: "12px 0 0" }}>{describeRules(p.rules.rules).join(" · ")}</p>
+                <p className="small muted" style={{ margin: "0.75rem 0 0" }}>{describeRules(p.rules.rules).join(" · ")}</p>
               </>
             )}
           </div>

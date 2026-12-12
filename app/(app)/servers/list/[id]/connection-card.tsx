@@ -51,7 +51,7 @@ export function ConnectionCard({ server, onChange }: { server: ServerItem; onCha
   return (
     <div className="card">
       <div className="card-head" style={{ flexWrap: "wrap" }}><h2>SSH connection</h2>
-        <span className="right" style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+        <span className="right" style={{ display: "flex", gap: "0.5rem", alignItems: "center", flexWrap: "wrap" }}>
           <ConnectionPill status={s.connectionStatus} />
           {can("SERVERS:RUN") && (
             <button className="btn" onClick={() => call("/connect").catch(() => undefined)} disabled={busy}>
@@ -79,7 +79,7 @@ export function ConnectionCard({ server, onChange }: { server: ServerItem; onCha
               }}>
                 <PasswordField id="ssh-pass" label={`Password of ${s.sshUser} (optional)`} value={password} onChange={setPassword}
                   autoComplete="off" />
-                <p className="help" style={{ marginTop: -8 }}>If MasterDB&apos;s key isn&apos;t on the server yet, type the password once:
+                <p className="help" style={{ marginTop: "-0.5rem" }}>If MasterDB&apos;s key isn&apos;t on the server yet, type the password once:
                   MasterDB logs in with it one time, adds its key, and forgets it. It is never saved.</p>
                 <button type="submit" className="btn primary" disabled={busy}><ShieldCheck />Trust this key</button>
               </form>
@@ -91,7 +91,7 @@ export function ConnectionCard({ server, onChange }: { server: ServerItem; onCha
           <Banner tone="red" icon={<ShieldAlert />} title="Blocked: the host key changed">
             <p>{s.connectionMessage ?? "The server presented a different SSH host key."} This happens after a reinstall,
               or if someone is pretending to be this server. Nothing is sent to it while it is blocked.</p>
-            <dl className="kv" style={{ margin: "8px 0" }}>
+            <dl className="kv" style={{ margin: "0.5rem 0" }}>
               <div><dt>Trusted key</dt><dd className="mono" style={{ wordBreak: "break-all" }}>{s.hostKey?.fingerprint ?? "—"}</dd></div>
               <div><dt>Key presented {s.presentedKey?.at ? `(${when(s.presentedKey.at)})` : ""}</dt>
                 <dd className="mono" style={{ wordBreak: "break-all" }}>{s.presentedKey?.fingerprint ?? "—"}</dd></div>
@@ -108,12 +108,12 @@ export function ConnectionCard({ server, onChange }: { server: ServerItem; onCha
           </Banner>
         )}
         {s.connectionStatus === "AUTH_FAILED" && s.hostKey && can("SERVERS:CREATE") && (
-          <form noValidate style={{ marginTop: 12 }} onSubmit={(e) => {
+          <form noValidate style={{ marginTop: "0.75rem" }} onSubmit={(e) => {
             e.preventDefault()
             if (password) call("/install-key", { password }).catch(() => undefined).finally(() => setPassword(""))
           }}>
             <PasswordField id="ssh-pass-add" label={`Password of ${s.sshUser}`} value={password} onChange={setPassword} autoComplete="off" />
-            <p className="help" style={{ marginTop: -8 }}>MasterDB logs in with it once, adds its own key, and forgets the
+            <p className="help" style={{ marginTop: "-0.5rem" }}>MasterDB logs in with it once, adds its own key, and forgets the
               password. It is never saved. After that, no password is needed.</p>
             <button type="submit" className="btn primary" disabled={busy || !password}>
               {busy ? <LoaderCircle className="spin" /> : <KeyRound />}Add MasterDB&apos;s key
@@ -124,7 +124,7 @@ export function ConnectionCard({ server, onChange }: { server: ServerItem; onCha
           <Banner tone="green" title="MasterDB's key logs in">{last.message ? <p>{last.message}</p> : null}</Banner>
         )}
 
-        <dl className="kv" style={{ marginTop: 12 }}>
+        <dl className="kv" style={{ marginTop: "0.75rem" }}>
           <div><dt>Trusted host key</dt><dd className="mono" style={{ wordBreak: "break-all" }}>
             {s.hostKey ? `${s.hostKey.type} ${s.hostKey.fingerprint}` : <span className="muted">None yet</span>}</dd></div>
           {s.hostKey?.at && <div><dt>Trusted since</dt><dd>{when(s.hostKey.at)}</dd></div>}

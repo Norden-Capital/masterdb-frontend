@@ -27,7 +27,7 @@ export function Chips<T extends string>({ label, options, value, onChange }: {
   return (
     <div className="field">
       <span className="label">{label}</span>
-      <div role="group" aria-label={label} style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+      <div role="group" aria-label={label} style={{ display: "flex", flexWrap: "wrap", gap: "0.375rem" }}>
         {options.map((o) => {
           const on = value.includes(o.value)
           return (
@@ -104,17 +104,17 @@ export function SegmentEditor({ segment, onClose, onSaved }: {
           throw e
         }
       }}>
-      <div className="card" style={{ padding: "12px 16px", marginBottom: 18, position: "sticky", top: 0, zIndex: 1 }} aria-live="polite">
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <b style={{ fontSize: 22 }}>{preview.result ? count(preview.result.count) : "…"}</b>
+      <div className="card" style={{ padding: "0.75rem 1rem", marginBottom: "1.125rem", position: "sticky", top: 0, zIndex: 1 }} aria-live="polite">
+        <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+          <b style={{ fontSize: "1.375rem" }}>{preview.result ? count(preview.result.count) : "…"}</b>
           <span className="muted">contact{preview.result?.count === 1 ? "" : "s"} match now</span>
           {preview.busy && <LoaderCircle className="spin" size={16} aria-label="Counting" />}
         </div>
         {preview.error ? <div className="small text-danger">{describe(preview.error)}</div> : null}
         {preview.result && preview.result.sample.length > 0 && (
-          <div className="small muted mono" style={{ marginTop: 4 }}>{preview.result.sample.join(" · ")}</div>
+          <div className="small muted mono" style={{ marginTop: "0.25rem" }}>{preview.result.sample.join(" · ")}</div>
         )}
-        <div className="small muted" style={{ marginTop: 4 }}>Sending rules (consent, Do Not Email, freshness) are applied later, in the Audience Builder.</div>
+        <div className="small muted" style={{ marginTop: "0.25rem" }}>Sending rules (consent, Do Not Email, freshness) are applied later, in the Audience Builder.</div>
       </div>
 
       <div className="field">
@@ -136,7 +136,7 @@ export function SegmentEditor({ segment, onClose, onSaved }: {
         options={(Object.keys(FRESHNESS_LABELS) as Freshness[]).map((f) => ({ value: f, label: FRESHNESS_LABELS[f] }))} />
       <Chips<ValidationValue> label="Last validation result" value={d.validation ?? []} onChange={(v) => set("validation", v)}
         options={(Object.keys(VALIDATION_LABELS) as ValidationValue[]).map((v) => ({ value: v, label: VALIDATION_LABELS[v] }))} />
-      <div className="grid-2" style={{ gap: 12 }}>
+      <div className="grid-2" style={{ gap: "0.75rem" }}>
         <div className="field">
           <label className="label" htmlFor="s-source">First source</label>
           <SelectField id="s-source" className="input" value={d.firstSource ?? ""}

@@ -57,7 +57,7 @@ export default function WorkspacesPage() {
           <button className="btn primary" onClick={() => setEditing("new")}><Plus />Add workspace</button>
         </div>
       </div>
-      <p className="muted" style={{ margin: "-6px 0 18px", maxWidth: 720 }}>
+      <p className="muted" style={{ margin: "-0.375rem 0 1.125rem", maxWidth: "45rem" }}>
         One workspace per business. Brands, lists and validation are kept apart per workspace; the contact record,
         servers, DNS and users are shared (each business sees only the contacts linked to its brands). You see every workspace; choose which ones each Admin can use on their user page.
       </p>

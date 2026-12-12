@@ -48,7 +48,7 @@ export default function ValidationResultsPage() {
         const c = jobCounts(j)
         const shown = CATEGORIES.filter((k) => c[k] > 0)
         return shown.length === 0 ? <span className="muted">—</span> : (
-          <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
+          <div style={{ display: "flex", gap: "0.25rem", flexWrap: "wrap" }}>
             {shown.map((k) => (
               <span key={k} className={`pill ${categoryMeta(k).tone}`} title={categoryMeta(k).meaning}>{categoryMeta(k).label} {count(c[k])}</span>
             ))}
@@ -75,8 +75,8 @@ export default function ValidationResultsPage() {
         </div>
       </div>
       {skipped.length > 0 && (
-        <Banner tone="amber" title={`${count(skipped.length)} job${skipped.length === 1 ? " was" : "s were"} not deleted`} style={{ marginBottom: 16 }}>
-          <ul style={{ margin: 0, paddingLeft: 18 }}>
+        <Banner tone="amber" title={`${count(skipped.length)} job${skipped.length === 1 ? " was" : "s were"} not deleted`} style={{ marginBottom: "1rem" }}>
+          <ul style={{ margin: 0, paddingLeft: "1.125rem" }}>
             {skipped.map((k) => <li key={k.publicId}><Link href={`/validation/results/${k.publicId}`}>{k.name}</Link>: {k.reason}</li>)}
           </ul>
           <button className="link-btn small" onClick={() => setSkipped([])}>Hide</button>

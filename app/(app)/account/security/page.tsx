@@ -156,7 +156,7 @@ export default function SecurityPage() {
                   ?? (tried && short ? `Too short. Use at least ${MIN_PASSWORD} characters.` : tooLong(next) ? "Too long (72 bytes at most)." : undefined)} />
               <PasswordField id="rep" label="Repeat new password" value={repeat} onChange={setRepeat} icon={false} placeholder="Type the new password again"
                 error={tried && mismatch ? "Passwords don't match" : undefined} />
-              <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
+              <div style={{ display: "flex", gap: "0.75rem", alignItems: "center", flexWrap: "wrap" }}>
                 <button className="btn primary" disabled={pwBusy}>{pwBusy ? <><LoaderCircle className="spin" />Saving…</> : "Update password"}</button>
                 <span className="help">Other devices are logged out.</span>
               </div>
@@ -164,23 +164,23 @@ export default function SecurityPage() {
           </form>
           <div className="card-section">
             <div className="card-head"><h2>Two-factor authentication</h2>
-              <span className="right" style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+              <span className="right" style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem" }}>
                 {twoFactor?.enabled && <span className="pill green live"><Check />On</span>}
                 <button className="btn icon-only sm" onClick={() => setCodesOpen(true)} disabled={!twoFactor?.enabled}
                   title="New recovery codes" aria-label="New recovery codes"><RefreshCw /></button>
               </span></div>
             <div className="card-pad">
-              <div style={{ display: "flex", gap: 14, alignItems: "center", marginBottom: 18 }}>
+              <div style={{ display: "flex", gap: "0.875rem", alignItems: "center", marginBottom: "1.125rem" }}>
                 <span className="icon-badge orange"><Smartphone /></span>
                 <div><b style={{ fontWeight: 500 }}>Authenticator app</b>
                   <p className="muted small">{twoFactor?.enabledAt ? `Added ${date(twoFactor.enabledAt)} · ` : ""}required for every user</p></div>
               </div>
-              <div style={{ display: "flex", gap: 14, alignItems: "center", marginBottom: 22 }}>
+              <div style={{ display: "flex", gap: "0.875rem", alignItems: "center", marginBottom: "1.375rem" }}>
                 <span className="icon-badge orange"><KeyRound /></span>
                 <div><b style={{ fontWeight: 500 }}>Recovery codes</b>
                   <p className="muted small"><span className="num">{twoFactor ? `${twoFactor.recoveryCodesRemaining} of 10` : "…"}</span> left</p></div>
               </div>
-              <p className="help" style={{ marginTop: 12 }}>New codes replace the old ones. New phone? Ask an Owner to reset your two-factor, then set it up again at your next login.</p>
+              <p className="help" style={{ marginTop: "0.75rem" }}>New codes replace the old ones. New phone? Ask an Owner to reset your two-factor, then set it up again at your next login.</p>
             </div>
           </div>
           </div>
@@ -194,12 +194,12 @@ export default function SecurityPage() {
           </div>
           <div className="tbl-scroll">
             <table className="t">
-              <thead><tr><th>Device</th><th>IP address</th><th>Last active</th><th style={{ width: 120 }}><span className="sr-only">Actions</span></th></tr></thead>
+              <thead><tr><th>Device</th><th>IP address</th><th>Last active</th><th style={{ width: "7.5rem" }}><span className="sr-only">Actions</span></th></tr></thead>
               <tbody>
                 {shown.map((s) => (
                   <tr key={s.publicId}>
                     <td><div className="who">
-                      <span className="icon-badge orange" style={{ width: 34, height: 34, ...(s.current ? {} : { background: "var(--muted)", color: "var(--muted-fg)" }) }}><DeviceIcon ua={s.userAgent} /></span>
+                      <span className="icon-badge orange" style={{ width: "2.125rem", height: "2.125rem", ...(s.current ? {} : { background: "var(--muted)", color: "var(--muted-fg)" }) }}><DeviceIcon ua={s.userAgent} /></span>
                       <span className="cell2"><b>{device(s.userAgent).label}</b><span>Logged in {when(s.createdAt)}</span></span>
                     </div></td>
                     <td className="mono">{s.ip ?? "—"}</td>
@@ -218,9 +218,9 @@ export default function SecurityPage() {
                 </SelectField>
               </span>
               <span>{count(from + 1)}–{count(Math.min(from + size, total))} of {count(total)}</span>
-              <button className="round" style={{ width: 32, height: 32 }} aria-label="Previous page" disabled={safePage === 0}
+              <button className="round" style={{ width: "2rem", height: "2rem" }} aria-label="Previous page" disabled={safePage === 0}
                 onClick={() => setPage(safePage - 1)}><ChevronLeft /></button>
-              <button className="round" style={{ width: 32, height: 32 }} aria-label="Next page" disabled={safePage + 1 >= pages}
+              <button className="round" style={{ width: "2rem", height: "2rem" }} aria-label="Next page" disabled={safePage + 1 >= pages}
                 onClick={() => setPage(safePage + 1)}><ChevronRight /></button>
             </nav>
           )}
@@ -239,7 +239,7 @@ export default function SecurityPage() {
         {codes ? (
           <>
             <div className="codes">{codes.map((c) => <span key={c}>{c}</span>)}</div>
-            <div style={{ display: "flex", gap: 10, marginTop: 14 }}>
+            <div style={{ display: "flex", gap: "0.625rem", marginTop: "0.875rem" }}>
               <button className="btn" style={{ flex: 1 }} onClick={() => navigator.clipboard.writeText(codes.join("\n")).then(() => toast(`${codes.length} codes copied`))}><Copy />Copy</button>
               <button className="btn" style={{ flex: 1 }} onClick={() => downloadText("masterdb-recovery-codes.txt", `MasterDB recovery codes\n\n${codes.join("\n")}\n`)}><Download />Download .txt</button>
             </div>
@@ -248,7 +248,7 @@ export default function SecurityPage() {
           <>
             <OtpInput value={code} onChange={setCode} onComplete={newCodes} disabled={codesBusy}
               invalid={codeError instanceof ApiError && codeError.code === "INVALID_TWO_FACTOR_CODE"} />
-            {codeError ? <p className="err" style={{ justifyContent: "center", marginTop: 10 }} role="alert">{describe(codeError)}</p> : null}
+            {codeError ? <p className="err" style={{ justifyContent: "center", marginTop: "0.625rem" }} role="alert">{describe(codeError)}</p> : null}
           </>
         )}
       </Modal>

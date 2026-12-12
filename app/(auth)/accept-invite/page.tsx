@@ -71,7 +71,7 @@ export default function AcceptInvitePage() {
         <h1>This invite has expired</h1>
         <p className="lead">Ask the person who invited you for a new one.</p>
         <Link className="btn block" href="/login">Go to log in</Link>
-        <p className="help" style={{ marginTop: 14 }}>Invites are valid for 72 hours and work once.</p>
+        <p className="help" style={{ marginTop: "0.875rem" }}>Invites are valid for 72 hours and work once.</p>
       </AuthCard>
     )
   }

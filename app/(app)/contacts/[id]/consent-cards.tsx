@@ -35,18 +35,18 @@ export function ConsentCard({ contact, onChanged }: { contact: ContactDetail; on
       <div className="card-head">
         <h2>Consent</h2>
         <span className="right small muted">In this business</span>
-        {can("CONSENT:CREATE") && <button className="btn sm" style={{ marginLeft: 12 }} onClick={() => setRecording(true)}><Plus />Record opt-in</button>}
+        {can("CONSENT:CREATE") && <button className="btn sm" style={{ marginLeft: "0.75rem" }} onClick={() => setRecording(true)}><Plus />Record opt-in</button>}
       </div>
       <div className="card-pad">
         {error ? <ErrorState title="Couldn't load the consent" error={error} onRetry={load} /> : null}
         {!data && !error && <LoadingState lines={2} />}
         {data && (
-          <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 10 }} aria-label="Consent per brand">
+          <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: "0.625rem" }} aria-label="Consent per brand">
             {data.brands.map((b) => {
               const meta = STATUS_META[b.status]
               return (
                 <li key={b.brand.publicId}>
-                  <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+                  <div style={{ display: "flex", gap: "0.5rem", alignItems: "center", flexWrap: "wrap" }}>
                     <b>{b.brand.name}</b>
                     <span className={`pill ${meta.tone}`}>{meta.label}</span>
                     {b.blocked && <span className="pill red">Blocked</span>}
@@ -68,11 +68,11 @@ export function ConsentCard({ contact, onChanged }: { contact: ContactDetail; on
         )}
         {data && data.history.length > 1 && (
           <>
-            <button className="btn sm" style={{ marginTop: 12 }} onClick={() => setShowAll((x) => !x)}>
+            <button className="btn sm" style={{ marginTop: "0.75rem" }} onClick={() => setShowAll((x) => !x)}>
               {showAll ? "Hide history" : `All ${data.history.length} opt-ins`}
             </button>
             {showAll && (
-              <ol style={{ listStyle: "none", margin: "10px 0 0", padding: 0, display: "grid", gap: 6 }} aria-label="Opt-in history">
+              <ol style={{ listStyle: "none", margin: "0.625rem 0 0", padding: 0, display: "grid", gap: "0.375rem" }} aria-label="Opt-in history">
                 {data.history.map((r) => (
                   <li key={r.publicId} className="small">
                     <b>{r.brand.name}</b> · {when(r.optedInAt)} · {wordingLabel({ version: r.wordingVersion, title: r.wordingTitle })}
@@ -155,7 +155,7 @@ function RecordOptIn({ contactId, onClose, onSaved }: { contactId: string; onClo
         {field("ip", "IP address", "e.g. 203.0.113.7", 45)}
         {field("form", "Form or page", "e.g. quickloans.example/apply", 500)}
       </div>
-      <p className="small muted" style={{ margin: "-6px 0 12px" }}>Give the IP address, the form or page, or both.</p>
+      <p className="small muted" style={{ margin: "-0.375rem 0 0.75rem" }}>Give the IP address, the form or page, or both.</p>
       {field("note", "Note", "Optional", 500)}
     </ModalForm>
   )
@@ -171,15 +171,15 @@ export function BlocksCard({ contact, onChanged }: { contact: ContactDetail; onC
       <div className="card-head">
         <h2>Do Not Email</h2>
         <span className="right small muted">{contact.blocks.length ? "Blocked" : "Not blocked"}</span>
-        {can("DO_NOT_EMAIL:CREATE") && <button className="btn sm" style={{ marginLeft: 12 }} onClick={() => setAdding(true)}><Ban />Block</button>}
+        {can("DO_NOT_EMAIL:CREATE") && <button className="btn sm" style={{ marginLeft: "0.75rem" }} onClick={() => setAdding(true)}><Ban />Block</button>}
       </div>
       <div className="card-pad">
         {contact.blocks.length === 0
           ? <p className="muted" style={{ margin: 0 }}>No block in this business or globally.</p>
           : (
-            <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 10 }} aria-label="Blocks">
+            <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: "0.625rem" }} aria-label="Blocks">
               {contact.blocks.map((b) => (
-                <li key={b.publicId} style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+                <li key={b.publicId} style={{ display: "flex", gap: "0.5rem", alignItems: "center", flexWrap: "wrap" }}>
                   <span className={`pill ${b.scope === "GLOBAL" ? "red" : "amber"}`}>{blockText(b)}</span>
                   <span className="small muted">since {date(b.createdAt)}</span>
                   {canRemove({ scope: b.scope, active: true }, can) &&

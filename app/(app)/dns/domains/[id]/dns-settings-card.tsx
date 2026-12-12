@@ -57,7 +57,7 @@ export function DnsSettingsCard(props: { domain: DomainItem; onSaved: () => void
             {settings.updatedAt && <div><dt>Changed</dt><dd>{when(settings.updatedAt)}</dd></div>}
           </dl>
         )}
-        <p className="help" style={{ marginTop: 12 }}>
+        <p className="help" style={{ marginTop: "0.75rem" }}>
           Written as: A for @, mail and webmail; MX 10 mail.{props.domain.name}.; SPF v=spf1 ip4:IP -all;
           DKIM at &lt;selector&gt;._domainkey; DMARC at _dmarc; BIMI at default._bimi. TTL 1800.
         </p>
@@ -121,7 +121,7 @@ function SettingsForm(props: { path: string; settings: DnsSettings; onClose: () 
         <label className="label" htmlFor="dkimPublicKey">DKIM public key <span className="muted">(optional)</span></label>
         <textarea id="dkimPublicKey" className={`input mono ${err("dkimPublicKey") ? "invalid" : ""}`} rows={4} value={key}
           spellCheck={false} placeholder="MIIBIjANBgkqh… or the whole v=DKIM1; k=rsa; p=… record"
-          onChange={(e) => setKey(e.target.value)} style={{ height: "auto", paddingTop: 8 }} />
+          onChange={(e) => setKey(e.target.value)} style={{ height: "auto", paddingTop: "0.5rem" }} />
         {err("dkimPublicKey") ? <FieldError text={err("dkimPublicKey")!} />
           : <span className="help">Filled by Install MTA (the key is made on the server), or paste one from another mail server.</span>}
       </div>

@@ -76,13 +76,13 @@ export default function LoginPage() {
               value={email} onChange={(e) => setEmail(e.target.value)} required autoFocus />
           </div>
         </div>
-        <div className="label-row" style={{ marginBottom: -22, position: "relative", zIndex: 1 }}>
+        <div className="label-row" style={{ marginBottom: "-1.375rem", position: "relative", zIndex: 1 }}>
           <span />
           <Link href="/forgot-password">Forgot password?</Link>
         </div>
         <PasswordField id="password" label="Password" value={password} onChange={setPassword}
           autoComplete="current-password" placeholder="Enter your password" />
-        {code === "INVALID_CREDENTIALS" && <div style={{ marginTop: -10, marginBottom: 12 }}><FieldError text="Email or password is incorrect" /></div>}
+        {code === "INVALID_CREDENTIALS" && <div style={{ marginTop: "-0.625rem", marginBottom: "0.75rem" }}><FieldError text="Email or password is incorrect" /></div>}
         <button className="btn primary block" type="submit" disabled={busy || lockedFor > 0 || !email || !password}>
           {busy ? <><LoaderCircle className="spin" />Logging in…</> : lockedFor > 0 ? <>Locked · <span className="num">{mmss}</span></> : "Log in"}
         </button>

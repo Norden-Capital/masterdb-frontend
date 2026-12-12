@@ -106,7 +106,7 @@ export default function NamecheapAccountsPage() {
                       <td><span className={`pill ${a.environment === "sandbox" ? "amber" : "grey"}`}>{a.environment === "sandbox" ? "Sandbox" : "Production"}</span></td>
                       <td className="cell2"><b className="mono">{a.clientIp}</b><span>{a.customClientIp ? "own IP" : "server's IP"}</span></td>
                       <td className="num">{a.domainCount}</td>
-                      <td className="cell2" style={{ maxWidth: 320 }}>
+                      <td className="cell2" style={{ maxWidth: "20rem" }}>
                         {last ? <>
                           <span className={`pill ${last.ok ? "green" : "red"}`}>{last.ok ? "Connected" : NAMECHEAP_ERRORS[r?.code ?? ""] ?? "Failed"}</span>
                           <span title={last.message}>{last.at ? when(last.at) : last.message}</span>
@@ -129,7 +129,7 @@ export default function NamecheapAccountsPage() {
           </div>
         </div>
       )}
-      <p className="help" style={{ marginTop: 12 }}>
+      <p className="help" style={{ marginTop: "0.75rem" }}>
         Namecheap only answers calls from whitelisted IPs{clientIp ? <> (this server sends <b className="mono">{clientIp}</b>)</> : null}.
         From a PC the test fails with &quot;IP not whitelisted&quot;; test on the live server after deploy.
       </p>

@@ -57,7 +57,7 @@ export function DomainDetailView() {
   const nc = domain.source === "NAMECHEAP"
   return (
     <div className="page">
-      <Link href="/dns/domains" className="muted small" style={{ display: "inline-flex", gap: 6, marginBottom: 8 }}>
+      <Link href="/dns/domains" className="muted small" style={{ display: "inline-flex", gap: "0.375rem", marginBottom: "0.5rem" }}>
         <ArrowLeft size={14} />Domain list
       </Link>
       <div className="page-head">
@@ -84,7 +84,7 @@ export function DomainDetailView() {
       </div>
       <AccountCard domain={domain} onChanged={(d) => setDomain(d)} />
       <HealthCard domain={domain} onChecked={load} />
-      <div className="grid-2" style={{ alignItems: "start", marginTop: 16 }}>
+      <div className="grid-2" style={{ alignItems: "start", marginTop: "1rem" }}>
         <DnsSettingsCard domain={domain} onSaved={() => setSettingsVersion((v) => v + 1)} />
         <RecordsCard domain={domain} settingsVersion={settingsVersion} />
       </div>

@@ -72,7 +72,7 @@ export default function ResetPasswordPage() {
         <h1>Password updated</h1>
         <p className="lead">Log in with your new password.</p>
         <Link className="btn primary block" href="/login">Log in</Link>
-        <p className="help" style={{ marginTop: 14 }}>You&apos;ve been logged out everywhere. You&apos;ll also need your authenticator code.</p>
+        <p className="help" style={{ marginTop: "0.875rem" }}>You&apos;ve been logged out everywhere. You&apos;ll also need your authenticator code.</p>
       </AuthCard>
     )
   }
@@ -89,7 +89,7 @@ export default function ResetPasswordPage() {
         <button className="btn primary block" disabled={busy}>
           {busy ? <><LoaderCircle className="spin" />Saving…</> : "Save password"}
         </button>
-        <p className="help" style={{ marginTop: 14 }}>Saving logs you out of all devices.</p>
+        <p className="help" style={{ marginTop: "0.875rem" }}>Saving logs you out of all devices.</p>
       </form>
     </AuthCard>
   )

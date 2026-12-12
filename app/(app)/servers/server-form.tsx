@@ -85,7 +85,7 @@ export function ServerFields(props: {
           placeholder="Probe 1 (Contabo)" autoComplete="off" />
         {errors.name && <FieldError text={errors.name} />}
       </div>
-      <div className="grid-2" style={{ gap: 12 }}>
+      <div className="grid-2" style={{ gap: "0.75rem" }}>
         <div className="field">
           <label className="label" htmlFor="srv-ip">Public IPv4</label>
           <input id="srv-ip" className={`input mono ${errors.ip ? "invalid" : ""}`} value={v.ip} onChange={set("ip")}

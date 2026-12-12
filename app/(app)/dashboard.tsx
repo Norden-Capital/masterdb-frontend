@@ -74,7 +74,7 @@ export function Dashboard() {
       {o && <Kpis o={o} />}
       {!o && p.data.overviewError != null && (
         <ErrorState title="Couldn't load this business's numbers" error={p.data.overviewError} onRetry={recount}
-          style={{ marginBottom: 20 }} />
+          style={{ marginBottom: "1.25rem" }} />
       )}
       {o?.allBusinesses && <AllBusinesses all={o.allBusinesses} current={o.workspacePublicId} />}
       {o && (
@@ -130,7 +130,7 @@ function Kpis({ o }: { o: DashboardOverview }) {
 
 function AllBusinesses({ all, current }: { all: NonNullable<DashboardOverview["allBusinesses"]>; current: string }) {
   return (
-    <section className="card" aria-labelledby="dash-all" style={{ marginBottom: 24 }}>
+    <section className="card" aria-labelledby="dash-all" style={{ marginBottom: "1.5rem" }}>
       <div className="card-head"><Building2 /><h2 id="dash-all">All businesses</h2><span className="muted small">Owner only</span></div>
       <div className="card-pad dash-numbers">
         <Num label="Contacts, all businesses" value={all.contacts} meta="A contact in two businesses counts once" />
@@ -205,7 +205,7 @@ function HealthCard({ h }: { h: NonNullable<DashboardOverview["health"]> }) {
           </li>
         ))}
       </ul>
-      <p className="muted small" style={{ marginTop: 10 }}>
+      <p className="muted small" style={{ marginTop: "0.625rem" }}>
         Catch-all share: <b className="num">{share(h.categories.CATCH_ALL, checked)}</b> of checked contacts
       </p>
     </Card>
@@ -365,14 +365,14 @@ function TeamAndActivity({ s }: { s: DashboardSummary }) {
   const u = s.users
   const w = (n: number) => `${pct(n, u.total)}%`
   return (
-    <div className="grid-2" style={{ marginTop: 24 }}>
+    <div className="grid-2" style={{ marginTop: "1.5rem" }}>
       <section className="card" aria-labelledby="dash-users">
         <div className="card-head">
           <Users /><h2 id="dash-users">Team</h2>
           {can("USERS:VIEW") && <Link className="link" href="/users">Users &amp; permissions<ChevronRight /></Link>}
         </div>
         <div className="card-pad">
-          <div className="dash-numbers" style={{ marginBottom: 16 }}>
+          <div className="dash-numbers" style={{ marginBottom: "1rem" }}>
             <Num label="Accounts" value={u.total} meta="Owner included" />
             <Num label="Signed in now" value={s.openSessions} meta="Open sessions" />
           </div>

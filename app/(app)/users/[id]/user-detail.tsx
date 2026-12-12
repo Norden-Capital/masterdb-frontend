@@ -95,20 +95,20 @@ export function UserDetailView() {
           <div className="cols-3">
             {/* left: profile */}
             <div>
-              <div className="section" style={{ textAlign: "center", paddingTop: 28 }}>
+              <div className="section" style={{ textAlign: "center", paddingTop: "1.75rem" }}>
                 {!u ? (
-                  <div style={{ display: "grid", justifyItems: "center", gap: 10 }}>
+                  <div style={{ display: "grid", justifyItems: "center", gap: "0.625rem" }}>
                     <span className="avatar lg" style={{ background: "var(--muted)" }} />
-                    <span className="skel" style={{ width: 140, height: 16 }} /><span className="skel" style={{ width: 180 }} />
+                    <span className="skel" style={{ width: "8.75rem", height: "1rem" }} /><span className="skel" style={{ width: "11.25rem" }} />
                   </div>
                 ) : (
                   <div>
-                    <div style={{ display: "flex", justifyContent: "center", marginBottom: 14 }}><Avatar name={u.fullName} id={u.publicId} size="lg" /></div>
-                    <h2 style={{ fontSize: 22, lineHeight: "28px", fontWeight: 700 }}>{u.fullName}</h2>
-                    <p className="muted" style={{ margin: "4px 0 10px" }}>{u.email}</p>
+                    <div style={{ display: "flex", justifyContent: "center", marginBottom: "0.875rem" }}><Avatar name={u.fullName} id={u.publicId} size="lg" /></div>
+                    <h2 style={{ fontSize: "1.375rem", lineHeight: "1.75rem", fontWeight: 700 }}>{u.fullName}</h2>
+                    <p className="muted" style={{ margin: "0.25rem 0 0.625rem" }}>{u.email}</p>
                     <StatusPill user={u} />
                     {editable && (
-                      <div className="qa" style={{ margin: "20px 0" }}>
+                      <div className="qa" style={{ margin: "1.25rem 0" }}>
                         {u.status === "ACTIVE" && (
                           <div className="qa-item"><button className="round" title="Reset two-factor" aria-label="Reset two-factor"
                             onClick={() => act(`Two-factor reset. ${u.fullName} sets it up at next login.`, () => api(`/api/v1/users/${id}/2fa/reset`, { method: "POST" }))}><KeyRound /></button>Reset 2FA</div>
@@ -129,7 +129,7 @@ export function UserDetailView() {
                           <div className="qa-item" style={{ position: "relative" }}>
                             <button className="round" title="More" aria-label="More" onClick={() => setMore(!more)}><Ellipsis /></button>More
                             {more && (
-                              <div className="menu" style={{ position: "absolute", top: 44, right: -60, width: 220, zIndex: 20, textAlign: "left" }}>
+                              <div className="menu" style={{ position: "absolute", top: "2.75rem", right: "-3.75rem", width: "13.75rem", zIndex: 20, textAlign: "left" }}>
                                 <button onClick={() => act("Invite sent again", () => api(`/api/v1/users/${id}/invite/resend`, { method: "POST" }))}><Send />Resend invite</button>
                               </div>
                             )}
@@ -138,7 +138,7 @@ export function UserDetailView() {
                       </div>
                     )}
                     {editable && <Link className="btn primary block" href={`/users/${id}/permissions`}>Edit permissions</Link>}
-                    <p className="small muted" style={{ marginTop: 12, display: "flex", gap: 6, justifyContent: "center", alignItems: "center" }}>
+                    <p className="small muted" style={{ marginTop: "0.75rem", display: "flex", gap: "0.375rem", justifyContent: "center", alignItems: "center" }}>
                       {u.lastLoginAt && <span className="dot" />}Last login: {when(u.lastLoginAt)}
                     </p>
                   </div>
@@ -155,14 +155,14 @@ export function UserDetailView() {
                     <div><dt>Added</dt><dd>{date(u.createdAt)}</dd></div>
                   </dl>
                 ) : (
-                  <div style={{ display: "grid", gap: 16 }}><span className="skel" style={{ width: "70%" }} /><span className="skel" style={{ width: "60%" }} /></div>
+                  <div style={{ display: "grid", gap: "1rem" }}><span className="skel" style={{ width: "70%" }} /><span className="skel" style={{ width: "60%" }} /></div>
                 )}
               </div>
             </div>
 
             {/* middle: activity / sessions */}
             <div className="mid">
-              <div style={{ display: "flex", gap: 10, alignItems: "center", marginBottom: 18, flexWrap: "wrap" }}>
+              <div style={{ display: "flex", gap: "0.625rem", alignItems: "center", marginBottom: "1.125rem", flexWrap: "wrap" }}>
                 <div className="seg" role="tablist">
                   <button role="tab" aria-selected={tab === "activity"} className={tab === "activity" ? "on" : ""} onClick={() => setTab("activity")}>Activity</button>
                   <button role="tab" aria-selected={tab === "sessions"} className={tab === "sessions" ? "on" : ""} onClick={() => setTab("sessions")}>Sessions</button>
@@ -174,7 +174,7 @@ export function UserDetailView() {
                   : activity.length === 0 ? <p className="muted">Nothing recorded yet.</p>
                   : (
                     <>
-                      <h3 style={{ fontSize: 15, fontWeight: 600, marginBottom: 14 }}>Recent activity</h3>
+                      <h3 style={{ fontSize: "0.9375rem", fontWeight: 600, marginBottom: "0.875rem" }}>Recent activity</h3>
                       {activity.map((e, i) => {
                         const m = actionMeta(e.action)
                         const Icon = m.icon
@@ -182,7 +182,7 @@ export function UserDetailView() {
                         const byThem = e.actorPublicId === id
                         return (
                           <div key={e.id}>
-                            {showDay && <p className="muted small" style={{ margin: i ? "18px 0 14px" : "0 0 14px" }}>{dayLabel(e.occurredAt)}</p>}
+                            {showDay && <p className="muted small" style={{ margin: i ? "1.125rem 0 0.875rem" : "0 0 0.875rem" }}>{dayLabel(e.occurredAt)}</p>}
                             <div className="ev">
                               <span className="ic" style={m.failed ? { background: "var(--red-bg)", color: "var(--red-fg)" } : undefined}><Icon /></span>
                               <div>
@@ -198,7 +198,7 @@ export function UserDetailView() {
                           </div>
                         )
                       })}
-                      <Link href={`/activity?user=${id}`} className="small" style={{ display: "inline-block", marginTop: 6 }}>View all in activity log ›</Link>
+                      <Link href={`/activity?user=${id}`} className="small" style={{ display: "inline-block", marginTop: "0.375rem" }}>View all in activity log ›</Link>
                     </>
                   )
               )}
@@ -314,7 +314,7 @@ function WorkspaceAccess(props: { userId: string; isOwner: boolean; name: string
             </fieldset>
             {shown.size === 0 && <p className="help">No workspace: lists and validation stay hidden for {props.name}.</p>}
             {draft && (
-              <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
+              <div style={{ display: "flex", gap: "0.5rem", marginTop: "0.75rem" }}>
                 <button className="btn primary sm" onClick={save} disabled={busy}>Save workspaces</button>
                 <button className="btn sm" onClick={() => setDraft(null)} disabled={busy}>Cancel</button>
               </div>

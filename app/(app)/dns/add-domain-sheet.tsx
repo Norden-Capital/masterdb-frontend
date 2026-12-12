@@ -69,7 +69,7 @@ export function AddDomainSheet(props: { open: boolean; onClose: () => void; onAd
         </form>
         <div className="sheet-section">
           <h3>From Namecheap</h3>
-          <p className="muted" style={{ margin: "0 0 14px" }}>Lists every domain on the Namecheap account. You choose
+          <p className="muted" style={{ margin: "0 0 0.875rem" }}>Lists every domain on the Namecheap account. You choose
             which ones MasterDB may use; nothing is added until you import.</p>
           <button className="btn" type="button" onClick={() => setFetching(true)}><CloudDownload />Fetch from Namecheap</button>
         </div>

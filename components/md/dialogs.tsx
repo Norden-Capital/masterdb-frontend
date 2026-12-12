@@ -194,7 +194,7 @@ export function SheetForm(props: {
         </button>
       </>}>
       <form id={formId} onSubmit={submit} noValidate>
-        {props.text && <p className="muted" style={{ margin: "0 0 18px" }}>{props.text}</p>}
+        {props.text && <p className="muted" style={{ margin: "0 0 1.125rem" }}>{props.text}</p>}
         {error ? <Banner tone="red" title="That didn't work">{describe(error)}</Banner> : null}
         {props.children}
       </form>

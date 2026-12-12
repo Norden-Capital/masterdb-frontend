@@ -67,7 +67,7 @@ export default function ChooseWorkspacePage() {
         <h1>No workspace yet</h1>
         <p className="lead">You don&apos;t have access to any business yet, so lists and validation are hidden.</p>
         <Link className="btn primary block" href={next}>Continue</Link>
-        <p className="help" style={{ marginTop: 14 }}>Ask the Owner to give you a workspace. Shared pages, like servers and DNS, still work if you have them.</p>
+        <p className="help" style={{ marginTop: "0.875rem" }}>Ask the Owner to give you a workspace. Shared pages, like servers and DNS, still work if you have them.</p>
       </AuthCard>
     )
   }
@@ -78,7 +78,7 @@ export default function ChooseWorkspacePage() {
         <h1>Choose a workspace</h1>
         <p className="lead">Each business has its own lists and validation. You can switch later from the top bar.</p>
         {error ? <Banner tone="red" title="Couldn't open this workspace">{describe(error)}</Banner> : null}
-        <fieldset className="tpl-list" style={{ marginBottom: 24 }}>
+        <fieldset className="tpl-list" style={{ marginBottom: "1.5rem" }}>
           <legend className="label">Workspace</legend>
           {me.workspaces.map((w) => (
             <label key={w.publicId} className={pick === w.publicId ? "on" : ""}>

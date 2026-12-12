@@ -52,19 +52,19 @@ export function AccountCard({ domain, onChanged }: { domain: Domain; onChanged: 
 
   const editable = can("DNS:EDIT") && accounts !== null && accounts.length > 0
   return (
-    <div className="card" style={{ marginTop: 16 }}>
+    <div className="card" style={{ marginTop: "1rem" }}>
       <div className="card-head"><h2>Namecheap account</h2></div>
       <div className="card-pad">
-        <p style={{ marginBottom: 12 }}>
+        <p style={{ marginBottom: "0.75rem" }}>
           {current
             ? <>Records are read and written through <b>{current.label}</b>.</>
             : <>Not linked: its records can&apos;t be written. DNS health still works.</>}
         </p>
-        {error ? <Banner tone="red" title="That didn't work" style={{ marginBottom: 12 }}>{describe(error)}</Banner> : null}
+        {error ? <Banner tone="red" title="That didn't work" style={{ marginBottom: "0.75rem" }}>{describe(error)}</Banner> : null}
         {editable && (
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+          <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", alignItems: "center" }}>
             <SelectField aria-label="Namecheap account" value={choice} onChange={(e) => setChoice(e.target.value)} disabled={busy}
-              style={{ minWidth: 220 }}>
+              style={{ minWidth: "13.75rem" }}>
               <option value="">Choose an account</option>
               {accounts!.map((a) => <option key={a.publicId} value={a.publicId}>{a.label} · {a.apiUser}</option>)}
             </SelectField>

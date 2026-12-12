@@ -42,7 +42,7 @@ export default function SegmentsPage() {
           {can("SEGMENTS:CREATE") && <button className="btn primary" onClick={() => setAdding(true)}><Plus />Add segment</button>}
         </div>
       </div>
-      <p className="muted" style={{ margin: "-6px 0 18px", maxWidth: 760 }}>
+      <p className="muted" style={{ margin: "-0.375rem 0 1.125rem", maxWidth: "47.5rem" }}>
         Saved filters on this business&apos;s contacts. The Audience Builder combines them for a brand and applies the Sending
         Rules, which no segment can override. Every change to a filter is a new version; exports remember the version used.
       </p>

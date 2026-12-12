@@ -100,6 +100,89 @@ export type DashboardSummary = {
   }
 }
 
+/**
+ * GET /api/v1/dashboard/overview: module cards of the current workspace. A card the caller may not see is left
+ * out. Counted set-based on the server and cached a few minutes (`computedAt`); `?refresh=true` recounts.
+ */
+export type DashboardOverview = {
+  workspacePublicId: string
+  workspaceName: string
+  computedAt: string
+  cacheSeconds: number
+  contacts?: {
+    total: number
+    newLast7Days: number
+    newLast30Days: number
+    byBrand: { publicId: string; name: string; archived: boolean; contacts: number }[]
+    bySourceType: { type: "LIST_IMPORT" | "MANUAL"; contacts: number }[]
+    topSources: { type: "LIST_IMPORT" | "MANUAL"; label: string; contacts: number }[]
+  }
+  health?: {
+    fresh: number
+    stale: number
+    never: number
+    freshMonths: number
+    categories: Record<"VALID" | "CATCH_ALL" | "BOUNCE" | "SOFT_BOUNCE" | "REJECT" | "NONE", number>
+  }
+  doNotEmail?: {
+    global: number
+    business: number
+    unsubscribes: number
+    addedLast7Days: number
+    recent: { email: string; scope: "GLOBAL" | "WORKSPACE" | "BRAND"; reason: string; brandName?: string; createdAt: string }[]
+  }
+  consent?: {
+    publicId: string
+    name: string
+    consentRequired: boolean
+    contacts: number
+    valid: number
+    expired: number
+    withdrawn: number
+    none: number
+  }[]
+  imports?: {
+    recent: { publicId: string; name: string; status: string; records: number; held: number; createdAt: string }[]
+    listsInReview: number
+    heldRows: number
+    reviewLists: { publicId: string; name: string; status: string; held: number }[]
+    duplicatesRefused30Days: number
+    duplicatesRefused: number
+    canReview: boolean
+  }
+  validation?: {
+    running: DashboardJob[]
+    recent: DashboardJob[]
+    jobsLast7Days: number
+    recheck: { enabled: boolean; dailyCap: number; lastRunAt?: string; lastQueued?: number; lastMessage?: string; nextRunAt?: string }
+  }
+  audiences?: {
+    exportsLast7Days: number
+    eligibleLast7Days: number
+    recent: { publicId: string; brandName: string; eligible: number; downloads: number; expired: boolean; createdAt: string }[]
+  }
+  /** Oldest week first; a series the caller may not see is left out. */
+  trend?: { weeks: { weekStart: string; contacts?: number; blocks?: number }[] }
+  /** Owner only. */
+  allBusinesses?: {
+    contacts: number
+    globalBlocks: number
+    workspaces: { publicId: string; name: string; contacts: number; businessBlocks: number }[]
+    computedAt: string
+  }
+}
+
+export type DashboardJob = {
+  publicId: string
+  name: string
+  source: "PASTE" | "LIST" | "RECHECK"
+  status: string
+  total: number
+  pending: number
+  createdAt: string
+  finishedAt?: string
+}
+
 /** GET /api/v1/dns/namecheap/account. The API key is never sent back, only `apiKeySet`. */
 export type NamecheapAccount = {
   configured: boolean

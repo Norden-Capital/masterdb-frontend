@@ -131,7 +131,7 @@ describe("DataTable", () => {
     fireEvent.click(screen.getByRole("checkbox", { name: "Select Person 0" }))
     expect(all.checked).toBe(false)
     expect(all.indeterminate).toBe(true)
-    fireEvent.click(within(bar).getByRole("button", { name: "Unselect all" }))
+    fireEvent.click(within(bar).getByRole("button", { name: "Clear" }))
     expect(screen.queryByRole("toolbar", { name: "Bulk actions" })).toBeNull()
   })
 

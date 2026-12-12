@@ -96,3 +96,22 @@ export function clampPage(page: number, totalPages: number): number {
 export function count(n: number): string {
   return n.toLocaleString("en-CA")
 }
+
+/**
+ * Page buttons of the pager, counted from 1: every page up to 7, else the
+ * first two, the last two and the pages around the current one, with "…"
+ * where pages are left out (1 2 … 9 10, 1 2 … 5 6 7 … 19 20).
+ */
+export function pageList(page: number, total: number): (number | "…")[] {
+  if (total <= 7) return Array.from({ length: Math.max(1, total) }, (_, i) => i + 1)
+  const keep = new Set([1, 2, total - 1, total, page - 1, page, page + 1].filter((p) => p >= 1 && p <= total))
+  if (page <= 3) [3, 4].forEach((p) => keep.add(p))
+  if (page >= total - 2) [total - 3, total - 2].forEach((p) => keep.add(p))
+  const sorted = [...keep].sort((a, b) => a - b)
+  const out: (number | "…")[] = []
+  sorted.forEach((p, i) => {
+    if (i > 0 && p - sorted[i - 1] > 1) out.push(p - sorted[i - 1] === 2 ? p - 1 : "…")
+    out.push(p)
+  })
+  return out
+}

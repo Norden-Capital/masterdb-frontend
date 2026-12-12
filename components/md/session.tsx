@@ -35,6 +35,11 @@ export function useSession(): Session {
   return s
 }
 
+/** The session, or null outside the signed-in app (e.g. a page shown before it loads, or a test). */
+export function useOptionalSession(): Session | null {
+  return useContext(SessionContext)
+}
+
 /** Remembers where to go back after signing in again. */
 export function rememberReturn(path: string) {
   try {
@@ -120,8 +125,12 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     }
     // The next person on this computer starts from the default look.
     clearPrefsCookie()
-    router.replace("/login")
-  }, [router])
+    // A full page load on purpose (as in the AtlasWings back office): it drops every cached page of the old session.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full load on purpose (see above)
+    window.location.assign("/login")
+    // Stay pending ("Logging out…") until the login page shows.
+    await new Promise(() => {})
+  }, [])
 
   if (failed) {
     return (

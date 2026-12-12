@@ -1167,3 +1167,126 @@ body:has(.am) .toast{border:1px solid #27272A}
 .review-foot{display:flex;align-items:center;gap:0.625rem;flex-wrap:wrap;margin-bottom:1rem}
 @media (max-width:1100px){.map-grid{grid-template-columns:1fr}}
 @media (max-width:767px){.review-counters{grid-template-columns:1fr 1fr;row-gap:1rem}.review-counters>*:nth-child(3){border-left:0}.isteps li+li::before{width:1rem}}
+
+/* ---------- Owner review 2026-12-12: one shared table (data-table.tsx) ---------- */
+/* Filter bar: above the table, apart from it, no border. Selects left; search + column chooser right. Compact controls. */
+.filter-bar{display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;margin:0 0 0.625rem}
+.filter-bar .fb-left{display:flex;align-items:center;gap:0.375rem;flex-wrap:wrap;min-width:0}
+.filter-bar .fb-right{display:flex;align-items:center;gap:0.375rem;margin-left:auto}
+.filter-bar .filter,.filter-bar .md-select.filter,.filter-bar .input,.filter-bar .btn{height:2rem;font-size:0.8125rem}
+.filter-bar .filter{padding:0 0.625rem;border-color:var(--border-strong)}
+.filter-bar .btn{padding:0 0.625rem}
+.filter-bar .btn.icon-only{width:2rem;padding:0}
+.filter-bar .btn svg{width:0.9375rem;height:0.9375rem}
+.filter-bar .fb-search{width:15rem}
+.filter-bar .fb-search .input{padding-left:2rem}
+.filter-bar .fb-search>svg{left:0.625rem;width:1rem;height:1rem}
+.filter-bar .seg button{padding:0.25rem 0.625rem;font-size:0.8125rem}
+.filter-bar .fchips{display:flex;align-items:center;gap:0.375rem;flex-wrap:wrap}
+.skel-ctl{height:2rem;border-radius:var(--radius);display:inline-block}
+@media (max-width:767px){.filter-bar .fb-right,.filter-bar .fb-search{width:100%}.filter-bar .fb-right{margin-left:0}.filter-bar .fb-left>*{flex:1}}
+
+/* Table: lines between the columns in the body too */
+.t td{border-right:1px solid var(--row)}
+.t td:last-child,.t th:last-child{border-right:0}
+.t td,.t th{padding:0.625rem 0.875rem}
+.table-card .t thead th{background:var(--surface-2)}
+
+/* Footer: compact; page buttons look like the app's buttons (same radius), pages between previous and next */
+.table-card>.pager,.pager{display:flex;align-items:center;justify-content:flex-start;gap:0.625rem;padding:0.375rem 0.75rem;min-height:2.75rem;font-size:max(11px,0.75rem);color:var(--muted-fg);border-top:1px solid var(--border)}
+.pager .rows-per-page{display:inline-flex;align-items:center;gap:0.5rem;margin-right:0}
+.pager .rows-per-page .filter,.pager .rows-per-page .md-select.filter{height:1.75rem;font-size:max(11px,0.75rem);padding:0 0.5rem;border-color:var(--border-strong)}
+.pager .vr{width:1px;height:1rem;background:var(--border)}
+.pager .pager-range{color:var(--fg);font-variant-numeric:tabular-nums}
+.pager .pages{display:inline-flex;align-items:center;gap:0.25rem;margin-left:auto}
+.pg{font:inherit;font-size:max(11px,0.75rem);height:1.75rem;min-width:1.75rem;padding:0 0.375rem;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--card);color:var(--fg);display:inline-grid;place-items:center;cursor:pointer;font-variant-numeric:tabular-nums}
+.pg:hover{background:var(--muted)}
+.pg svg{width:0.875rem;height:0.875rem}
+.pg[aria-current="page"]{background:var(--primary);border-color:var(--primary);color:var(--primary-fg);font-weight:600}
+.pg[disabled]{opacity:.4;cursor:not-allowed;background:var(--card)}
+.pg[aria-current="page"][disabled]{opacity:.6;background:var(--primary)}
+.pg-gap{display:inline-grid;place-items:center;min-width:1.25rem;height:1.75rem;color:var(--subtle-fg)}
+.skel-pg{display:inline-block;width:1.75rem;height:1.75rem;border-radius:var(--radius)}
+@media (max-width:767px){.pager{flex-wrap:wrap}.pager .vr,.pager .pager-range{display:none}.pager .pg.num:not([aria-current]){display:none}.pager .pg-gap{display:none}}
+
+/* Badges (AtlasWings label look): tinted background, coloured text, small radius, no border, no dot */
+.pill,.pill.green,.pill.red,.pill.amber,.pill.purple,.pill.teal,.pill.grey,.pill.blue,.pill.orange{display:inline-flex;align-items:center;gap:0.25rem;height:1.25rem;padding:0 0.375rem;border:0;border-radius:0.375rem;font-size:max(11px,0.6875rem);line-height:1;font-weight:500;white-space:nowrap}
+.pill::before{content:none;display:none}
+.pill>svg,.pill>i{display:none}
+.pill.green{background:var(--green-bg);color:var(--green-fg)}
+.pill.red{background:var(--red-bg);color:var(--red-fg)}
+.pill.amber{background:var(--amber-bg);color:var(--amber-fg)}
+.pill.purple{background:var(--purple-bg);color:var(--purple-fg)}
+.pill.teal{background:var(--teal-bg);color:var(--teal-fg)}
+.pill.grey,.pill:not(.green):not(.red):not(.amber):not(.purple):not(.teal):not(.blue):not(.orange){background:var(--grey-bg);color:var(--grey-fg)}
+.pill.blue{background:var(--blue-bg);color:var(--blue-fg)}
+.pill.orange{background:var(--primary-soft);color:var(--primary-text)}
+.skel-badge{display:inline-block;height:1.25rem;border-radius:0.375rem}
+
+/* Skeleton cells shaped like the column */
+.skel-row td{height:2.625rem}
+.skel-two{display:grid;gap:0.375rem}
+.skel.thin{height:0.5rem;opacity:.7}
+.skel-row-in{display:inline-flex;align-items:center;gap:0.375rem}
+.skel-num{margin-left:auto}
+.skel-btn{display:inline-block;width:1.75rem;height:1.75rem;border-radius:var(--radius)}
+.skel-av{display:inline-block;width:1.5rem;height:1.5rem;border-radius:50%}
+.skel-cb{display:inline-block;width:1rem;height:1rem;border-radius:0.25rem}
+
+/* Busy row: its status in the row, its actions off */
+.t tbody tr.busy{background:color-mix(in srgb,var(--info-bg) 45%,var(--card))}
+.row-busy{display:inline-flex;align-items:center;gap:0.625rem}
+.rb-status{display:inline-flex;align-items:center;gap:0.375rem;font-size:max(11px,0.75rem);color:var(--info-fg);font-weight:500}
+.rb-status .spin{width:0.875rem;height:0.875rem}
+.rb-bar{display:inline-block;width:4rem;height:0.25rem;border-radius:0.125rem;background:var(--track);overflow:hidden}
+.rb-bar i{display:block;height:100%;background:var(--info)}
+.busy-off{opacity:.4;pointer-events:none;display:inline-flex;gap:0.375rem}
+
+/* Ticked rows: count, bulk actions, Clear */
+.bulkbar{padding:0.375rem 0.5rem 0.375rem 0.875rem;gap:0.25rem;font-size:0.8125rem}
+.bulkbar .btn{height:2rem}
+
+/* Error, empty, no results: only the message, centred where the table was (no filter bar, no table border) */
+.main>.page:has(>.state-page){display:flex;flex-direction:column}
+.state-page{flex:1 0 auto;display:grid;place-items:center;min-height:22rem;padding:2rem 0}
+.empty.state-view{padding:2.5rem 1.25rem;gap:0;max-width:24rem;margin:0 auto}
+.empty.state-view .ic{width:auto;height:auto;background:none;border-radius:0;margin:0 0 0.875rem;color:var(--muted-fg)}
+.empty.state-view .ic svg,.empty.state-view .ic i{width:2.5rem;height:2.5rem;stroke-width:1.5}
+.empty.state-view.err-state .ic{color:var(--destructive)}
+.empty.state-view .sv-code{margin:0 0 0.375rem;font-size:max(11px,0.71875rem);font-weight:500;letter-spacing:.04em;text-transform:uppercase;color:var(--muted-fg);font-variant-numeric:tabular-nums}
+.empty.state-view h3{font-size:1.1875rem;line-height:1.25;font-weight:650;letter-spacing:-.015em}
+.empty.state-view>p:not(.sv-code){margin-top:0.375rem;font-size:0.84375rem;line-height:1.5;color:var(--muted-fg)}
+.empty.state-view .sv-actions{margin-top:1.125rem;display:flex;gap:0.5rem;flex-wrap:wrap;justify-content:center}
+.empty.state-view .sv-actions .btn{margin-top:0;height:2.125rem;padding:0 0.875rem;font-size:0.8125rem}
+.card .empty.state-view .ic svg{width:2rem;height:2rem}
+
+/* 403: the whole window is the message (AtlasWings no-access page) */
+.error-screen{position:fixed;inset:0;z-index:100;display:grid;place-items:center;overflow-y:auto;background:var(--bg);color:var(--fg);padding:1.5rem 1.25rem}
+.error-screen .es-body{display:flex;flex-direction:column;align-items:center;text-align:center;width:100%;max-width:34rem;animation:es-in .42s cubic-bezier(.2,.7,.2,1) both}
+.error-screen .es-ic{width:2.5rem;height:2.5rem;margin-bottom:0.875rem;color:var(--muted-fg);stroke-width:1.5}
+.error-screen .es-code{margin:0 0 0.375rem;font-size:max(11px,0.71875rem);font-weight:500;letter-spacing:.04em;text-transform:uppercase;color:var(--muted-fg)}
+.error-screen h1{font-size:1.25rem;line-height:1.25;font-weight:650;letter-spacing:-.015em}
+.error-screen .es-text{max-width:23.75rem;margin-top:0.375rem;font-size:0.84375rem;line-height:1.5;color:var(--muted-fg)}
+.error-screen .es-actions{margin-top:1.125rem;display:flex;gap:0.5rem;flex-wrap:wrap;justify-content:center}
+.error-screen .es-actions .btn{height:2.125rem;font-size:0.8125rem}
+.error-screen .es-actions .btn.ghost{color:var(--fg)}
+.error-screen .es-actions .btn.ghost:hover{background:var(--muted)}
+@keyframes es-in{from{opacity:0;transform:translateY(0.5rem)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.error-screen .es-body{animation:none}}
+@media (max-width:767px){.error-screen .es-actions{flex-direction:column;width:100%}.error-screen .es-actions .btn{width:100%;height:2.75rem}}
+
+/* Log out in the rail (AtlasWings): looks like the other items; on hover / focus only its icon turns red */
+.sidebar .nav-logout:hover{color:var(--muted-fg)}
+.sidebar .nav-logout svg{transition:color .15s}
+.sidebar .nav-logout:hover svg,.sidebar .nav-logout:focus-visible svg,.sidebar .nav-logout:active svg{color:var(--destructive)}
+.more-sheet .more-logout{color:var(--fg)}
+.more-sheet .more-logout svg{color:var(--muted-fg)}
+.more-sheet .more-logout:hover{background:var(--muted)}
+.more-sheet .more-logout:hover svg{color:var(--destructive)}
+/* The log-out confirm: one section (title, text and buttons together) */
+.md-confirm [data-slot="alert-dialog-title"]{font-size:1rem;font-weight:600}
+.md-confirm [data-slot="alert-dialog-footer"]{margin-top:0.25rem}
+/* A shared table inside a card (Backups files): the card is the frame */
+.card>.filter-bar{padding:0.625rem 1rem 0}
+.card>.table-card{border:0;border-radius:0;border-top:1px solid var(--border)}
+.card>.state-page{min-height:auto;padding:0.5rem 0}

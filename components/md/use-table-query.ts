@@ -13,8 +13,13 @@ export type TableState<T> = {
   data: Page<T> | null
   /** True until the first answer (or after reload()); later fetches keep showing the old rows. */
   loading: boolean
+  /** A new page, search, filter or sort was asked for and its answer is not here yet (the old rows are still in `data`). */
+  fetching: boolean
   error: unknown
+  /** Fetch again and show the table skeleton while it runs (after an action, "Try again"). */
   reload: () => void
+  /** Fetch again quietly, keeping the rows on screen (a poll, a live job). */
+  refresh: () => void
   q: string
   setQ: (q: string) => void
   /** The search actually sent (after the typing pause). */
@@ -65,6 +70,10 @@ export function useTableQuery<T>(options: {
   const [error, setError] = useState<unknown>(null)
   const [selected, setSelected] = useState<Set<string>>(() => new Set())
   const [reloadKey, setReloadKey] = useState(0)
+  const [quietKey, setQuietKey] = useState(0)
+  const [answered, setAnswered] = useState<string | null>(null)
+  const params = listParams({ page, size, sort, q: query, filters: toParams ? toParams(filters) : filters }).toString()
+  const requestKey = `${path}?${params}#${reloadKey}`
 
   useEffect(() => {
     if (q.trim() === query) return
@@ -77,7 +86,6 @@ export function useTableQuery<T>(options: {
 
   useEffect(() => {
     if (!enabled) return
-    const params = listParams({ page, size, sort, q: query, filters: toParams ? toParams(filters) : filters })
     const ctl = new AbortController()
     api<Page<T>>(`${path}?${params}`, { signal: ctl.signal })
       .then(
@@ -90,20 +98,26 @@ export function useTableQuery<T>(options: {
           setData(d)
           setError(null)
           setSelected(new Set())
+          setAnswered(requestKey)
         },
         (e) => {
-          if ((e as Error)?.name !== "AbortError") setError(e)
+          if ((e as Error)?.name === "AbortError") return
+          setError(e)
+          setAnswered(requestKey)
         },
       )
       .finally(() => {
         if (!ctl.signal.aborted) setLoading(false)
       })
     return () => ctl.abort()
-  }, [path, enabled, page, size, sort, query, filters, toParams, reloadKey])
+  }, [path, enabled, params, page, requestKey, quietKey])
 
   const reload = useCallback(() => {
-    setLoading(true)
     setReloadKey((k) => k + 1)
+  }, [])
+
+  const refresh = useCallback(() => {
+    setQuietKey((k) => k + 1)
   }, [])
 
   const setFilter = useCallback((key: string, value: string) => {
@@ -131,7 +145,7 @@ export function useTableQuery<T>(options: {
   const filtered = !!query || Object.entries(filters).some(([k, v]) => (initialFilters[k] ?? "") !== v)
 
   return {
-    data, loading, error, reload, q, setQ, query, filters, setFilter, clearFilters, filtered,
+    data, loading, fetching: enabled && answered !== requestKey, error, reload, refresh, q, setQ, query, filters, setFilter, clearFilters, filtered,
     page, setPage, size, setSize, sort, sortBy, selected, setSelected,
   }
 }

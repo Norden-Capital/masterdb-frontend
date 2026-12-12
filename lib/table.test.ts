@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { describe, it } from "node:test"
 
 import {
-  applyOrder, ariaSort, clampPage, moveColumn, listParams, nextSort, pageRange, selectionState, sortArrow, toggleAll, toggleOne,
+  applyOrder, ariaSort, clampPage, moveColumn, listParams, nextSort, pageList, pageRange, selectionState, sortArrow, toggleAll, toggleOne,
 } from "./table.ts"
 
 describe("sorting", () => {
@@ -81,5 +81,20 @@ describe("column order", () => {
     assert.deepEqual(moveColumn(["a", "b", "c", "d"], "a", "c"), ["b", "c", "a", "d"])
     assert.deepEqual(moveColumn(["a", "b"], "a", "a"), ["a", "b"])
     assert.deepEqual(moveColumn(["a", "b"], "a", "zz"), ["a", "b"])
+  })
+})
+
+describe("pageList", () => {
+  it("shows every page when there are few", () => {
+    assert.deepEqual(pageList(1, 1), [1])
+    assert.deepEqual(pageList(3, 7), [1, 2, 3, 4, 5, 6, 7])
+  })
+  it("collapses the middle with an ellipsis", () => {
+    assert.deepEqual(pageList(1, 10), [1, 2, 3, 4, "…", 9, 10])
+    assert.deepEqual(pageList(10, 10), [1, 2, "…", 7, 8, 9, 10])
+    assert.deepEqual(pageList(6, 20), [1, 2, "…", 5, 6, 7, "…", 19, 20])
+  })
+  it("never hides a single page behind an ellipsis", () => {
+    assert.deepEqual(pageList(4, 10), [1, 2, 3, 4, 5, "…", 9, 10])
   })
 })

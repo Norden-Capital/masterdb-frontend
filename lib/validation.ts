@@ -88,3 +88,37 @@ export function serverState(s?: string): { label: string; tone: "blue" | "amber"
   if (!s) return null
   return SERVER_STATE[s] ?? { label: s, tone: "grey" }
 }
+
+// ---- freshness ---------------------------------------------------------------
+
+/** How old an address's latest validation is: less than 6 months (fresh), older (stale), never checked. */
+export type Freshness = "FRESH" | "STALE" | "NEVER"
+
+export const FRESHNESS: Record<Freshness, { label: string; tone: "green" | "amber" | "grey"; hint: string }> = {
+  FRESH: { label: "Fresh", tone: "green", hint: "validated less than 6 months ago" },
+  STALE: { label: "Stale", tone: "amber", hint: "validated more than 6 months ago: due for a new check" },
+  NEVER: { label: "Never checked", tone: "grey", hint: "no validation result yet" },
+}
+
+/** GET/PUT /api/v1/validation/recheck: the nightly re-check of stale addresses in ready lists. */
+export type RecheckSettings = {
+  enabled: boolean
+  dailyCap: number
+  freshMonths: number
+  queuedToday: number
+  staleInLists: number
+  lastRunAt?: string
+  lastQueued?: number
+  lastMessage?: string
+  updatedAt?: string
+  updatedBy?: string
+}
+
+/** The daily cap as typed: a whole number from 1 to 50,000, else the problem. */
+export function capProblem(raw: string): string | null {
+  const v = raw.trim()
+  if (!/^\d+$/.test(v)) return "A whole number of addresses."
+  const n = Number(v)
+  if (n < 1 || n > 50_000) return "From 1 to 50,000."
+  return null
+}

@@ -5,7 +5,7 @@
 
 import type { Category } from "./types.ts"
 
-export type ListStatus = "UPLOADING" | "DOWNLOADING" | "MAPPING" | "QUEUED" | "IMPORTING" | "READY" | "FAILED"
+export type ListStatus = "UPLOADING" | "DOWNLOADING" | "MAPPING" | "QUEUED" | "IMPORTING" | "REVIEW" | "READY" | "FAILED"
 export type ListSource = "FILE" | "DRIVE"
 
 export type RunningJob = { publicId: string; status: string; total: number; checked: number }
@@ -26,7 +26,7 @@ export type ListItem = {
   records: number
   parts: number
   upload: { size?: number; received: number }
-  /** phase READING (bytes of the file) or SAVING (rows) while importing; QUEUED before. */
+  /** phase READING (bytes of the file), CHECKING or SAVING (rows) while importing; QUEUED before. */
   progress?: { phase: string; done: number; total: number }
   /** `erased`: addresses skipped because they were erased (right to be forgotten). */
   report?: {
@@ -41,6 +41,52 @@ export type ListItem = {
   importedAt?: string
   /** The brand its contacts are linked to (none = they stay off the Contacts page). */
   brand?: { publicId: string; name: string; archived: boolean }
+  /** The import check: in REVIEW, and on a ready list whose check held or skipped rows. */
+  review?: ImportReview
+  /** Members by validation age (one list's page only). */
+  freshness?: FreshnessCounts
+}
+
+export type HoldReason = "BLOCKED" | "NO_CONSENT"
+export type HoldStatus = "HELD" | "RELEASED" | "DROPPED"
+
+/** Held rows of one reason, by decision. */
+export type HoldCount = { reason: HoldReason; held: number; released: number; dropped: number }
+
+/** `clean`: rows that passed (imported, or imported at the commit); `erased`: never stored, never imported. */
+export type ImportReview = {
+  totalLines: number; invalid: number; clean: number; erased: number; holds: HoldCount[]
+  reviewedAt?: string; reviewedBy?: string
+}
+
+/** GET /api/v1/lists/{id}/held items. `memberSeq`: the list row it became once released into a ready list. */
+export type HeldRow = {
+  seq: number; email: string; reason: HoldReason; status: HoldStatus; heldAt: string
+  decidedAt?: string; decidedBy?: string; note?: string; memberSeq?: number
+}
+
+export type FreshnessCounts = { fresh: number; stale: number; never: number }
+
+export const HOLD_REASONS: Record<HoldReason, { label: string; hint: string }> = {
+  BLOCKED: { label: "On Do Not Email", hint: "blocked for this brand or business; released, it stays blocked" },
+  NO_CONSENT: { label: "No valid consent", hint: "the brand requires consent and there is none valid for it" },
+}
+
+export const HOLD_STATUS: Record<HoldStatus, { label: string; tone: "amber" | "green" | "grey" }> = {
+  HELD: { label: "Held", tone: "amber" },
+  RELEASED: { label: "Released", tone: "green" },
+  DROPPED: { label: "Dropped", tone: "grey" },
+}
+
+/** Rows still waiting for a decision. */
+export function stillHeld(review?: ImportReview): number {
+  return (review?.holds ?? []).reduce((a, h) => a + h.held, 0)
+}
+
+/** Rows the commit imports: the clean ones and those released so far. */
+export function toImport(review?: ImportReview): number {
+  if (!review) return 0
+  return review.clean + review.holds.reduce((a, h) => a + h.released, 0)
 }
 
 export type ListPart = { publicId: string; partNo: number; records: number; firstSeq: number; lastSeq: number; running?: RunningJob }
@@ -73,6 +119,7 @@ const STATUS: Record<ListStatus, { label: string; tone: "blue" | "amber" | "gree
   MAPPING: { label: "Choose the column", tone: "amber" },
   QUEUED: { label: "Waiting to import", tone: "blue" },
   IMPORTING: { label: "Importing", tone: "blue" },
+  REVIEW: { label: "Waiting for review", tone: "amber" },
   READY: { label: "Ready", tone: "green" },
   FAILED: { label: "Failed", tone: "red" },
 }

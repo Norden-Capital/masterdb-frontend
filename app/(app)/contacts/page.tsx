@@ -15,6 +15,7 @@ import { api } from "@/lib/api"
 import { type BrandOption, type ContactItem, fullName } from "@/lib/contacts"
 import { blockText } from "@/lib/donotemail"
 import { when } from "@/lib/format"
+import { FRESHNESS } from "@/lib/validation"
 import { count } from "@/lib/table"
 import { AddContactSheet } from "./add-contact-sheet"
 import { BlockedPill } from "./do-not-email/block-forms"
@@ -31,7 +32,7 @@ export default function ContactsPage() {
   const [adding, setAdding] = useState(false)
   const [brands, setBrands] = useState<BrandOption[]>([])
   const t = useTableQuery<ContactItem>({
-    path: "/api/v1/contacts", enabled: can("CONTACTS:VIEW"), filters: { brand: "", source: "", domain: "", blocked: "" },
+    path: "/api/v1/contacts", enabled: can("CONTACTS:VIEW"), filters: { brand: "", source: "", domain: "", blocked: "", freshness: "" },
   })
 
   useEffect(() => { document.title = "Contacts · MasterDB" }, [])
@@ -55,6 +56,11 @@ export default function ContactsPage() {
     {
       key: "dne", header: "Do Not Email",
       render: (c) => c.blocks.length ? <BlockedPill title={c.blocks.map(blockText).join("\n")} /> : <span className="muted">—</span>,
+    },
+    {
+      key: "fresh", header: "Validation",
+      render: (c) => <span className={`pill ${FRESHNESS[c.freshness].tone}`}
+        title={c.validatedAt ? `${c.validationCategory ?? ""} · ${when(c.validatedAt)}` : FRESHNESS[c.freshness].hint}>{FRESHNESS[c.freshness].label}</span>,
     },
     { key: "domain", header: "Domain", sortField: "domain", className: "small", render: (c) => c.domain },
     { key: "firstSeen", header: "First here", sortField: "firstSeenAt", render: (c) => c.firstSeenAt ? when(c.firstSeenAt) : "—" },
@@ -88,6 +94,12 @@ export default function ContactsPage() {
             <option value="GLOBAL">Blocked in all businesses</option>
             <option value="BUSINESS">Blocked in this business</option>
             <option value="NONE">Not blocked</option>
+          </SelectField>
+          <SelectField className={`filter ${f.freshness ? "on" : ""}`} aria-label="Validation" value={f.freshness ?? ""} onChange={(e) => t.setFilter("freshness", e.target.value)}>
+            <option value="">Validation: All</option>
+            <option value="FRESH">Fresh (under 6 months)</option>
+            <option value="STALE">Stale (over 6 months)</option>
+            <option value="NEVER">Never checked</option>
           </SelectField>
           <DomainFilter key={f.domain ?? ""} value={f.domain ?? ""} onChange={(v) => t.setFilter("domain", v)} />
         </>}

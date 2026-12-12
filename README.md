@@ -116,6 +116,19 @@ npm run build
   `DO_NOT_EMAIL:VIEW` (the page, read-only), `CREATE` (block), `DELETE` (remove a business or brand
   block), `EXPORT` (CSV); a **global** block's Remove only shows for the Owner (`canRemove`). The
   consent card itself needs only `CONTACTS:VIEW`.
+- **Consent-checked imports** (`lists/import-review.tsx`, `lib/lists.ts`; backend README "Consent-checked
+  imports"): the import shows a third step, "checking every row". When rows are held (on Do Not Email,
+  or no valid consent where the brand's "Imports need consent" is on) the list waits in **Waiting
+  for review**: counts per reason (held / released / dropped), erased rows counted, "Release all" /
+  "Drop all" per reason or chosen rows in the held-rows table (a note is required), then "Import N
+  rows". On a ready list the card stays while rows are held, and a release adds them at once. A file
+  already imported into this business fails with the server's message. Permissions:
+  `IMPORT_REVIEW:VIEW` (held addresses), `IMPORT_REVIEW:EDIT` (release / drop), `LISTS:CREATE` (commit).
+  Add list is unchanged (no remove-duplicates, split or vertical options).
+- **Validation freshness** (`lib/validation.ts`): contacts show Fresh / Stale / Never checked (column,
+  filter `freshness=`, contact detail); a list's "Latest validation" card shows the members by
+  freshness. Validation → Bulk has the **Nightly re-check** card (on/off, daily cap; OFF by default;
+  editing needs `SETTINGS:EDIT`). Re-check jobs show "nightly re-check" in Results.
 - **Session**: `components/md/session.tsx` loads `/api/v1/auth/me` (user, effective
   permissions, current workspace and the ones the user may use). `can("USERS:EDIT")` hides menu items and buttons; the API checks again. Any
   401 `UNAUTHENTICATED` while a page is open → `/session-expired`, and the page you were on is

@@ -19,6 +19,7 @@ import { when } from "@/lib/format"
 import { count } from "@/lib/table"
 import type { Category, Page } from "@/lib/types"
 import { CategoryPill } from "../../validation/category-pill"
+import { FRESHNESS } from "@/lib/validation"
 import { BlocksCard, ConsentCard } from "./consent-cards"
 
 const TIMELINE_PAGE = 25
@@ -91,6 +92,9 @@ export function ContactDetailView() {
               <dd style={{ margin: 0 }}>{c.validation
                 ? <><CategoryPill category={c.validation.category as Category} /> <span className="small muted">{when(c.validation.checkedAt)}{c.validation.jobName ? ` · ${c.validation.jobName}` : ""}</span></>
                 : <span className="muted">Not validated in this business yet</span>}</dd>
+              <dt className="muted">Freshness</dt>
+              <dd style={{ margin: 0 }}><span className={`pill ${FRESHNESS[c.freshness].tone}`}>{FRESHNESS[c.freshness].label}</span>
+                <span className="small muted"> {c.validatedAt ? `last result ${when(c.validatedAt)} (any business)` : FRESHNESS[c.freshness].hint}</span></dd>
             </dl>
           </div>
         </div>

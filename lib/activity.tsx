@@ -60,6 +60,12 @@ export const ACTIONS: Record<string, Meta> = {
   DNE_UNBLOCKED: { label: "Removed a block", icon: RotateCcw },
   DNE_VALIDATION_BLOCKS: { label: "Blocked hard bounces", icon: Ban },
   DNE_EXPORTED: { label: "Exported Do Not Email", icon: Download },
+  LIST_IMPORT_HELD: { label: "Import held rows for review", icon: ListChecks },
+  LIST_IMPORT_COMMITTED: { label: "Committed a reviewed import", icon: ListChecks },
+  LIST_ROWS_RELEASED: { label: "Released held rows", icon: ListChecks },
+  LIST_ROWS_DROPPED: { label: "Dropped held rows", icon: ListX },
+  VALIDATION_RECHECK_CHANGED: { label: "Changed the nightly re-check", icon: SlidersHorizontal },
+  VALIDATION_RECHECK_STARTED: { label: "Started the nightly re-check", icon: History },
 }
 
 export function actionMeta(action: string): Meta {

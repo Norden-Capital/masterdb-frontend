@@ -77,7 +77,7 @@ export default function BrandsPage() {
           <div className="tbl-scroll">
             <table className="t" aria-label="Brands">
               <thead>
-                <tr><th>Brand</th><th>Domain</th><th>Sending domain</th><th>Time zone</th><th>Language</th>
+                <tr><th>Brand</th><th>Domain</th><th>Sending domain</th><th>Time zone</th><th>Language</th><th>Imports</th>
                   <th className="num">Contacts</th><th className="num">Lists</th><th>Added</th>
                   <th><span className="sr-only">Actions</span></th></tr>
               </thead>
@@ -89,6 +89,9 @@ export default function BrandsPage() {
                     <td className="mono small">{b.sendingDomain ?? <span className="muted">—</span>}</td>
                     <td className="small">{b.timeZone}</td>
                     <td>{LANGUAGES.find((l) => l.value === b.language)?.label ?? b.language}</td>
+                    <td className="small">{b.consentRequired
+                      ? <span className="pill amber" title="Rows without valid consent for this brand are held for review">Consent required</span>
+                      : <span className="muted">Blocks only</span>}</td>
                     <td className="num">{count(b.contacts)}</td>
                     <td className="num">{count(b.lists)}</td>
                     <td className="small">{date(b.createdAt)}</td>
@@ -121,7 +124,7 @@ export default function BrandsPage() {
   )
 }
 
-type Form = { name: string; domain: string; sendingDomain: string; timeZone: string; language: "en" | "fr" }
+type Form = { name: string; domain: string; sendingDomain: string; timeZone: string; language: "en" | "fr"; consentRequired: boolean }
 
 /** Add or edit a brand in a side sheet; the backend's field errors show under each field. */
 function BrandForm(props: { brand: Brand | null; onClose: () => void; onSaved: (name: string, added: boolean) => void }) {
@@ -129,6 +132,7 @@ function BrandForm(props: { brand: Brand | null; onClose: () => void; onSaved: (
   const [v, setV] = useState<Form>({
     name: props.brand?.name ?? "", domain: props.brand?.domain ?? "", sendingDomain: props.brand?.sendingDomain ?? "",
     timeZone: props.brand?.timeZone ?? "America/Toronto", language: props.brand?.language ?? "en",
+    consentRequired: props.brand?.consentRequired ?? false,
   })
   const [errors, setErrors] = useState<Record<string, string>>({})
   const zones = TIME_ZONES.includes(v.timeZone) ? TIME_ZONES : [v.timeZone, ...TIME_ZONES]
@@ -184,6 +188,13 @@ function BrandForm(props: { brand: Brand | null; onClose: () => void; onSaved: (
           </SelectField>
         </div>
       </div>
+      <label style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
+        <input type="checkbox" checked={v.consentRequired} style={{ marginTop: 3 }}
+          onChange={(e) => setV((x) => ({ ...x, consentRequired: e.target.checked }))} />
+        <span>Imports need consent
+          <span className="small muted" style={{ display: "block" }}>Rows of a list for this brand without valid consent for it are held for review instead of imported. Rows on Do Not Email are always held.</span>
+        </span>
+      </label>
     </SheetForm>
   )
 }

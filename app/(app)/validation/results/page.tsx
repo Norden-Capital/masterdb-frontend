@@ -38,7 +38,7 @@ export default function ValidationResultsPage() {
     {
       key: "name", header: "Job", className: "cell2",
       render: (j) => <><b><Link href={`/validation/results/${j.publicId}`} style={{ color: "inherit" }}>{j.name}</Link></b>
-        <span>{when(j.startedAt)}{j.startedBy ? ` · ${j.startedBy}` : ""}{j.source === "LIST" ? " · from a list" : ""}</span></>,
+        <span>{when(j.startedAt)}{j.startedBy ? ` · ${j.startedBy}` : ""}{j.source === "LIST" ? " · from a list" : j.source === "RECHECK" ? " · nightly re-check" : ""}</span></>,
     },
     { key: "status", header: "Status", render: (j) => { const s = jobStatus(j.status); return <span className={`pill ${s.tone}`}>{s.label}</span> } },
     { key: "checked", header: "Checked", className: "num", render: (j) => `${count(j.checked)} of ${count(j.total)}` },

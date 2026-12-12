@@ -15,6 +15,7 @@ import type { ValidationJob, ValidationServer } from "@/lib/types"
 import { lineCount } from "@/lib/validation"
 import { SelectField } from "@/components/md/select-field"
 import { PacingCard } from "./pacing-card"
+import { RecheckCard } from "./recheck-card"
 
 const MAX_EMAILS = 50_000
 const MAX_FILE = 3 * 1024 * 1024
@@ -226,6 +227,7 @@ function BulkValidation() {
         <p className="muted">Starting a validation needs the Validation run permission. <Link href="/validation/results">See the results</Link></p>
       ))}
 
+      <div style={{ marginBottom: 16 }}><RecheckCard /></div>
       <PacingCard />
     </div>
   )

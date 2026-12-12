@@ -4,6 +4,7 @@
  * "Brands" and "Contacts").
  */
 
+import type { Freshness } from "./validation.ts"
 import { type ActiveBlock, CONSENT_TYPE_LABELS, type ConsentType, REASON_LABELS, type BlockReason, type BlockScope, scopeText } from "./donotemail.ts"
 
 /** GET /api/v1/brands items. */
@@ -19,6 +20,8 @@ export type Brand = {
   contacts: number
   lists: number
   createdAt: string
+  /** Imports into this brand hold the rows without valid consent for it. */
+  consentRequired: boolean
 }
 
 /** GET /api/v1/brands/options: for the brand pickers (any user in the workspace). */
@@ -38,6 +41,10 @@ export type ContactItem = {
   createdAt: string
   /** Active Do Not Email blocks seen in this workspace (global first). */
   blocks: ActiveBlock[]
+  /** Latest validation under 6 months old (FRESH), older (STALE), or none (NEVER). */
+  freshness: Freshness
+  validatedAt?: string
+  validationCategory?: string
 }
 
 export type ContactSource = "LIST_IMPORT" | "MANUAL"
@@ -66,6 +73,9 @@ export type ContactDetail = {
   validation?: { category: string; checkedAt: string; jobName?: string }
   /** Active Do Not Email blocks seen in this workspace (global first). */
   blocks: ActiveBlock[]
+  freshness: Freshness
+  validatedAt?: string
+  validationCategory?: string
 }
 
 export type ContactEventType = "CREATED" | "ADDED_TO_LIST" | "BRAND_LINKED" | "EDITED" | "MERGED" | "VALIDATED"

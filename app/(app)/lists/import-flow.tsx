@@ -14,6 +14,7 @@ import {
 } from "@/lib/lists"
 import { count } from "@/lib/table"
 import { SelectField } from "@/components/md/select-field"
+import { ImportReviewCard } from "./import-review"
 
 function apiError(status: number, body: Record<string, unknown>, requestId: string | null): Error {
   return new ApiError(status, String(body.code ?? (status >= 500 ? "INTERNAL_ERROR" : "BAD_REQUEST")),
@@ -64,6 +65,8 @@ export function ImportFlow({ listId, file, onChange }: { listId: string; file?: 
     case "QUEUED":
     case "IMPORTING":
       return <ImportProgress list={list} poll={<LiveStatus status={poll.status} updatedAt={poll.updatedAt} failures={poll.failures} />} />
+    case "REVIEW":
+      return <ImportReviewCard list={list} onChanged={refresh} />
     case "FAILED":
       return (
         <Banner tone="red" icon={<CircleAlert />} title="This list couldn't be imported">
@@ -71,7 +74,12 @@ export function ImportFlow({ listId, file, onChange }: { listId: string; file?: 
         </Banner>
       )
     default:
-      return <ImportReport list={list} link />
+      return <>
+        <ImportReport list={list} link />
+        {list.review && list.review.holds.some((h) => h.held + h.released + h.dropped > 0) && (
+          <div style={{ marginTop: 16 }}><ImportReviewCard list={list} onChanged={refresh} /></div>
+        )}
+      </>
   }
 }
 
@@ -235,18 +243,21 @@ function MappingStage({ list, onStarted }: { list: ListItem; onStarted: () => vo
 function ImportProgress({ list, poll }: { list: ListItem; poll: React.ReactNode }) {
   const p = list.progress
   const reading = p?.phase === "READING"
+  const checking = p?.phase === "CHECKING"
   const saving = p?.phase === "SAVING"
   return (
     <div className="card card-pad" style={{ display: "flex", gap: 24, alignItems: "center", flexWrap: "wrap" }}>
       <ProgressRing done={p && (reading || saving) ? p.done : null} total={p && (reading || saving) ? p.total : null}
-        label={reading ? "File read" : saving ? "Addresses saved" : "Waiting"} />
+        label={reading ? "File read" : saving ? "Addresses saved" : checking ? "Checking" : "Waiting"} />
       <div style={{ minWidth: 0, flex: 1 }}>
         <h2 style={{ margin: "0 0 6px" }}>
-          {list.status === "QUEUED" ? "Waiting to import" : reading ? "Step 1 of 2: reading the file" : "Step 2 of 2: saving the addresses"}
+          {list.status === "QUEUED" ? "Waiting to import" : reading ? "Step 1 of 3: reading the file"
+            : checking ? "Step 2 of 3: checking every row" : "Step 3 of 3: saving the addresses"}
         </h2>
         <p className="muted" style={{ margin: 0 }}>
           {list.status === "QUEUED" && "Another list is being imported; this one starts right after it."}
           {reading && p && `${bytes(p.done)} of ${bytes(p.total)} read; each address is checked as it is read.`}
+          {checking && p && `${count(p.total)} valid rows: checking Do Not Email, erasures and consent before anything is saved.`}
           {saving && p && `${count(p.done)} of ${count(p.total)} valid addresses saved to the list.`}
           {" "}It runs on the server: you can leave this page.
         </p>

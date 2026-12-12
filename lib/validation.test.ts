@@ -1,7 +1,9 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { CATEGORIES, categoryMeta, duration, jobCounts, jobStatus, lineCount, looksLikeEmail, ringSegments, serverState } from "./validation.ts"
+import {
+  CATEGORIES, capProblem, categoryMeta, duration, FRESHNESS, jobCounts, jobStatus, lineCount, looksLikeEmail, ringSegments, serverState,
+} from "./validation.ts"
 
 test("six categories in the fixed order, each with a pill tone", () => {
   assert.deepEqual(CATEGORIES, ["VALID", "BOUNCE", "SOFT_BOUNCE", "REJECT", "CATCH_ALL", "UNKNOWN"])
@@ -44,4 +46,19 @@ test("line count of a paste", () => {
 test("server states", () => {
   assert.equal(serverState("WAITING")?.tone, "amber")
   assert.equal(serverState(undefined), null)
+})
+
+test("freshness labels", () => {
+  assert.equal(FRESHNESS.FRESH.tone, "green")
+  assert.equal(FRESHNESS.STALE.label, "Stale")
+  assert.equal(FRESHNESS.NEVER.label, "Never checked")
+})
+
+test("daily cap of the nightly re-check", () => {
+  assert.equal(capProblem("500"), null)
+  assert.equal(capProblem(" 50000 "), null)
+  assert.equal(capProblem("0"), "From 1 to 50,000.")
+  assert.equal(capProblem("50001"), "From 1 to 50,000.")
+  assert.equal(capProblem("2.5"), "A whole number of addresses.")
+  assert.equal(capProblem(""), "A whole number of addresses.")
 })

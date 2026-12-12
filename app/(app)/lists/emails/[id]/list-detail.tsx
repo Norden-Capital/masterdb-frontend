@@ -21,6 +21,9 @@ import { SelectField } from "@/components/md/select-field"
 import { CountryName } from "@/components/md/flag"
 import { type BlockReason, REASON_LABELS } from "@/lib/donotemail"
 import { ImportFlow, ImportReport } from "../../import-flow"
+import { ImportReviewCard } from "../../import-review"
+import { FRESHNESS, type Freshness } from "@/lib/validation"
+import type { FreshnessCounts } from "@/lib/lists"
 import { PartActions, ValidateListButton } from "../../validate-actions"
 import { RunningBadge, ValidationSummary } from "../../validation-summary"
 
@@ -112,7 +115,7 @@ export function ListDetailView() {
               <dd style={{ margin: 0 }}>
                 {list.brand ? <>{list.brand.name}{list.brand.archived && <span className="muted small"> (archived)</span>}</>
                   : <span className="muted">None: its contacts are not on the Contacts page</span>}
-                {can("LISTS:EDIT") && !["DOWNLOADING", "QUEUED", "IMPORTING"].includes(list.status) && (
+                {can("LISTS:EDIT") && !["DOWNLOADING", "QUEUED", "IMPORTING", "REVIEW"].includes(list.status) && (
                   <button type="button" className="btn sm" style={{ marginLeft: 8 }} onClick={() => setBranding(true)}>
                     <Tags />{list.brand ? "Change" : "Set brand"}</button>
                 )}
@@ -136,12 +139,16 @@ export function ListDetailView() {
             {list.validation?.at && <span className="right small muted">Counted {when(list.validation.at)}</span>}</div>
           <div className="card-pad">
             {ready ? <ValidationSummary list={list} /> : <span className="muted">Not imported yet.</span>}
+            {ready && list.freshness && <FreshnessLine counts={list.freshness} />}
             <p className="small muted" style={{ margin: "10px 0 0" }}>The newest answer for each address over every validation of this list and its parts.</p>
           </div>
         </div>
       </div>
 
       {list.report && <div style={{ marginBottom: 16 }}><ImportReport list={list} /></div>}
+      {ready && list.review && list.review.holds.some((h) => h.held + h.released + h.dropped > 0) && (
+        <ImportReviewCard list={list} onChanged={(l) => { setDetail((d) => d && { ...d, list: l }); load() }} />
+      )}
 
       {ready && parts.length > 0 && <PartsCard list={list} parts={parts} />}
       {ready && <Members list={list} parts={parts} />}
@@ -281,5 +288,20 @@ function SetBrand({ list, onClose, onSaved }: { list: ListItem; onClose: () => v
           </div>
         )}
     </ModalForm>
+  )
+}
+
+/** How old the members' validation results are: fresh (under 6 months), stale, never checked. */
+function FreshnessLine({ counts }: { counts: FreshnessCounts }) {
+  const parts: [Freshness, number][] = [["FRESH", counts.fresh], ["STALE", counts.stale], ["NEVER", counts.never]]
+  return (
+    <div style={{ marginTop: 12 }}>
+      <p className="small" style={{ margin: "0 0 6px", fontWeight: 600 }}>Freshness of the results</p>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }} aria-label="Freshness of the results">
+        {parts.map(([k, n]) => (
+          <span key={k} className={`pill ${FRESHNESS[k].tone}`} title={FRESHNESS[k].hint}>{FRESHNESS[k].label}: {count(n)}</span>
+        ))}
+      </div>
+    </div>
   )
 }

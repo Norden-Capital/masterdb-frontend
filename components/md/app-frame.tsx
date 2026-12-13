@@ -1,6 +1,6 @@
 "use client"
 
-import { Building2, Ellipsis, PanelLeftClose, PanelLeftOpen, Upload, UserRound } from "lucide-react"
+import { Building2, Database, Ellipsis, PanelLeftClose, PanelLeftOpen, Upload, UserRound } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Fragment, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react"
@@ -205,8 +205,8 @@ function Frame({ children }: { children: React.ReactNode }) {
   return (
     <div className={`app collapsed ${showSubnav ? "has-subnav" : ""}`}>
       <header className="topbar">
-        <WorkspaceSwitcher />
-        <span className="tb-div hide-sm" />
+        {/* The switcher lives at the top of the second sidebar; this copy shows only on pages without one and on phones. */}
+        <span className="tb-ws-slot"><WorkspaceSwitcher /><span className="tb-div hide-sm" /></span>
         <nav className="tb-crumbs" aria-label="Breadcrumb">
           <ol>
             {trail.map((c, i) => (
@@ -230,6 +230,11 @@ function Frame({ children }: { children: React.ReactNode }) {
 
       <TooltipProvider delay={150}>
       <nav className="sidebar" aria-label="Main">
+        <div className="rail-top">
+          <RailTip label="MasterDB">
+            <Link className="rail-logo squircle" href="/" aria-label="MasterDB home"><Database /></Link>
+          </RailTip>
+        </div>
         {modules.map((m) => {
           const Icon = m.icon
           const href = moduleHref(m, can) ?? "/"
@@ -262,6 +267,7 @@ function Frame({ children }: { children: React.ReactNode }) {
 
       {showSubnav && current && (
         <nav className={`subnav ${folded ? "mini" : ""}`} aria-label={`${current.label} pages`}>
+          <div className="subnav-ws"><WorkspaceSwitcher /></div>
           <div className="subnav-head">
             <h2>{current.label}</h2>
             <RailTip label={folded ? "Show page names ( [ )" : "Fold to icons ( [ )"}>

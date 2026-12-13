@@ -134,4 +134,15 @@ describe("app frame: icon rail + second sidebar", () => {
     expect(within(crumbs).getByText("Review").getAttribute("aria-current")).toBe("page")
     expect(screen.queryByText("MasterDB")).toBeNull()
   })
+
+  it("puts the logo at the top of the rail and the workspace switcher at the top of the second sidebar", () => {
+    owner()
+    nav.pathname = "/contacts"
+    render(<AppFrame><div className="page">x</div></AppFrame>)
+    expect(within(rail()).getByRole("link", { name: "MasterDB home" }).getAttribute("href")).toBe("/")
+    const ws = subnav().querySelector(".subnav-ws")!
+    expect((ws as HTMLElement).textContent).toContain("Loans")
+    // The top bar keeps a copy only for pages without a second sidebar and for phones (CSS hides it otherwise).
+    expect(document.querySelector(".topbar .tb-ws-slot")).toBeTruthy()
+  })
 })

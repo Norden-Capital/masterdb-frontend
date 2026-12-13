@@ -1334,3 +1334,43 @@ body:has(.am) .toast{border:1px solid #27272A}
 @media (min-width:768px){.main>.page{padding-top:1.5rem}}
 .section-title{font-size:1.125rem;line-height:1.5rem;font-weight:600;margin:1.5rem 0 0.75rem}
 .isteps{margin-top:0}
+
+/* ---------- Full-height sidebars (owner, 2026-12-12) ----------
+   The icon rail and the second sidebar run from the top of the window to the bottom; the top bar only spans the
+   content to their right, in the content's own colours (a dark strip between two light full-height columns
+   clashed). The workspace switcher sits at the top of the second sidebar; the top bar keeps a copy only for pages
+   without a second sidebar and for phones. */
+.topbar{background:var(--bg);color:var(--fg);border-bottom:1px solid var(--border)}
+.topbar .tb-div{background:var(--border)}
+.tb-crumbs a{color:var(--muted-fg)}
+.tb-crumbs a:hover{color:var(--fg)}
+.tb-crumbs li+li::before{color:var(--subtle-fg)}
+.tb-crumbs [aria-current]{color:var(--fg)}
+.tb-user:hover{background:var(--muted)}
+.tb-user div span{color:var(--muted-fg)}
+.topbar a:focus-visible,.topbar button:focus-visible,.topbar .squircle:focus-visible,.topbar .tb-ws:focus-visible{outline-color:var(--info)}
+.topbar .tb-ws{border-color:var(--border);color:var(--fg)}
+.topbar .tb-ws:hover:not(.static){background:var(--muted)}
+.topbar .tb-ws svg{color:var(--muted-fg)}
+.tb-ws-slot{display:contents}
+.rail-top{height:3.75rem;flex:none;display:grid;place-items:center;border-bottom:1px solid var(--border);margin:-0.75rem 0 0.5rem}
+.rail-logo{--squircle:0.75rem;width:2.25rem;height:2.25rem;display:grid;place-items:center;background:var(--primary);color:#fff}
+.rail-logo svg{width:1.25rem;height:1.25rem;stroke-width:2}
+.rail-logo:hover{background:var(--primary-hover);text-decoration:none}
+.subnav-ws{height:3.75rem;flex:none;display:flex;align-items:center;margin:-1.125rem -0.75rem 0.875rem;padding:0 0.75rem;border-bottom:1px solid var(--border);min-width:0}
+.subnav-ws .tb-ws{width:100%;max-width:none;height:2.25rem;border-color:var(--border);background:var(--card);color:var(--fg)}
+.subnav-ws .tb-ws:hover:not(.static){background:var(--muted)}
+.subnav-ws .tb-ws.static{background:transparent;border-color:transparent;padding-left:0.375rem}
+.subnav-ws .tb-ws svg{color:var(--muted-fg)}
+.subnav-ws .tb-ws .chev{margin-left:auto}
+.subnav-ws .tb-ws:focus-visible{outline-color:var(--info)}
+.subnav.mini .subnav-ws{margin:-1.125rem -0.625rem 0.875rem;padding:0 0.5rem;justify-content:center}
+.subnav.mini .subnav-ws .tb-ws{width:2.5rem;padding:0;justify-content:center}
+.subnav.mini .subnav-ws .tb-ws span,.subnav.mini .subnav-ws .tb-ws .chev{display:none}
+@media (min-width:768px){
+  .app{grid-template-rows:3.75rem minmax(0,1fr)}
+  .app>.sidebar{grid-row:1/-1;position:static;top:auto;height:auto}
+  .app>.subnav{grid-row:1/-1}
+  .app>.topbar{grid-column:-2/-1;grid-row:1}
+  .app.has-subnav .tb-ws-slot{display:none}
+}

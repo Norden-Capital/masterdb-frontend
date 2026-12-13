@@ -35,6 +35,11 @@ npm run build
   the `[` key folds it to a 60px icon column (names in tooltips), remembered in `localStorage` (`md.subnav`);
   from 768 to 1279px it folds by itself unless the user unfolded it. Phones keep the bottom bar, and the
   section's pages become a row of chips under the top bar.
+- **Full-height sidebars** (owner, 2026-12-12): the icon rail (with the app's database logo at its top) and the
+  second sidebar run from the top of the window to the bottom; the top bar spans only the content, in the content's
+  own light colours, with the breadcrumb on the left and Import + the user on the right. The workspace switcher sits
+  at the top of the second sidebar (an icon when it is folded); the top bar keeps a copy only for pages without a
+  second sidebar and on phones.
 - **No page headers** (owner, 2026-12-12): pages have no title row (the breadcrumb names the page). A table page
   starts with its filter bar (no count: the footer already says "1–25 of 94"; nothing in the bar is selectable
   text); empty, error and no-results states still show centred with their action. **Page actions** sit at the

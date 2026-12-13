@@ -30,6 +30,21 @@ describe("storage line", () => {
     expect(await screen.findByText("3.2 GB of 80 GB used")).toBeTruthy()
     expect(screen.getByText("Storage")).toBeTruthy()
     expect(screen.getByRole("meter", { name: "Storage used" }).getAttribute("aria-valuenow")).toBe("4")
+    // Admins see the card without the Upgrade link.
+    expect(screen.queryByRole("link", { name: /Upgrade/ })).toBeNull()
+  })
+
+  it("gives the Owner an Upgrade link to Contabo in a new tab", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({
+      usedBytes: 1024 ** 3, totalBytes: 80 * 1024 ** 3, databaseBytes: 1024 ** 3, filesBytes: 0, countedAt: "2026-12-12T10:00:00Z",
+    }))))
+    const { StorageLine, STORAGE_UPGRADE_URL } = await import("./storage-line")
+    render(<StorageLine owner />)
+    const link = await screen.findByRole("link", { name: /Upgrade storage/ })
+    expect(STORAGE_UPGRADE_URL).toBe("https://contabo.com/en/object-storage/")
+    expect(link.getAttribute("href")).toBe(STORAGE_UPGRADE_URL)
+    expect(link.getAttribute("target")).toBe("_blank")
+    expect(link.getAttribute("rel")).toBe("noopener noreferrer")
   })
 
   it("hides itself when the server can't say (204)", async () => {

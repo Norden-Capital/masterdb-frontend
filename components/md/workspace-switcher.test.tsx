@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react"
+import { fireEvent, render, screen, within } from "@testing-library/react"
 import { describe, expect, it, vi } from "vitest"
 
 import type { Me } from "@/lib/types"
@@ -37,5 +37,29 @@ describe("workspace switcher", () => {
     render(<WorkspaceSwitcher />)
     const button = screen.getByRole("button", { name: /Workspace: Travel/ })
     expect(button.textContent).toContain("Travel")
+  })
+
+  it("shows a coloured initial tile per workspace, or its logo", () => {
+    session.me = { ...session.me, isOwner: false, workspace: loans, workspaces: [loans, { ...travel, logoUrl: "/logo.png" }] }
+    render(<WorkspaceSwitcher />)
+    const tile = screen.getByRole("button", { name: /Workspace: Loans/ }).querySelector(".ws-tile")!
+    expect(tile.textContent).toBe("L")
+    expect(tile.getAttribute("data-tone")).toBe("0")
+    fireEvent.click(screen.getByRole("button", { name: /Workspace: Loans/ }))
+    const menu = screen.getByRole("menu")
+    const items = within(menu).getAllByRole("menuitem")
+    expect(items.map((i) => i.textContent)).toEqual(["LLoans", "Travel"])
+    expect(items[0].getAttribute("aria-current")).toBe("true")
+    expect(items[0].querySelector(".ws-check")).toBeTruthy()
+    expect(items[1].querySelector(".ws-tile.logo")).toBeTruthy()
+    expect(within(menu).queryByText("Add a new workspace")).toBeNull()
+  })
+
+  it("gives the Owner \"Add a new workspace\", opening the add form", () => {
+    session.me = { ...session.me, isOwner: true, workspace: loans, workspaces: [loans] }
+    render(<WorkspaceSwitcher />)
+    fireEvent.click(screen.getByRole("button", { name: /Workspace: Loans/ }))
+    const add = within(screen.getByRole("menu")).getByRole("menuitem", { name: "Add a new workspace" })
+    expect(add.getAttribute("href")).toBe("/workspaces?add=1")
   })
 })

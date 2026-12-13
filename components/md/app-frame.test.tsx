@@ -56,22 +56,25 @@ describe("app frame: icon rail + second sidebar", () => {
     expect(within(rail()).getByRole("link", { name: "Settings" }).getAttribute("href")).toBe("/settings/general")
   })
 
-  it("Import is an action (and the top bar's button), not a page in the list; Contacts stays the landing page", () => {
+  it("Import leads the Contacts list (set apart by a line), not the top bar; Contacts stays the landing page", () => {
     owner()
     nav.pathname = "/contacts/brands"
     render(<AppFrame><div className="page">x</div></AppFrame>)
-    expect(within(subnav()).getAllByRole("link").map((a) => a.textContent)).toEqual(["Contacts", "Brands", "Consent", "Do Not Email", "Tags"])
+    const sub = subnav()
+    expect(within(sub).getAllByRole("link").map((a) => a.textContent)).toEqual(["Import", "Contacts", "Brands", "Consent", "Do Not Email", "Tags"])
+    expect(within(sub).getByRole("link", { name: "Import" }).className).toContain("cta")
+    expect(sub.querySelector("hr.sub-sep")).toBeTruthy()
     expect(within(rail()).getByRole("link", { name: "Contacts" }).getAttribute("href")).toBe("/contacts")
-    expect(screen.getByRole("link", { name: "Import contacts" }).getAttribute("href")).toBe("/contacts/import")
+    expect(within(document.querySelector(".topbar") as HTMLElement).queryByRole("link", { name: /import/i })).toBeNull()
   })
 
-  it("hides pages the Admin may not open, and the Import button without CONTACTS:IMPORT", () => {
+  it("hides pages the Admin may not open, Import too without CONTACTS:IMPORT", () => {
     admin(["CONTACTS:VIEW", "TAGS:VIEW", "USERS:VIEW"])
     nav.pathname = "/contacts"
     render(<AppFrame><div className="page">x</div></AppFrame>)
     const sub = subnav()
     expect(within(sub).getAllByRole("link").map((a) => a.textContent)).toEqual(["Contacts", "Tags"])
-    expect(screen.queryByRole("link", { name: "Import contacts" })).toBeNull()
+    expect(sub.querySelector("hr.sub-sep")).toBeNull()
   })
 
   it("keeps the second sidebar for a one-page section: its actions and the storage line live there", () => {
@@ -98,30 +101,16 @@ describe("app frame: icon rail + second sidebar", () => {
     expect(document.querySelector("main div.page")!.textContent).toBe("x")
   })
 
-  it("folds to icons with its button or the [ key, and remembers it", () => {
-    owner()
-    nav.pathname = "/audiences"
-    render(<AppFrame><div className="page">x</div></AppFrame>)
-    const sub = subnav()
-    expect(sub.className).not.toContain("mini")
-    fireEvent.click(screen.getByRole("button", { name: "Fold the Audiences pages to icons" }))
-    expect(sub.className).toContain("mini")
-    expect(window.localStorage.getItem("md.subnav")).toBe("folded")
-    fireEvent.keyDown(document, { key: "[" })
-    expect(sub.className).not.toContain("mini")
-    expect(window.localStorage.getItem("md.subnav")).toBe("open")
-  })
-
-  it("folds by itself in a narrow window, unless the user unfolded it", () => {
+  it("stays open at every desktop width: no fold button, no remembered state", () => {
     owner()
     setWidth(true)
     nav.pathname = "/audiences"
-    const { unmount } = render(<AppFrame><div className="page">x</div></AppFrame>)
-    expect(subnav().className).toContain("mini")
-    unmount()
-    window.localStorage.setItem("md.subnav", "open")
     render(<AppFrame><div className="page">x</div></AppFrame>)
     expect(subnav().className).not.toContain("mini")
+    expect(screen.queryByRole("button", { name: /fold/i })).toBeNull()
+    fireEvent.keyDown(document, { key: "[" })
+    expect(subnav().className).not.toContain("mini")
+    expect(window.localStorage.getItem("md.subnav")).toBeNull()
   })
 
   it("shows a breadcrumb instead of a title, every part but the last a link", () => {

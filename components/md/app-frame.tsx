@@ -1,9 +1,9 @@
 "use client"
 
-import { Building2, Database, Ellipsis, PanelLeftClose, PanelLeftOpen, Upload, UserRound } from "lucide-react"
+import { Building2, Database, Ellipsis, UserRound } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Fragment, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react"
+import { Fragment, useEffect, useRef, useState } from "react"
 
 import {
   AdminIcon, AudiencesIcon, ContactsIcon, DashboardIcon, DnsIcon, HelpIcon, ListsIcon, PAGE_ICONS as I, ServersIcon, SettingsIcon,
@@ -31,8 +31,9 @@ type Module = NavModule & { icon: Icon; tabs: Page[]; extra?: Page[] }
  * The menu (design/dual-sidebar, variant A): sections in the icon rail; the
  * second sidebar next to it holds the section's name, the open page's actions
  * (`<SideActions>`: Add contact, Import, Add brand…), the section's pages and,
- * at the bottom, the storage line. Pages have no header of their own (owner,
- * 2026-12-12). Pages the user may not open are hidden (the API checks again).
+ * at the bottom, the storage line. It is always open (no folding, owner
+ * 2026-12-13); under 768 px it gives way to page chips and the bottom bar.
+ * Pages have no header of their own (owner, 2026-12-12). Pages the user may not open are hidden (the API checks again).
  * "Add …" pages (`extra`) belong to the section but are reached from their
  * page's action button, not listed.
  */
@@ -99,44 +100,6 @@ const MODULES: Module[] = [
 /** Phone bottom bar: these four, then "More" for the rest. */
 const BOTTOM = ["dashboard", "lists", "validation", "servers"]
 
-/** The second sidebar's fold choice (remembered for every section); none = open, folded by itself under 1280 px. */
-const FOLD_KEY = "md.subnav"
-type Fold = "open" | "folded" | null
-
-const NARROW = "(max-width: 1279px)"
-
-function subscribeNarrow(cb: () => void) {
-  const mq = window.matchMedia(NARROW)
-  mq.addEventListener("change", cb)
-  return () => mq.removeEventListener("change", cb)
-}
-
-/** Under 1280 px the second sidebar folds by itself (unless the user unfolded it). */
-function useNarrow(): boolean {
-  return useSyncExternalStore(subscribeNarrow, () => window.matchMedia(NARROW).matches, () => false)
-}
-
-const foldListeners = new Set<() => void>()
-
-function subscribeFold(cb: () => void) {
-  foldListeners.add(cb)
-  window.addEventListener("storage", cb)
-  return () => {
-    foldListeners.delete(cb)
-    window.removeEventListener("storage", cb)
-  }
-}
-
-function readFold(): Fold {
-  const v = window.localStorage.getItem(FOLD_KEY)
-  return v === "open" || v === "folded" ? v : null
-}
-
-function saveFold(v: Fold) {
-  if (v) window.localStorage.setItem(FOLD_KEY, v)
-  foldListeners.forEach((cb) => cb())
-}
-
 export function AppFrame({ children }: { children: React.ReactNode }) {
   return <CrumbProvider><SideActionsProvider><Frame>{children}</Frame></SideActionsProvider></CrumbProvider>
 }
@@ -147,24 +110,7 @@ function Frame({ children }: { children: React.ReactNode }) {
   const pageCrumbs = usePageCrumbs()
   const [more, setMore] = useState(false)
   const [confirmLogout, setConfirmLogout] = useState(false)
-  const fold = useSyncExternalStore(subscribeFold, readFold, () => null)
-  const narrow = useNarrow()
   const moreRef = useRef<HTMLDivElement>(null)
-
-  const folded = fold === "folded" || (fold === null && narrow)
-  const toggleFold = useCallback(() => saveFold(folded ? "open" : "folded"), [folded])
-
-  // "[" folds or unfolds the second sidebar (not while typing).
-  useEffect(() => {
-    const key = (e: KeyboardEvent) => {
-      if (e.key !== "[" || e.ctrlKey || e.metaKey || e.altKey) return
-      const t = e.target as HTMLElement | null
-      if (t && (t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName))) return
-      toggleFold()
-    }
-    document.addEventListener("keydown", key)
-    return () => document.removeEventListener("keydown", key)
-  }, [toggleFold])
 
   useEffect(() => {
     if (!more) return
@@ -188,18 +134,19 @@ function Frame({ children }: { children: React.ReactNode }) {
   const trail = crumbs(current, pathname, can, pageCrumbs)
   const bottom = BOTTOM.map((k) => modules.find((m) => m.key === k)).filter((m): m is Module => !!m)
   const rest = modules.filter((m) => !BOTTOM.includes(m.key))
+  // Import (cta) leads the Contacts list, set apart by a line.
+  const ctas = tabs.filter((t) => t.cta)
   const pages = tabs.filter((t) => !t.cta)
 
-  const item = (p: Page, kind: "page") => {
+  const item = (p: Page) => {
     const Icon = p.icon
     const active = tab?.href === p.href
-    const link = (
-      <Link key={p.href} href={p.href} className={`sub-item ${kind} ${active ? "active" : ""}`}
-        aria-current={active ? "page" : undefined} aria-label={folded ? p.label : undefined}>
+    return (
+      <Link key={p.href} href={p.href} className={`sub-item ${p.cta ? "cta" : "page"} ${active ? "active" : ""}`}
+        aria-current={active ? "page" : undefined}>
         <Icon /><span className="lbl">{p.label}</span>
       </Link>
     )
-    return folded ? <RailTip key={p.href} label={p.label}>{link}</RailTip> : link
   }
 
   return (
@@ -217,11 +164,6 @@ function Frame({ children }: { children: React.ReactNode }) {
           </ol>
         </nav>
         <span className="tb-spacer" />
-        {can("CONTACTS:IMPORT") && (
-          <Link className="btn primary tb-import squircle" href="/contacts/import" aria-label="Import contacts">
-            <Upload /><span>Import</span>
-          </Link>
-        )}
         <Link className="tb-user squircle" href="/settings/account" title="My account">
           <span className="avatar squircle">{initials(me.fullName)}</span>
           <div><b>{me.fullName}</b><span>{me.isOwner ? "Owner" : "Admin"}</span></div>
@@ -266,28 +208,22 @@ function Frame({ children }: { children: React.ReactNode }) {
       </nav>
 
       {showSubnav && current && (
-        <nav className={`subnav ${folded ? "mini" : ""}`} aria-label={`${current.label} pages`}>
+        <nav className="subnav" aria-label={`${current.label} pages`}>
           <div className="subnav-ws"><WorkspaceSwitcher /></div>
-          <div className="subnav-head">
-            <h2>{current.label}</h2>
-            <RailTip label={folded ? "Show page names ( [ )" : "Fold to icons ( [ )"}>
-              <button type="button" className="subnav-fold" onClick={toggleFold} aria-expanded={!folded}
-                aria-label={folded ? `Show the ${current.label} page names` : `Fold the ${current.label} pages to icons`}>
-                {folded ? <PanelLeftOpen /> : <PanelLeftClose />}
-              </button>
-            </RailTip>
-          </div>
+          <div className="subnav-head"><h2>{current.label}</h2></div>
           <SideActionsSlot />
-          {pages.map((p) => item(p, "page"))}
-          <StorageLine />
+          {ctas.map(item)}
+          {ctas.length > 0 && pages.length > 0 && <hr className="sub-sep" />}
+          {pages.map(item)}
+          <StorageLine owner={me.isOwner} />
         </nav>
       )}
       </TooltipProvider>
 
       <main className="main">
-        {showSubnav && pages.length > 1 && (
+        {showSubnav && tabs.length > 1 && (
           <nav className="subnav-chips" aria-label={`${current?.label} pages`}>
-            {pages.map((p) => {
+            {tabs.map((p) => {
               const Icon = p.icon
               const on = tab?.href === p.href
               return (

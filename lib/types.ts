@@ -16,7 +16,8 @@ export type Me = {
 }
 
 /** A workspace = one business (Loans, Travel, Web services, …). */
-export type WorkspaceItem = { publicId: string; name: string }
+/** `logoUrl`: the workspace's logo, when it has one (the switcher shows a coloured initial otherwise). */
+export type WorkspaceItem = { publicId: string; name: string; logoUrl?: string }
 
 /** GET /api/v1/workspaces: with what it holds (a workspace with data can't be deleted). */
 export type WorkspaceView = WorkspaceItem & { current: boolean; lists: number; validationJobs: number; singleChecks: number; brands: number }

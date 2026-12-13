@@ -31,15 +31,15 @@ npm run build
   (tinted, set apart by a line; never the section's landing page); Audiences lists Segments first; Users &
   permissions moved into Administration; "Add …" pages (Upload list to check, Add domain, Add VPS server,
   Install MTA) sit under a line at the bottom. Pages the user may not open are hidden (the API checks again);
-  a section with fewer than two pages has no second sidebar. **Fold**: the button next to the section name or
-  the `[` key folds it to a 60px icon column (names in tooltips), remembered in `localStorage` (`md.subnav`);
-  from 768 to 1279px it folds by itself unless the user unfolded it. Phones keep the bottom bar, and the
-  section's pages become a row of chips under the top bar.
+  a section with fewer than two pages has no second sidebar. It is **always open** (owner, 2026-12-13): no fold
+  button, no remembered state, at every width from 768px up. Under 768px (phones) both sidebars give way: the
+  section's pages become a row of chips under the top bar, the page's actions a row under them, the workspace
+  switcher moves into the top bar and the sections into the bottom bar (four + More).
 - **Full-height sidebars** (owner, 2026-12-12): the icon rail (with the app's database logo at its top) and the
   second sidebar run from the top of the window to the bottom; the top bar spans only the content, in the content's
-  own light colours, with the breadcrumb on the left and Import + the user on the right. The workspace switcher sits
-  at the top of the second sidebar (an icon when it is folded); the top bar keeps a copy only for pages without a
-  second sidebar and on phones.
+  own light colours, with the breadcrumb on the left and the user on the right (no Import button: Import lives in
+  the Contacts second sidebar, owner 2026-12-13). The workspace switcher sits at the top of the second sidebar; the
+  top bar keeps a copy only for pages without a second sidebar and on phones.
 - **No page headers** (owner, 2026-12-12): pages have no title row (the breadcrumb names the page). A table page
   starts with its filter bar (no count: the footer already says "1–25 of 94"; nothing in the bar is selectable
   text); empty, error and no-results states still show centred with their action. **Page actions** sit at the
@@ -49,14 +49,16 @@ npm run build
   Brands → Add brand, Consent → Add wording, Lists → Upload list to check, Users → Invite user, Domains → Add domain,
   Servers → Add VPS server, MTA list → Install MTA, Do Not Email → Block an address + Export CSV, detail pages → their
   Edit / Delete / … and status pills. Every section now has a second sidebar (even with one page), and "Add …" pages
-  are reached from their page's action instead of the list. **Storage line** at its bottom
-  (`components/md/storage-line.tsx`): a thin bar and "Storage: 3.2 GB of 80 GB" from `GET /api/v1/storage`
-  (database + stored files out of the server's disk; asked at most every 5 minutes; hidden when the server can't say). **Top bar**: the workspace switcher first, then a
+  are reached from their page's action instead of the list. **Storage card** at its bottom
+  (`components/md/storage-line.tsx`): a cloud icon, "Storage", a thick bar and "3.2 GB of 80 GB used" from
+  `GET /api/v1/storage` (database + stored files out of the server's disk; asked at most every 5 minutes; hidden when
+  the server can't say). The Owner also gets an **Upgrade** link on the right, to Contabo object storage in a new tab
+  (`STORAGE_UPGRADE_URL`; `NEXT_PUBLIC_STORAGE_UPGRADE_URL` overrides it at build time); Admins see no link. **Top bar**: the workspace switcher first, then a
   small breadcrumb (Section / Page / what the page adds, e.g. "Contacts / Import / Review": pages call
-  `useCrumbs([...])` from `components/md/crumbs.tsx`; every part but the last links back), the orange
-  **Import** button (only with `CONTACTS:IMPORT`) and the user. No logo. `.squircle` gives smooth
+  `useCrumbs([...])` from `components/md/crumbs.tsx`; every part but the last links back) and the user
+  (Import moved to the Contacts second sidebar, 2026-12-13). `.squircle` gives smooth
   superellipse corners (`corner-shape: squircle`, plain 14px rounded corners where unsupported); the
-  switcher, Import and the user use it, focus rings follow the shape. The sign-in pages, 403 and 404 use a near-black
+  switcher and the user use it, focus rings follow the shape. The sign-in pages, 403 and 404 use a near-black
   look with orange buttons (`.am`); their errors show as toasts. Tables: drag a header to move a
   column (kept per table in the browser), chevrons for sorting, the card fills the page height.
   `app/globals.css` maps the shadcn colour names to the same palette. Font: Plus Jakarta Sans.
@@ -126,8 +128,10 @@ npm run build
   backend **on the sign-in session**, so the browser sends nothing extra with each call; the
   API checks on every request that the user may still use it. After 2FA, `afterSignIn` opens
   `/choose-workspace` when the user has several (or none); one goes straight in. The top bar
-  has the switcher (`components/md/workspace-switcher.tsx`; a plain label with one workspace;
-  the Owner also gets "Manage workspaces"): it calls `POST /api/v1/workspaces/current`, reloads
+  has the switcher (`components/md/workspace-switcher.tsx`, owner's reference 2026-12-13: a logo tile + name + ⇅
+  on a light pill; the menu lists only the user's workspaces, each with its logo or a coloured initial tile, the
+  current one on a grey row with a dark round check; the Owner also gets "Add a new workspace", which opens the add
+  form on `/workspaces?add=1`; an Admin with one workspace sees a plain label): it calls `POST /api/v1/workspaces/current`, reloads
   `/me` and remounts the page (`key` on the page in `app-frame.tsx`) so every list and number
   is fetched again; a list or job page of the old workspace goes back to its list. Lists and
   validation without a workspace show "No workspace yet" / "Choose a workspace" instead of

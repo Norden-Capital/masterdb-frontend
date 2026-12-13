@@ -2,7 +2,8 @@
 
 import { SideActions } from "@/components/md/side-actions"
 import { Building2, Pencil, Plus, Search, Trash2 } from "lucide-react"
-import { useEffect, useState } from "react"
+import { useRouter, useSearchParams } from "next/navigation"
+import { Suspense, useEffect, useState } from "react"
 
 import { ConfirmDialog, SheetForm } from "@/components/md/dialogs"
 import { useSession } from "@/components/md/session"
@@ -31,12 +32,25 @@ const WS_SORT: Record<string, (a: WorkspaceView, b: WorkspaceView) => number> = 
  * Owner only (Administration): the businesses, one workspace each. Rename,
  * add, delete. A workspace that still holds lists, validation jobs or checks
  * can't be deleted (the backend answers 409 WORKSPACE_IN_USE). Which Admin may
- * use which workspace is set on each user's page.
+ * use which workspace is set on each user's page. `?add=1` (the switcher's
+ * "Add a new workspace") opens the add form.
  */
 export default function WorkspacesPage() {
+  return <Suspense fallback={<div className="page muted">Loading…</div>}><WorkspacesView /></Suspense>
+}
+
+function WorkspacesView() {
   const { can, refresh } = useSession()
   const toast = useToast()
-  const [editing, setEditing] = useState<WorkspaceView | "new" | null>(null)
+  const router = useRouter()
+  const params = useSearchParams()
+  const [picked, setEditing] = useState<WorkspaceView | "new" | null>(null)
+  const askedToAdd = params.get("add") === "1"
+  const editing = picked ?? (askedToAdd ? "new" : null)
+  const closeForm = () => {
+    setEditing(null)
+    if (askedToAdd) router.replace("/workspaces")
+  }
   const [removing, setRemoving] = useState<WorkspaceView | null>(null)
   const t = useLocalTable<WorkspaceView>({ load: loadWorkspaces, enabled: can("OWNER"), match: matchWorkspace, sorters: WS_SORT })
 
@@ -82,7 +96,7 @@ export default function WorkspacesPage() {
         }} />
 
       {editing && (
-        <NameForm workspace={editing === "new" ? null : editing} onClose={() => setEditing(null)}
+        <NameForm workspace={editing === "new" ? null : editing} onClose={closeForm}
           onSaved={(name, added) => { t.refresh(); refresh(); toast(added ? `${name} added` : `Renamed to ${name}`) }} />
       )}
       <ConfirmDialog open={!!removing} onClose={() => setRemoving(null)} danger icon={<Trash2 />}

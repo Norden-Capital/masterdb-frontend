@@ -27,8 +27,8 @@ npm run build
 - **Menu: dual sidebar** (`components/md/app-frame.tsx`, `lib/nav.ts`, design/dual-sidebar variant A): a 64px
   icon rail with one item per section (Dashboard, Contacts, Audiences, Lists, Validation, DNS, Servers,
   Administration; Help, Settings, Log out at the bottom), and next to it the **second sidebar** with the
-  section's pages (lucide icon + name; the open page is a white raised row). Contacts starts with **Import**
-  (tinted, set apart by a line; never the section's landing page); Audiences lists Segments first; Users &
+  section's pages (lucide icon + name; the open page is a white raised row). Contacts → **Import** is not in the
+  list: it opens from the Import button in the Contacts page's actions (never the section's landing page); Audiences lists Segments first; Users &
   permissions moved into Administration; "Add …" pages (Upload list to check, Add domain, Add VPS server,
   Install MTA) sit under a line at the bottom. Pages the user may not open are hidden (the API checks again);
   a section with fewer than two pages has no second sidebar. It is **always open** (owner, 2026-12-13): no fold
@@ -37,8 +37,8 @@ npm run build
   switcher moves into the top bar and the sections into the bottom bar (four + More).
 - **Full-height sidebars** (owner, 2026-12-12): the icon rail (with the app's database logo at its top) and the
   second sidebar run from the top of the window to the bottom; the top bar spans only the content, in the content's
-  own light colours, with the breadcrumb on the left and the user on the right (no Import button: Import lives in
-  the Contacts second sidebar, owner 2026-12-13). The workspace switcher sits at the top of the second sidebar; the
+  own light colours, with the breadcrumb on the left and the user on the right (no Import button: Import is the
+  Contacts page's action button, owner 2026-12-13). The workspace switcher sits at the top of the second sidebar; the
   top bar keeps a copy only for pages without a second sidebar and on phones.
 - **No page headers** (owner, 2026-12-12): pages have no title row (the breadcrumb names the page). A table page
   starts with its filter bar (no count: the footer already says "1–25 of 94"; nothing in the bar is selectable
@@ -56,7 +56,7 @@ npm run build
   (`STORAGE_UPGRADE_URL`; `NEXT_PUBLIC_STORAGE_UPGRADE_URL` overrides it at build time); Admins see no link. **Top bar**: the workspace switcher first, then a
   small breadcrumb (Section / Page / what the page adds, e.g. "Contacts / Import / Review": pages call
   `useCrumbs([...])` from `components/md/crumbs.tsx`; every part but the last links back) and the user
-  (Import moved to the Contacts second sidebar, 2026-12-13). `.squircle` gives smooth
+  (Import is the Contacts page's action button, 2026-12-13). `.squircle` gives smooth
   superellipse corners (`corner-shape: squircle`, plain 14px rounded corners where unsupported); the
   switcher and the user use it, focus rings follow the shape. The sign-in pages, 403 and 404 use a near-black
   look with orange buttons (`.am`); their errors show as toasts. Tables: drag a header to move a

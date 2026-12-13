@@ -56,25 +56,23 @@ describe("app frame: icon rail + second sidebar", () => {
     expect(within(rail()).getByRole("link", { name: "Settings" }).getAttribute("href")).toBe("/settings/general")
   })
 
-  it("Import leads the Contacts list (set apart by a line), not the top bar; Contacts stays the landing page", () => {
+  it("Import is the page's action button only: not in the list, not in the top bar; Contacts stays the landing page", () => {
     owner()
     nav.pathname = "/contacts/brands"
     render(<AppFrame><div className="page">x</div></AppFrame>)
     const sub = subnav()
-    expect(within(sub).getAllByRole("link").map((a) => a.textContent)).toEqual(["Import", "Contacts", "Brands", "Consent", "Do Not Email", "Tags"])
-    expect(within(sub).getByRole("link", { name: "Import" }).className).toContain("cta")
-    expect(sub.querySelector("hr.sub-sep")).toBeTruthy()
+    expect(within(sub).getAllByRole("link").map((a) => a.textContent)).toEqual(["Contacts", "Brands", "Consent", "Do Not Email", "Tags"])
+    expect(sub.querySelector("hr.sub-sep")).toBeNull()
     expect(within(rail()).getByRole("link", { name: "Contacts" }).getAttribute("href")).toBe("/contacts")
     expect(within(document.querySelector(".topbar") as HTMLElement).queryByRole("link", { name: /import/i })).toBeNull()
   })
 
-  it("hides pages the Admin may not open, Import too without CONTACTS:IMPORT", () => {
+  it("hides pages the Admin may not open", () => {
     admin(["CONTACTS:VIEW", "TAGS:VIEW", "USERS:VIEW"])
     nav.pathname = "/contacts"
     render(<AppFrame><div className="page">x</div></AppFrame>)
     const sub = subnav()
     expect(within(sub).getAllByRole("link").map((a) => a.textContent)).toEqual(["Contacts", "Tags"])
-    expect(sub.querySelector("hr.sub-sep")).toBeNull()
   })
 
   it("keeps the second sidebar for a one-page section: its actions and the storage line live there", () => {

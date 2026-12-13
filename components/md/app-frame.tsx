@@ -134,15 +134,14 @@ function Frame({ children }: { children: React.ReactNode }) {
   const trail = crumbs(current, pathname, can, pageCrumbs)
   const bottom = BOTTOM.map((k) => modules.find((m) => m.key === k)).filter((m): m is Module => !!m)
   const rest = modules.filter((m) => !BOTTOM.includes(m.key))
-  // Import (cta) leads the Contacts list, set apart by a line.
-  const ctas = tabs.filter((t) => t.cta)
+  // Action pages (Contacts → Import) open from their button in the page's actions, not from the list.
   const pages = tabs.filter((t) => !t.cta)
 
   const item = (p: Page) => {
     const Icon = p.icon
     const active = tab?.href === p.href
     return (
-      <Link key={p.href} href={p.href} className={`sub-item ${p.cta ? "cta" : "page"} ${active ? "active" : ""}`}
+      <Link key={p.href} href={p.href} className={`sub-item page ${active ? "active" : ""}`}
         aria-current={active ? "page" : undefined}>
         <Icon /><span className="lbl">{p.label}</span>
       </Link>
@@ -212,8 +211,6 @@ function Frame({ children }: { children: React.ReactNode }) {
           <div className="subnav-ws"><WorkspaceSwitcher /></div>
           <div className="subnav-head"><h2>{current.label}</h2></div>
           <SideActionsSlot />
-          {ctas.map(item)}
-          {ctas.length > 0 && pages.length > 0 && <hr className="sub-sep" />}
           {pages.map(item)}
           <StorageLine owner={me.isOwner} />
         </nav>
@@ -221,13 +218,13 @@ function Frame({ children }: { children: React.ReactNode }) {
       </TooltipProvider>
 
       <main className="main">
-        {showSubnav && tabs.length > 1 && (
+        {showSubnav && pages.length > 1 && (
           <nav className="subnav-chips" aria-label={`${current?.label} pages`}>
-            {tabs.map((p) => {
+            {pages.map((p) => {
               const Icon = p.icon
               const on = tab?.href === p.href
               return (
-                <Link key={p.href} href={p.href} className={`${p.cta ? "cta" : ""} ${on ? "on" : ""}`} aria-current={on ? "page" : undefined}>
+                <Link key={p.href} href={p.href} className={on ? "on" : ""} aria-current={on ? "page" : undefined}>
                   <Icon />{p.label}
                 </Link>
               )
